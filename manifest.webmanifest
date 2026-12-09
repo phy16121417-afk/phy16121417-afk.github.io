@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "منصة تحليل نتائج التقويم",
+  "short_name": "تحليل النتائج",
+  "description": "منصة لتحليل نتائج الاختبارات القصيرة والنهائية ومتابعة الطلاب — مدرسة معاذ بن عمرو للبنين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "theme_color": "#4c1d95",
+  "background_color": "#f5f3fd",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "لوحة التحليل", "url": "./?tab=dash", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "الإدخال والاستيراد", "url": "./?tab=entry", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "التقرير الختامي", "url": "./?tab=final", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
