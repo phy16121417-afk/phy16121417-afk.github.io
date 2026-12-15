@@ -109,6 +109,14 @@ main{padding-block:18px calc(60px + env(safe-area-inset-bottom))}
 .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#06323c;font-weight:700;display:grid;place-items:center;font-size:14px}
 </style>
 <main class="wrap" id="app"></main>
+<style>
+footer.cr{text-align:center;padding:22px 16px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--mut);font-size:14px;line-height:1.7}
+footer.cr b{color:var(--ink);font-weight:600}
+footer.cr small{display:block;font-size:13px;margin-top:4px}
+body.ib-on footer.cr{padding-bottom:calc(175px + env(safe-area-inset-bottom))}
+body.ib-on main{padding-bottom:24px}
+</style>
+<footer class="cr"><div>إعداد وتصميم الأستاذ: <b>طلال بن أحمد بن محمد السعيدي</b></div><div>معلم أول فيزياء</div><small>© جميع حقوق النسخ والتصدير محفوظة</small></footer>
 
 <style>
 .rec-top{background:var(--brand);color:#fff;border-radius:22px;padding:20px}
@@ -238,7 +246,6 @@ legend{font-size:14px;color:var(--mut);padding:0 6px}
 .ib .go small{font-size:12px;opacity:.85}
 .ib .cl{flex:none;border:0;background:none;color:var(--mut);width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1}
 .ib .cl:hover{background:var(--soft)}
-body.ib-on main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.ib{gap:10px}.ib img{width:52px;height:52px}.ib .t b{font-size:16px}.ib .go{min-width:80px}}
 </style>
