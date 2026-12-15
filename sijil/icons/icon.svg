@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13697c"/><stop offset="1" stop-color="#0a3f4c"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#g)"/>
+<circle cx="430" cy="80" r="150" fill="#ffffff" opacity=".05"/>
+<g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+ <rect x="146" y="40" width="220" height="270" rx="34" fill="#fff"/>
+ <rect x="206" y="24" width="100" height="40" rx="14" fill="#45c6db"/>
+ <g fill="none" stroke="#0e5363" stroke-width="16" stroke-linecap="round" transform="translate(256 190)">
+  <path d="M-62 70V0a62 62 0 0 1 124 0v34"/>
+  <path d="M-18 70V2a18 18 0 0 1 36 0v60"/>
+  <path d="M-100 40V4a100 100 0 0 1 200 0v50"/>
+ </g>
+ <text x="256" y="408" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="76" fill="#fff" direction="rtl">سجل المعلم</text>
+ <text x="256" y="478" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="54" fill="#45c6db" direction="rtl">الأول</text>
+</g></svg>
