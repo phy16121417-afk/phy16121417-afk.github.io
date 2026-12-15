@@ -326,7 +326,7 @@ const STORE=window.__STORE==='ls'?'ls':'idb';
 let st,demo=false,ref=null,dbReady=false,saveT=null,syncState='local',pushing=false,lastSync=0;
 try{const raw=LS.get(KEY);if(raw)st=fix(JSON.parse(raw))}catch(e){}
 if(!st&&window.__SEED){try{st=fix(window.__SEED);LS.set(KEY,JSON.stringify(st))}catch(e){}}
-if(!st){st=demoData();demo=true}
+if(!st){st=blank()}
 const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id)];
 const SNAME=k=>k==='meta'?'بيانات المدرسة':(SM[k]?SM[k].t:k);
 let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]))};snapAll();
