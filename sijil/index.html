@@ -576,7 +576,7 @@ function vSection(id){
  if(s.imp)h+=`<a class="btn" href="#import" data-imp="${s.imp}">استيراد من البوابة</a>`;
  if(id==='exchange')h+=`<button class="btn" data-act="autoex">توليد جدول تلقائي</button>`;
  h+=`</div>`;
- if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple accept=".xlsx,.xls,.csv,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>ملف Excel أو CSV لاستيراد الزيارات · صورة أو PDF لاستمارة زيارة تُرفق بزيارة جديدة</small></label>`;
+ if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple accept=".xlsx,.xls,.xlsm,.csv,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>Excel أو CSV أو PDF لاستيراد الزيارات · صورة أو PDF لاستمارة تُرفق بزيارة جديدة</small></label>`;
  if(id==='results'&&rows.length){
   h+=`<div class="card" style="margin-bottom:12px"><div style="padding:16px 16px 0"><b>نسبة النجاح حسب الشعبة</b></div><div class="bars">${rows.map(r=>{const p=Math.max(0,Math.min(100,parseFloat(r.pass)||0));return`<div class="r"><span>${esc(r.cls)} ${r.subject?'<small class="muted">'+esc(r.subject)+'</small>':''}</span><span class="tr"><i style="width:${p}%"></i></span><b>${p}٪</b></div>`}).join('')}</div></div>`;
  }
@@ -641,14 +641,14 @@ const IMPT={
  grades:{t:'درجات الطلبة',d:'كشف الدرجات، يُبنى منه تحليل النتائج',f:[['grade','الصف',1,['الصف']],['section','الشعبة',0,['الشعبة','الفصل']],['subject','المادة',0,['المادة','المقرر']],['mark','الدرجة / المجموع',0,['الدرجة النهائية','المجموع الكلي','المجموع','الدرجة','النتيجة','المعدل']],['level','المستوى / التقدير',0,['المستوى','التقدير','الرمز']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]}
 };
 const AR=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-const NORM=s=>AR(s).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').toLowerCase();
+const NORM=s=>AR(s).normalize('NFKC').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').toLowerCase();
 let imp={type:'teachers',rows:null,head:[],map:{},file:''};
 
 function vImport(){
  const T=IMPT[imp.type];
- let h=`<div class="sec-h"><div><h2>الاستيراد من البوابة التعليمية</h2><small class="muted">ملفات Excel أو CSV المصدّرة من البوابة</small></div></div>
+ let h=`<div class="sec-h"><div><h2>الاستيراد من البوابة التعليمية</h2><small class="muted">ملفات Excel أو CSV أو PDF المصدّرة من البوابة</small></div></div>
  <div class="card"><div class="imp-types">${Object.entries(IMPT).map(([k,v])=>`<button data-act="itype" data-k="${k}" class="${k===imp.type?'on':''}"><b>${esc(v.t)}</b><small>${esc(v.d)}</small></button>`).join('')}</div>
- <label class="drop" id="drop"><input type="file" id="ifile" accept=".xlsx,.xls,.csv">${imp.file?'الملف: <b>'+esc(imp.file)+'</b> — اضغط لاختيار ملف آخر':'اضغط لاختيار ملف، أو اسحبه وأفلته هنا'}</label></div>`;
+ <label class="drop" id="drop"><input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf">${imp.file?'الملف: <b>'+esc(imp.file)+'</b> — اضغط لاختيار ملف آخر':'اضغط لاختيار ملف، أو اسحبه وأفلته هنا'}</label><p id="impErr" role="alert" style="margin:0 16px 12px;color:var(--bad);font-size:14px">${esc(imp.err||'')}</p></div>`;
  if(imp.rows){
   if(!imp.rows.length)return h+`<div class="card empty">لم أجد صفوف بيانات في الملف.</div>`;
   h+=`<div class="sec-h"><h2>مطابقة الأعمدة</h2><small class="muted">${imp.rows.length} صفاً</small></div>
@@ -660,18 +660,70 @@ function vImport(){
  return h;
 }
 
-let XLSXp=null;
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function readFile(file){
- if(!window.XLSX){toast('جارٍ تحميل قارئ ملفات Excel…');XLSXp=XLSXp||loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');await XLSXp}
- const buf=await file.arrayBuffer();
- const wb=XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});
- const ws=wb.Sheets[wb.SheetNames[0]];
- const all=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd'}).map(r=>r.map(v=>String(v).trim()));
- const T=IMPT[imp.type];
- let best=0,bi=0;all.slice(0,25).forEach((r,i)=>{const sc=T.f.filter(f=>r.some(c=>f[3].some(s=>NORM(c).includes(NORM(s))))).length;if(sc>best){best=sc;bi=i}});
- imp.head=all[bi]||[];imp.rows=all.slice(bi+1).filter(r=>r.some(c=>c!==''));imp.file=file.name;autoMap();render();
+let XLSXp=null,PDFp=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('lib'))};document.head.appendChild(s)})}
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+async function needXLSX(){if(window.XLSX)return;try{XLSXp=XLSXp||loadScript(XLSX_URL);await XLSXp}catch(e){XLSXp=null;throw new Error('lib')}if(!window.XLSX)throw new Error('lib')}
+async function needPDF(){if(window.pdfjsLib&&window.pdfjsWorker)return;try{PDFp=PDFp||Promise.all([loadScript(PDFJS_URL),loadScript(PDFW_URL)]);await PDFp}catch(e){PDFp=null;throw new Error('lib')}
+ if(!window.pdfjsLib)throw new Error('lib');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW_URL}
+const FERR={lib:'تعذّر تحميل قارئ الملفات. تحقّق من الاتصال بالإنترنت ثم أعد المحاولة (يلزم الإنترنت أول مرة فقط).',scan:'ملف PDF هذا صورة ممسوحة ولا يحتوي نصاً يمكن قراءته. صدّر التقرير من البوابة بصيغة Excel أو PDF نصي.',pass:'ملف PDF محمي بكلمة مرور. افتحه وصدّره دون حماية ثم أعد المحاولة.',empty:'لم أجد جدولاً فيه بيانات داخل الملف.',type:'نوع الملف غير مدعوم. استخدم Excel (xlsx أو xls) أو CSV أو PDF.',bad:'الملف تالف أو بصيغة غير متوقعة. افتحه في Excel واحفظه بصيغة xlsx ثم أعد المحاولة.'};
+const ferr=e=>FERR[e&&e.message]||FERR.bad;
+function decodeText(buf){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{t=new TextDecoder('windows-1256').decode(buf)}catch(x){t=new TextDecoder().decode(buf)}}return t.replace(/^﻿/,'')}
+function hdrScore(rows,lim=30){const T=IMPT[imp.type];let s=0,bi=0;rows.slice(0,lim).forEach((r,i)=>{const sc=T.f.filter(f=>r.some(c=>{const n=NORM(c);return n&&f[3].some(x=>n.includes(NORM(x)))})).length;if(sc>s){s=sc;bi=i}});return{s,bi}}
+/* PDF → table: text items grouped into lines, then placed under the header columns by position */
+async function pdfLines(buf){
+ await needPDF();
+ let doc;try{doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false,disableFontFace:true}).promise}catch(e){if(e&&e.name==='PasswordException')throw new Error('pass');throw new Error('bad')}
+ const lines=[];let chars=0;
+ for(let p=1;p<=Math.min(doc.numPages,80);p++){
+  const pg=await doc.getPage(p),tc=await pg.getTextContent();
+  const it=tc.items.filter(i=>i.str).map(i=>({s:i.str.normalize('NFKC').replace(/\s+/g,' '),x0:i.transform[4],x1:i.transform[4]+(i.width||0),y:i.transform[5],h:Math.abs(i.transform[3])||10}));
+  chars+=it.reduce((n,i)=>n+i.s.trim().length,0);
+  it.sort((a,b)=>b.y-a.y);const L=[];
+  for(const i of it){const l=L.find(l=>Math.abs(l.y-i.y)<=Math.max(2,i.h*.45));if(l)l.items.push(i);else L.push({y:i.y,items:[i]})}
+  L.sort((a,b)=>b.y-a.y).forEach(l=>{
+   const its=l.items.sort((a,b)=>b.x1-a.x1),cells=[];
+   for(const i of its){const c=cells[cells.length-1],gap=c?c.x0-i.x1:1e9;if(c&&gap<i.h*.45){c.s+=(gap>i.h*.15&&!/\s$/.test(c.s)&&i.s[0]!==' '?' ':'')+i.s;c.x0=Math.min(c.x0,i.x0)}else if(i.s.trim())cells.push({s:i.s,x0:i.x0,x1:i.x1})}
+   cells.forEach(c=>c.s=c.s.replace(/\s+/g,' ').trim());const cl=cells.filter(c=>c.s);if(cl.length)lines.push(cl);
+  });
+ }
+ if(chars<20)throw new Error('scan');
+ return lines;
 }
+async function pdfTable(buf){
+ const lines=await pdfLines(buf);
+ const {bi}=hdrScore(lines.map(l=>l.map(c=>c.s)),60);
+ const head=lines[bi]||[];if(!head.length)throw new Error('empty');
+ const cen=head.map(c=>(c.x0+c.x1)/2),hk=head.map(c=>c.s).join('|');
+ const rows=[head.map(c=>c.s)];
+ for(const l of lines.slice(bi+1)){
+  if(l.map(c=>c.s).join('|')===hk)continue;
+  const r=new Array(head.length).fill('');
+  for(const c of l){const m=(c.x0+c.x1)/2;let k=0,d=1e9;cen.forEach((x,j)=>{const dd=Math.abs(x-m);if(dd<d){d=dd;k=j}});r[k]=r[k]?r[k]+' '+c.s:c.s}
+  if(r.filter(Boolean).length>=Math.min(2,head.length))rows.push(r);
+ }
+ return rows;
+}
+async function readFile(file){
+ const name=file.name||'',isPdf=/\.pdf$/i.test(name)||file.type==='application/pdf',isCsv=/\.(csv|txt)$/i.test(name)||file.type==='text/csv';
+ if(!isPdf&&!isCsv&&!/\.(xlsx|xlsm|xls|ods|xml|html?)$/i.test(name)&&!/sheet|excel/i.test(file.type))throw new Error('type');
+ toast(isPdf?'جارٍ قراءة ملف PDF…':'جارٍ قراءة الملف…');
+ const buf=await file.arrayBuffer();let all;
+ if(isPdf)all=await pdfTable(buf);
+ else{
+  await needXLSX();let wb;
+  try{wb=isCsv?XLSX.read(decodeText(buf),{type:'string',raw:false}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'})}catch(e){throw new Error('bad')}
+  let best=null;
+  for(const n of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd',blankrows:false}).map(r=>r.map(v=>String(v??'').trim()));const sc=hdrScore(rows);if(!best||sc.s>best.s||(sc.s===best.s&&rows.length>best.rows.length))best={...sc,rows}}
+  all=best?best.rows:[];
+ }
+ if(!all.length)throw new Error('empty');
+ const {bi}=hdrScore(all);
+ imp.head=all[bi]||[];imp.rows=all.slice(bi+1).filter(r=>r.some(c=>c!==''));imp.file=name;autoMap();render();
+ if(!imp.rows.length)toast(FERR.empty);
+}
+async function readFileUI(f){imp.err='';try{await readFile(f)}catch(e){const m=ferr(e);imp.err=m;imp.file=f.name||'';toast(m);if((location.hash||'')==='#import')render();else{const d=$('#impErr');if(d)d.textContent=m}}}
 function autoMap(){
  const T=IMPT[imp.type];const sc=[];
  T.f.forEach(f=>imp.head.forEach((h,i)=>{const H=NORM(h);if(!H)return;f[3].forEach(s=>{const S=NORM(s);if(H===S)sc.push([3+S.length/100,f[0],i]);else if(H.includes(S))sc.push([2+S.length/100,f[0],i])})}));
@@ -772,7 +824,7 @@ function doHtml(){
 }
 async function doXlsx(){
  try{
-  if(!window.XLSX){XLSXp=XLSXp||loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');await XLSXp}
+  await needXLSX();
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
   SEC.forEach((s,n)=>{let aoa;if(s.form)aoa=LEADF.map(([k,l])=>[l,st.lead[k]||'']);else aoa=[['م',...s.cols.map(c=>c[1])],...st[s.id].map((r,i)=>[i+1,...s.cols.map(c=>r[c[0]]??'')])];
    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),(n+1+' '+s.t).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31))});
@@ -1387,6 +1439,7 @@ async function storeAtts(){
  return out;
 }
 async function openAtt(id){
+ if(!$('#sheet'))return;
  let rec=null;try{rec=await idb.get('att:'+id)}catch(e){}
  if(!rec||!rec.blob){toast('المرفق غير موجود على هذا الجهاز (حُفظ على جهاز آخر أو حُذف)');return}
  if(attURL)URL.revokeObjectURL(attURL);attURL=URL.createObjectURL(rec.blob);
@@ -1394,6 +1447,14 @@ async function openAtt(id){
  pendingFile=null;
  open(`<div class="h"><h3 style="overflow-wrap:anywhere">${esc(rec.name)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:12px 16px">${img?`<img src="${attURL}" alt="" style="max-width:100%;border-radius:12px;display:block;margin:auto">`:`<p class="muted">${esc(rec.type||'ملف')} · ${mb(rec.blob.size)}</p>`}</div><div class="f"><button class="btn pri" id="attDl">تنزيل / مشاركة</button><button class="btn" data-act="close">إغلاق</button></div>`);
  $('#attDl').onclick=()=>{close();dl(rec.name,rec.blob)};
+ if(/pdf/i.test(rec.type)||/\.pdf$/i.test(rec.name)){
+  const box=$('#sheet').querySelector('div[style*="padding:12px 16px"]');if(!box)return;box.innerHTML='<p class="muted">جارٍ عرض الملف…</p>';
+  try{await needPDF();const doc=await pdfjsLib.getDocument({data:new Uint8Array(await rec.blob.arrayBuffer()),isEvalSupported:false}).promise;box.innerHTML='';
+   const W=Math.min(box.clientWidth||600,900);
+   for(let p=1;p<=Math.min(doc.numPages,10);p++){const pg=await doc.getPage(p);const v0=pg.getViewport({scale:1}),sc=W/v0.width*(window.devicePixelRatio||1),v=pg.getViewport({scale:sc});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.cssText='width:100%;display:block;margin:0 0 10px;border-radius:8px;box-shadow:0 1px 6px #0002;background:#fff';box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+   if(doc.numPages>10){const m=document.createElement('p');m.className='muted';m.textContent=`تُعرض أول 10 صفحات من ${doc.numPages}؛ نزّل الملف لرؤيته كاملاً.`;box.appendChild(m)}
+  }catch(e){box.innerHTML=`<p class="muted">${esc(e&&e.message==='lib'?FERR.lib:'تعذّر عرض الملف هنا؛ نزّله لفتحه.')}</p>`}
+ }
 }
 async function backupPayload(){
  const ids=st.visits.flatMap(r=>(r.att||[]).map(a=>a.id)),files={};
@@ -1403,8 +1464,15 @@ async function backupPayload(){
 async function restoreFiles(d){if(!d||!d._files)return;for(const[id,f]of Object.entries(d._files)){try{await idb.set('att:'+id,{name:f.name,type:f.type,blob:new Blob([ub64(f.data)],{type:f.type||''})})}catch(e){}}}
 async function handleVisitFiles(list){
  const files=[...list];if(!files.length)return;
- const sheets=files.filter(f=>/\.(xlsx|xls|csv)$/i.test(f.name)),docs=files.filter(f=>!/\.(xlsx|xls|csv)$/i.test(f.name));
- if(sheets.length){imp={type:'visits',rows:null,head:[],map:{},file:''};location.hash='#import';try{await readFile(sheets[0])}catch(e){toast('تعذّرت قراءة الملف')}return}
+ const isSheet=f=>/\.(xlsx|xlsm|xls|csv)$/i.test(f.name)||/sheet|excel|csv/i.test(f.type);
+ const sheets=files.filter(isSheet),docs=files.filter(f=>!isSheet(f));
+ const toImport=f=>{imp={type:'visits',rows:null,head:[],map:{},file:''};location.hash='#import';readFileUI(f)};
+ if(sheets.length){toImport(sheets[0]);return}
+ const pdfs=docs.filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+ if(pdfs.length===1&&docs.length===1){
+  open(`<div class="h"><h3>ماذا أفعل بملف PDF؟</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px" class="muted"><bdi>${esc(pdfs[0].name)}</bdi></p><div class="f" style="flex-direction:column"><button class="btn pri" id="pdfImp">استيراد جدول الزيارات منه</button><button class="btn" id="pdfAtt">إرفاقه بزيارة جديدة (استمارة)</button></div>`);
+  $('#pdfImp').onclick=()=>{close();toImport(pdfs[0])};$('#pdfAtt').onclick=()=>{close();editRow('visits',null,pdfs)};return;
+ }
  if(docs.length){editRow('visits',null,docs.filter(f=>f.size<=MAXA));if(docs.some(f=>f.size>MAXA))toast('تجاوز بعض الملفات 20 م.ب ولم يُرفق')}
 }
 
@@ -1493,7 +1561,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  const t=e.target;
- if(t.id==='ifile'&&t.files[0]){try{await readFile(t.files[0])}catch(err){toast('تعذّرت قراءة الملف')}}
+ if(t.id==='ifile'&&t.files[0]){const f=t.files[0];t.value='';await readFileUI(f)}
  else if(t.dataset.map){imp.map[t.dataset.map]=+t.value;render()}
  else if(t.id==='vfile'&&t.files.length){const fl=[...t.files];t.value='';handleVisitFiles(fl)}
  else if(t.id==='afile'&&t.files.length){addAtt([...t.files]);t.value=''}
@@ -1507,7 +1575,7 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d
 document.addEventListener('drop',async e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('over');const fl=[...e.dataTransfer.files];if(!fl.length)return;
  if(d.id==='vdrop')return handleVisitFiles(fl);
  if(d.id==='adrop')return addAtt(fl);
- if(d.id==='drop'){try{await readFile(fl[0])}catch(err){toast('تعذّرت قراءة الملف')}}});
+ if(d.id==='drop'){await readFileUI(fl[0])}});
 document.addEventListener('submit',e=>e.preventDefault());
 
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;ibShow()});
