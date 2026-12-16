@@ -706,6 +706,7 @@ function vSection(id){
  if(s.cols&&!ATT.includes(id))h+=`<label class="drop vdrop" id="sdrop" data-s="${id}"><input type="file" id="sfile" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.pptx,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>يقرأ البرنامج الملف ويعبّئ النموذج بالبيانات المطلوبة فقط (PDF، Word، Excel، PowerPoint، صور)</small></label>`;
  if(id==='docs')h+=`<label class="drop vdrop" id="ddrop"><input type="file" id="dfile" multiple accept="image/*,application/pdf,.doc,.docx"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>صور أو شهادات أو ملفات تُرفق بإنجاز جديد</small></label><div class="galw card" style="margin-bottom:12px"><div style="padding:14px 16px 0"><b>معرض الصور</b></div><div class="gal" id="gal"></div></div>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist" style="margin-bottom:12px">سجل المعلمين والتوصيات</a>`;
+ if(id==='visits'){const G=dupGroups(rows);if(G.length)h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:var(--acc)"><span style="flex:1 1 220px;font-size:14px">${(n=>n===2?'توجد زيارتان متشابهتان':`توجد ${n} زيارات متشابهة`)(G.reduce((s,g)=>s+g.length,0))} في عنوان الدرس لنفس المعلم، يمكن دمجها في ${G.length===1?'زيارة واحدة':G.length===2?'زيارتين':G.length+' زيارات'}.</span><button class="btn pri sm" data-act="vmerge">دمج المكرر</button></div>`}
  if(id==='visits'&&rows.some(r=>(r.att||[]).length)&&rows.some(r=>VBLOCKS.some(([k])=>!r[k])||!r.e1))h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px;font-size:14px">بعض الزيارات ينقصها جوانب الأداء أو بنود التقويم. يمكن إكمالها من الملفات المرفقة بها.</span><button class="btn pri sm" data-act="vfill">إكمال من المرفقات</button></div>`;
  if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple accept=".xlsx,.xls,.xlsm,.csv,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>Excel أو CSV أو PDF لاستيراد الزيارات · صورة أو PDF لاستمارة تُرفق بزيارة جديدة</small></label>`;
  if(id==='results'&&rows.length){
@@ -888,7 +889,7 @@ function applyImport(mode){
   save();toast(`تم استيراد ${nw.length} معلم/ة`);location.hash='#s-teachers';
  }else if(imp.type==='visits'){
   const nw=imp.rows.map(r=>{const o={};SM.visits.cols.forEach(fd=>{const v=g(r,fd[0]);if(v==='')return;const c=fd[2]==='date'?normDate(v)||v:fd[2]==='level'?cleanVal(fd,v,null):fd[2]==='number'?AR(v):v;if(c!=null&&c!=='')o[fd[0]]=c});return o}).filter(o=>o.teacher);
-  st.visits=mode==='merge'?st.visits.concat(nw):nw;save();toast(`تم استيراد ${nw.length} زيارة`);location.hash='#s-visits';
+  let rs;if(mode==='merge')rs=addVisits(nw);else{st.visits=[];rs=addVisits(nw)}save();toast(`تم استيراد ${rs.added} زيارة`+(rs.merged?` ودُمجت ${rs.merged} مكررة`:''));location.hash='#s-visits';
  }else if(imp.type==='classes'){
   st.classes=imp.rows.map(r=>({grade:g(r,'grade'),sections:AR(g(r,'sections')),students:AR(g(r,'students'))})).filter(o=>o.grade);
   save();toast('تم تحديث التشكيلات الصفية');location.hash='#s-classes';
@@ -2103,12 +2104,36 @@ async function aiFill(files,auto){
 function aiUndo(){if(!AIF||!$('#'+AIF.C.f.id))return;for(const[k,v]of Object.entries(AIF.prev)){const el=AIF.C.f.elements[k];if(el){el.value=v;el.classList.remove('filled')}}AIF.prev={};aifMsg('أُعيدت القيم السابقة.')}
 function aiExtra(){
  if(!AIF||!AIF.extra.length)return;const C=AIF.C,L=AIF.extra;
- if(C.kind==='sec')st[C.sec].push(...L);
+ if(C.kind==='sec'){if(C.sec==='visits'){const cur=C.f?(()=>{const o={};SM.visits.cols.forEach(([k])=>{const el=C.f.elements[k];if(el&&el.value)o[k]=el.value});return o})():null;const rest=cur&&cur.lesson?L.filter(v=>!sameVisit(v,cur)):L;addVisits(rest)}else st[C.sec].push(...L)}
  else if(C.kind==='work'){st.works=st.works||[];L.forEach(o=>st.works.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:C.tpl,status:o.status||st.meta.defStatus||'منجز',...o}))}
  else{st.library=st.library||[];L.forEach(o=>{if(o.dom){const d=DOMS.find(x=>x.t===o.dom||x.id===o.dom);o.dom=d?d.id:''}st.library.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),...o})})}
  save();AIF.extra=[];aifMsg(`✓ أُضيف ${L.length===1?'سجل واحد':L.length===2?'سجلان':L.length+' سجلات'} إلى القسم. احفظ هذا النموذج لإضافة السجل الحالي أيضاً.`);toast(`أُضيفت ${L.length} سجلات`);
 }
 const autoFill=files=>{if(st.meta.aiFill!==false&&files&&files.length)setTimeout(()=>aiFill(files,true),50)};
+
+/* ---------- دمج الزيارات المتشابهة (نفس المعلم ونفس عنوان الدرس) ---------- */
+const LTOK=s=>NORM(s).replace(/[^\p{L}\p{N} ]/gu,' ').split(' ').filter(w=>w.length>1).map(w=>w.replace(/^ال/,''));
+function sameLesson(a,b){const x=LTOK(a),y=LTOK(b);if(!x.length||!y.length)return false;if(x.join(' ')===y.join(' '))return true;const c=x.filter(w=>y.includes(w)).length;return c/Math.max(x.length,y.length)>=.8}
+function sameTeacher(a,b){return !a||!b||NORM(a)===NORM(b)||sameP(a,b)}
+const sameVisit=(a,b)=>sameLesson(a.lesson,b.lesson)&&sameTeacher(a.teacher,b.teacher);
+function mergeVisit(a,b){
+ const o={...a};
+ for(const[k,l,t]of SM.visits.cols){const x=o[k],y=b[k];if(y==null||String(y).trim()==='')continue;if(x==null||String(x).trim()===''){o[k]=y;continue}
+  if(t==='area'){const X=NORM(x),Y=NORM(y);if(X!==Y&&!X.includes(Y)){if(Y.includes(X))o[k]=y;else o[k]=String(x).trim()+'\n'+String(y).trim()}}}
+ const att=[...(a.att||[])];(b.att||[]).forEach(x=>{if(!att.some(z=>z.id===x.id||(z.name===x.name&&z.size===x.size)))att.push(x)});if(att.length)o.att=att;
+ return o;
+}
+function dupGroups(L){const g=[];L.forEach((v,i)=>{if(!v.lesson)return;const G=g.find(G=>sameVisit(L[G[0]],v));if(G)G.push(i);else g.push([i])});return g.filter(G=>G.length>1)}
+/* adds visits, merging each into an existing one with the same teacher and lesson */
+function addVisits(list){let added=0,merged=0;for(const v of list){const i=st.visits.findIndex(x=>sameVisit(x,v));if(i>-1&&v.lesson){st.visits[i]=mergeVisit(st.visits[i],v);merged++}else{st.visits.push(v);added++}}return{added,merged}}
+function mergeDupVisits(){
+ const G=dupGroups(st.visits);if(!G.length){toast('لا توجد زيارات مكررة');return}
+ const n=G.reduce((s,g)=>s+g.length,0);
+ ask(`ستُدمج ${n===2?'زيارتان متشابهتان':n+' زيارات متشابهة'} في عنوان الدرس (لنفس المعلم) في ${G.length===1?'زيارة واحدة':G.length===2?'زيارتين':G.length+' زيارات'}، وتُجمع بياناتها ومرفقاتها في الزيارة الأولى. متابعة؟`,()=>{
+  const drop=new Set();G.forEach(g=>{let m=st.visits[g[0]];g.slice(1).forEach(i=>{m=mergeVisit(m,st.visits[i]);drop.add(i)});st.visits[g[0]]=m});
+  st.visits=st.visits.filter((v,i)=>!drop.has(i));save();render();toast(`دُمجت الزيارات: بقي ${st.visits.length}`);
+ });
+}
 
 /* ---------- إكمال الزيارات من مرفقاتها ---------- */
 function mapCols(head,F){const H=head.map(NORM),m={},used=new Set();const sc=[];F.forEach(f=>H.forEach((h,i)=>{if(!h)return;f[3].forEach(x=>{const X=NORM(x);if(h===X)sc.push([3+X.length/100,f[0],i]);else if(h.includes(X))sc.push([2+X.length/100,f[0],i])})}));sc.sort((a,b)=>b[0]-a[0]).forEach(([_,k,i])=>{if(m[k]===undefined&&!used.has(i)){m[k]=i;used.add(i)}});return m}
@@ -2204,6 +2229,7 @@ document.addEventListener('click',e=>{
  else if(a==='pfreset'){PF={...PF0};LS.set('sjl-prefs',JSON.stringify(PF));applyPrefs();render();toast('أُعيد المظهر الافتراضي')}
  else if(a==='aifill')aiFill(null,false);
  else if(a==='vfill')fillVisitsFromAtts(b);
+ else if(a==='vmerge')mergeDupVisits();
  else if(a==='aiundo')aiUndo();
  else if(a==='aiextra')aiExtra();
  else if(a==='photox'){delete st.lead.photo;save();render()}
@@ -2213,7 +2239,7 @@ document.addEventListener('click',e=>{
   const f=$('#rowForm');const s=SM[f.dataset.s];const o={};s.cols.forEach(([k])=>o[k]=(f.elements[k].value||'').trim());
   if(!Object.values(o).some(Boolean)&&!(FA.add.length||FA.keep.length)){toast('النموذج فارغ');return}
   const idx=f.dataset.i;
-  const fin=()=>{if(idx==='')st[s.id].push(o);else st[s.id][+idx]=o;save();close();toast('تم الحفظ');if(location.hash!=='#s-'+s.id)location.hash='#s-'+s.id;else render()};
+  const fin=()=>{let mg=false;if(idx===''){if(s.id==='visits')mg=!!addVisits([o]).merged;else st[s.id].push(o)}else st[s.id][+idx]=o;save();close();toast(mg?'حُفظت ودُمجت مع زيارة سابقة بنفس عنوان الدرس':'تم الحفظ');if(location.hash!=='#s-'+s.id)location.hash='#s-'+s.id;else render()};
   if(ATT.includes(s.id)){b.disabled=true;storeAtts().then(att=>{if(att.length)o.att=att;fin()});return}
   fin();
  }
