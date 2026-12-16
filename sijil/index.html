@@ -327,6 +327,21 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .aif small{font-size:13px;line-height:1.6}
 .form .filled{border-color:var(--acc)!important;background:light-dark(#eefbfd,#123a43)!important}
 </style>
+<style>
+.lvh{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.lvh small{font-size:12.5px}
+.form .lvl{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;font-size:14px;color:var(--ink);grid-column:1/-1}
+.form .lvl select{min-height:40px}
+@media(max-width:520px){.form .lvl{grid-template-columns:minmax(0,1fr) 8em}}
+.paper .vform{page-break-after:always;margin-bottom:18px}
+.paper .vform:last-of-type{page-break-after:auto}
+.paper .vh{border:0;margin-bottom:4px}.paper .vh td{border:0;font-size:11px;vertical-align:top;width:33%}
+.paper .c{text-align:center}
+.paper .vk th{width:16%;background:#f2f6f7}.paper .vk td{width:34%}
+.paper .lg5{font-size:10.5px;margin:6px 0}
+.paper .vi td:first-child,.paper .vi th:first-child{width:28px;text-align:center}.paper .vi td:last-child,.paper .vi th:last-child{width:56px}
+.paper .vb{border:1px solid #333;padding:6px 8px;margin:6px 0;min-height:40px;page-break-inside:avoid}.paper .vb b{display:block;margin-bottom:4px}.paper .vb div{font-size:var(--ps,11px);line-height:1.7}
+.paper .vs{border:0;margin-top:10px}.paper .vs td{border:0;padding:6px 4px}
+</style>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <datalist id="tl"></datalist>
@@ -348,12 +363,16 @@ const AX=['التخطيط والتنظيم','الإشراف والمتابعة',
 const MONTHS=['سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو'];
 const LV=['مكتمل','جيد','يحتاج إلى تنظيم','غير مكتمل'];
 const LEADF=[['name','الاسم'],['file','رقم الملف'],['qual','المؤهل العلمي'],['qdate','تاريخه'],['qplace','مكان الحصول عليه'],['hire','تاريخ التعيين كمعلم','date'],['leadDate','تاريخ التعيين كمعلم أول','date'],['phone','رقم الهاتف'],['email','البريد الإلكتروني']];
+/* استمارة الزيارة الإشرافية (وزارة التعليم) */
+const LV5=['متميز','جيد','ملائم','غير ملائم','يحتاج إلى تدخل'];
+const VITEMS=['تحصيل الطلبة في الأعمال الصفية وغير الصفية','التقدم الدراسي للطلبة بما فيهم الطلبة ذوي الإعاقة/ الاحتياجات التعليمية','تطبيق مهارات التعلم (الأساسية - الرقمية - العليا) وربطها بالواقع','تمسك الطلبة بالهوية العمانية والقيم الإنسانية','متابعة جوانب الأمن والسلامة والنظافة في بيئة التعلم','تخطيط المنهاج الدراسي لتحقيق نواتج التعلم','فاعلية الإدارة الصفية','توظيف استراتيجيات التدريس الفعالة','تفعيل المصادر والموارد التعليمية','توظيف أساليب تقويم متنوعة','توظيف التقويم الذاتي والتطوير المهني في تحسين الأداء','الالتزام بأخلاقيات المهنة والقوانين واللوائح والقرارات المنظمة للعمل','تنفيذ مبادرات وأنشطة تربوية في المجتمع المدرسي / المحلي'];
+const VBLOCKS=[['good','جوانب الإجادة في الأداء وأدلتها','area'],['dev','الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','area'],['notes','الملاحظات','area'],['support','الدعم المقدم','area'],['recs','التوصيات','area']];
 const SEC=[
 {id:'lead',t:'بيانات المعلم الأول',form:LEADF},
 {id:'teachers',t:'بيانات المعلمين',cols:[['name','اسم المعلم/ة'],['file','رقم الملف'],['hire','تاريخ التعيين','date'],['qual','المؤهل'],['qdate','تاريخه'],['place','مكانه'],['grades','الصفوف'],['periods','الحصص','number'],['res','الإقامة'],['phone','الهاتف']],imp:'teachers'},
 {id:'classes',t:'التشكيلات الصفية بالمدرسة',cols:[['grade','الصف'],['sections','عدد الشعب','number'],['students','عدد الطلبة','number']],imp:'classes'},
 {id:'plan',t:'خطة المادة (المحاور الخمسة)',cols:[['axis','المحور','select',AX],['act','النشاط / الإجراء','area'],['date','موعد التنفيذ','date'],['target','المستهدفون'],['done','الحالة','select',['مخطط','نُفّذ']]]},
-{id:'visits',t:'الزيارات الصفية للمعلم الأول',cols:[['teacher','المعلم/ة','teacher'],['date','التاريخ','date'],['period','الحصة','number'],['cls','الصف'],['lesson','الدرس'],['type','نوع الزيارة','select',['تشخيصية','متابعة','تقويمية','مشتركة']],['notes','أبرز الملاحظات','area'],['recs','التوصيات','area'],['recStatus','حالة تنفيذ التوصيات','select',['لم تُنفّذ','قيد التنفيذ','نُفّذت']]]},
+{id:'visits',t:'الزيارات الإشرافية للمعلم الأول',cols:[['teacher','الاسم','teacher'],['file','رقم الملف'],['date','تاريخ الزيارة','date'],['vno','رقم الزيارة','number'],['stage','المرحلة'],['cls','الصف'],['fasl','الفصل'],['subject','المجال / المادة'],['period','الحصة','number'],['lesson','عنوان الدرس'],['type','نوع الزيارة','select',['تشخيصية','متابعة','تقويمية','مشتركة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,'level']),...VBLOCKS,['recStatus','حالة تنفيذ التوصيات','select',['لم تُنفّذ','قيد التنفيذ','نُفّذت']]],tcols:['teacher','date','vno','cls','fasl','period','lesson','recStatus']},
 {id:'exchange',t:'تبادل الزيارات بين المعلمين',cols:[['visitor','المعلم/ة الزائر','teacher'],['host','المعلم/ة المُزار','teacher'],['date','التاريخ','date'],['period','الحصة','number'],['subject','المادة'],['cls','الصف'],['goal','الهدف من الزيارة','area']]},
 {id:'follow',t:'متابعة أعمال المعلمين',cols:[['month','الشهر','select',MONTHS],['teacher','اسم المعلم/ة','teacher'],['prep','التحضير','select',LV],['plan','الخطط العلاجية والإثرائية','select',LV],['grade','سجل التقويم','select',LV],['files','ملفات أعمال الطلبة','select',LV],['acts','تفعيل الأنشطة','select',LV],['notes','الملاحظات','area']]},
 {id:'meetings',t:'الاجتماعات',cols:[['date','التاريخ','date'],['topic','الموضوع'],['attend','عدد الحضور','number'],['decisions','القرارات والتوصيات','area']]},
@@ -366,7 +385,18 @@ const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 const KEY='lead-teacher-record-v1';
 
 function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});return b}
+function migVisit(v){
+ if(!v||typeof v!=='object')return v;v={...v};
+ if(v.date){const t=String(v.date).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(t);if(m)v.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;else if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t))v.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+ if(!v.fasl&&typeof v.cls==='string'){const m=/^(.+?)\s*\/\s*(\d{1,2})$/.exec(v.cls);if(m&&!/^\d/.test(m[1])){v.cls=m[1];v.fasl=m[2]}}
+ if(v.notes&&!v.good&&!v.dev&&/جوانب الإجادة|تحتاج إلى تطوير|الدعم المقدم/.test(v.notes)){
+  const map=[['good',/^جوانب الإجادة[^\n]*:\s*$/],['dev',/^الجوانب ال(?:تي|تى) تحتاج[^\n]*:\s*$/],['support',/^الدعم المقدم:\s*$/],['notes',/^(?:الملاحظات|أبرز الملاحظات):\s*$/]];
+  const out={};let cur=null;for(const ln of v.notes.split('\n')){const h=map.find(([k,re])=>re.test(ln.trim()));if(h){cur=h[0];out[cur]=out[cur]||[];continue}if(cur)out[cur].push(ln)}
+  if(Object.keys(out).length){v.notes='';for(const k in out){const t=out[k].join('\n').trim();if(t)v[k]=t}}
+ }
+ return v;
+}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
 
 function demoData(){
  const o=blank();
@@ -525,7 +555,7 @@ const CHECKS=[
  ['خطة المادة: 5 أنشطة على الأقل','plan',()=>st.plan.length>=5],
  ['الخطة تغطي المحاور الخمسة','plan',()=>AX.every(a=>st.plan.some(p=>p.axis===a))],
  ['تنفيذ نصف أنشطة الخطة على الأقل','plan',()=>st.plan.length>0&&st.plan.filter(p=>p.done==='نُفّذ').length>=st.plan.length/2],
- ['زيارة صفية واحدة على الأقل','visits',()=>st.visits.length>0],
+ ['زيارة إشرافية واحدة على الأقل','visits',()=>st.visits.length>0],
  ['زيارة كل معلم/ة مرة على الأقل','visits',()=>st.teachers.length>0&&st.teachers.every(t=>st.visits.some(v=>v.teacher===t.name))],
  ['جدول تبادل الزيارات','exchange',()=>st.exchange.length>0],
  ['متابعة أعمال المعلمين','follow',()=>st.follow.length>0],
@@ -608,7 +638,7 @@ function leadCard(){
  <div class="t"><small class="muted">المعلم الأول${m.field?' · '+esc(m.field):''}</small><b>${esc(nm||'—')}</b>${L.email||L.phone?`<span class="muted" dir="ltr" style="text-align:end">${esc([L.email,L.phone].filter(Boolean).join(' · '))}</span>`:''}</div>
  <a class="btn sm" href="#s-lead">تعديل</a></div>
  ${facts.length?`<dl class="lf">${facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
- <div class="lstat"><a href="#s-docs"><b>${A.length}</b>إنجاز</a><a href="#works"><b>${done}</b>عمل منجز</a><a href="#s-visits"><b>${st.visits.length}</b>زيارة صفية</a><a href="#s-pd"><b>${pdCount()}</b>مشغل ودرس</a></div>
+ <div class="lstat"><a href="#s-docs"><b>${A.length}</b>إنجاز</a><a href="#works"><b>${done}</b>عمل منجز</a><a href="#s-visits"><b>${st.visits.length}</b>زيارة إشرافية</a><a href="#s-pd"><b>${pdCount()}</b>مشغل ودرس</a></div>
  <div class="lach"><div class="sec-h" style="margin:4px 0 8px"><h3 style="font-size:16px">أحدث الإنجازات</h3><a class="btn sm" href="#s-docs">${A.length?'الكل':'+ إضافة'}</a></div>
  ${A.length?`<ul>${A.slice(0,3).map(d=>`<li><b>${esc(d.title||d.kind||'إنجاز')}</b><small class="muted">${esc([d.kind,d.date].filter(Boolean).join(' · '))}</small>${(d.att||[]).length?`<div class="atts" style="margin-top:4px">${d.att.slice(0,2).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0;font-size:14px">لم تُوثَّق إنجازات بعد.</p>'}</div>
  </section>`;
@@ -649,7 +679,9 @@ function vRecord(){
  <div class="card list">${V.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`;
 }
 
-function cell(c,v){return esc(v)}
+function cell(c,v){return c[2]==='date'?esc(normDate(v)||v||''):esc(v)}
+const tcolsOf=s=>s.tcols?s.tcols.map(k=>s.cols.find(c=>c[0]===k)).filter(Boolean):s.cols;
+function evalSum(r){const a=VITEMS.map((x,k)=>+r['e'+(k+1)]).filter(n=>n>=1&&n<=5);if(!a.length)return'';const m=a.reduce((x,y)=>x+y,0)/a.length;return`${m.toFixed(1)} (${LV5[Math.min(4,Math.max(0,Math.round(m)-1))]}) · ${a.length}/13`}
 const ATT=['visits','docs'];
 const CLIP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
 function vSection(id){
@@ -673,7 +705,7 @@ function vSection(id){
   h+=`<div class="card" style="margin-bottom:12px"><div style="padding:16px 16px 0"><b>نسبة النجاح حسب الشعبة</b></div><div class="bars">${rows.map(r=>{const p=Math.max(0,Math.min(100,parseFloat(r.pass)||0));return`<div class="r"><span>${esc(r.cls)} ${r.subject?'<small class="muted">'+esc(r.subject)+'</small>':''}</span><span class="tr"><i style="width:${p}%"></i></span><b>${p}٪</b></div>`}).join('')}</div></div>`;
  }
  if(!rows.length)return h+`<div class="card empty">لا توجد بيانات بعد. اضغط «إضافة»${s.imp?' أو استورد ملفاً من البوابة':''}.</div>`;
- h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${s.cols.map(c=>`<th>${esc(c[1])}</th>`).join('')}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${s.cols.map(c=>`<td>${cell(c,r[c[0]])}</td>`).join('')}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${tcolsOf(s).map(c=>`<th>${esc(c[1])}</th>`).join('')}${id==='visits'?'<th>التقويم</th>':''}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${tcolsOf(s).map(c=>`<td>${cell(c,r[c[0]])}</td>`).join('')}${id==='visits'?`<td>${esc(evalSum(r))}</td>`:''}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='visits'?`<button data-act="vform" data-i="${i}" aria-label="عرض الاستمارة" title="عرض الاستمارة">📄</button>`:''}${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
  return h;
 }
 
@@ -688,7 +720,7 @@ function vReport(){
 }
 
 function vSettings(){
- const m=st.meta;const F=[['ministry','الوزارة'],['school','اسم المدرسة'],['field','المجال / القسم'],['subject','المادة'],['year','العام الدراسي'],['passMark','حد النجاح (٪)','number'],['maxMark','الدرجة العظمى عند الاستيراد','number']];
+ const m=st.meta;const F=[['ministry','الوزارة'],['dir','المديرية / المحافظة (لرأس الاستمارة)'],['school','اسم المدرسة'],['field','المجال / القسم'],['subject','المادة'],['year','العام الدراسي'],['passMark','حد النجاح (٪)','number'],['maxMark','الدرجة العظمى عند الاستيراد','number']];
  const seg=(k,opts)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button type="button" data-act="pf" data-k="${k}" data-v="${v}" class="${PF[k]===v?'on':''}" aria-pressed="${PF[k]===v}">${l}</button>`).join('')}</div>`;
  const appear=`<div class="sec-h"><h2>المظهر</h2><button class="btn sm" data-act="pfreset">الافتراضي</button></div>
  <div class="card setg">
@@ -742,7 +774,7 @@ const IMPT={
  teachers:{t:'بيانات المعلمين',d:'تقرير الموظفين/المعلمين من البوابة',f:[['name','اسم المعلم/ة',1,['اسم المعلم','اسم الموظف','الاسم','اسم']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي','رقم الموظف','الرقم المدني']],['hire','تاريخ التعيين',0,['تاريخ التعيين','تاريخ التعين','تاريخ الالتحاق']],['qual','المؤهل',0,['المؤهل العلمي','المؤهل']],['qdate','تاريخ المؤهل',0,['تاريخ المؤهل','تاريخ التخرج','سنة التخرج']],['place','مكان الحصول عليه',0,['مكان الحصول','جهة المؤهل','الجامعة']],['grades','الصفوف',0,['الصفوف','الشعب المسندة','الفصول']],['periods','الحصص',0,['عدد الحصص','النصاب','الحصص']],['res','الإقامة',0,['الإقامة','السكن','الولاية']],['phone','الهاتف',0,['رقم الهاتف','الهاتف','النقال','الجوال']]]},
  students:{t:'قائمة الطلبة',d:'تُحسب منها التشكيلات الصفية (الشعب وعدد الطلبة)',f:[['grade','الصف',1,['الصف','المرحلة']],['section','الشعبة',0,['الشعبة','الفصل']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]},
  classes:{t:'التشكيلات الصفية',d:'ملف جاهز: الصف، عدد الشعب، عدد الطلبة',f:[['grade','الصف',1,['الصف','المرحلة']],['sections','عدد الشعب',0,['عدد الشعب','الشعب']],['students','عدد الطلبة',0,['عدد الطلبة','عدد الطلاب','الطلبة','المجموع']]]},
- visits:{t:'الزيارات الصفية',d:'سجل زيارات من ملف Excel أو CSV',f:[['teacher','المعلم/ة',1,['اسم المعلم','اسم المعلمة','المعلم','المعلمة','الاسم']],['date','التاريخ',0,['تاريخ الزيارة','التاريخ']],['period','الحصة',0,['الحصة']],['cls','الصف',0,['الصف/الشعبة','الصف','الشعبة']],['lesson','الدرس',0,['عنوان الدرس','الدرس','الموضوع']],['type','نوع الزيارة',0,['نوع الزيارة','النوع']],['notes','أبرز الملاحظات',0,['أبرز الملاحظات','الملاحظات','ملاحظات']],['recs','التوصيات',0,['التوصيات','توصيات']]]},
+ visits:{t:'الزيارات الإشرافية',d:'سجل الزيارات الإشرافية المصدّر من البوابة (Excel أو CSV)',f:[['teacher','الاسم',1,['اسم المعلم','اسم المعلمة','الاسم','المعلم','المعلمة','اسم الموظف']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي']],['date','تاريخ الزيارة',0,['تاريخ الزيارة','التاريخ']],['vno','رقم الزيارة',0,['رقم الزيارة']],['stage','المرحلة',0,['المرحلة']],['cls','الصف',0,['الصف']],['fasl','الفصل',0,['الفصل','الشعبة']],['subject','المجال / المادة',0,['المجال / المادة','المجال/المادة','المادة']],['period','الحصة',0,['الحصة']],['lesson','عنوان الدرس',0,['عنوان الدرس','الدرس','الموضوع']],['type','نوع الزيارة',0,['نوع الزيارة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,0,[t,t.slice(0,18)]]),['good','جوانب الإجادة',0,['جوانب الإجادة']],['dev','الجوانب التي تحتاج إلى تطوير',0,['تحتاج إلى تطوير','أولويات التطوير']],['notes','الملاحظات',0,['الملاحظات','ملاحظات']],['support','الدعم المقدم',0,['الدعم المقدم']],['recs','التوصيات',0,['التوصيات']]]},
  grades:{t:'درجات الطلبة',d:'كشف الدرجات، يُبنى منه تحليل النتائج',f:[['grade','الصف',1,['الصف']],['section','الشعبة',0,['الشعبة','الفصل']],['subject','المادة',0,['المادة','المقرر']],['mark','الدرجة / المجموع',0,['الدرجة النهائية','المجموع الكلي','المجموع','الدرجة','النتيجة','المعدل']],['level','المستوى / التقدير',0,['المستوى','التقدير','الرمز']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]}
 };
 const AR=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
@@ -790,7 +822,7 @@ async function pdfLines(buf){
   L.sort((a,b)=>b.y-a.y).forEach(l=>{
    const its=l.items.sort((a,b)=>b.x1-a.x1),cells=[];
    for(const i of its){const c=cells[cells.length-1],gap=c?c.x0-i.x1:1e9;if(c&&gap<i.h*.45){c.s+=(gap>i.h*.15&&!/\s$/.test(c.s)&&i.s[0]!==' '?' ':'')+i.s;c.x0=Math.min(c.x0,i.x0)}else if(i.s.trim())cells.push({s:i.s,x0:i.x0,x1:i.x1})}
-   cells.forEach(c=>c.s=c.s.replace(/\s+/g,' ').trim());const cl=cells.filter(c=>c.s);if(cl.length)lines.push(cl);
+   cells.forEach(c=>{c.s=c.s.replace(/\s+/g,' ').trim();const p=c.s.search(/[()]/);if(p>-1&&c.s[p]===')')c.s=c.s.replace(/[()]/g,x=>x==='('?')':'(')});const cl=cells.filter(c=>c.s);if(cl.length)lines.push(cl);
   });
  }
  if(chars<20)throw new Error('scan');
@@ -848,7 +880,7 @@ function applyImport(mode){
   if(mode==='merge'){nw.forEach(o=>{const e=st.teachers.find(t=>NORM(t.name)===NORM(o.name));if(e)Object.keys(o).forEach(k=>{if(o[k])e[k]=o[k]});else st.teachers.push(o)})}else st.teachers=nw;
   save();toast(`تم استيراد ${nw.length} معلم/ة`);location.hash='#s-teachers';
  }else if(imp.type==='visits'){
-  const nw=imp.rows.map(r=>{const o={};SM.visits.cols.forEach(([k])=>o[k]=k==='period'?AR(g(r,k)):g(r,k));return o}).filter(o=>o.teacher);
+  const nw=imp.rows.map(r=>{const o={};SM.visits.cols.forEach(fd=>{const v=g(r,fd[0]);if(v==='')return;const c=fd[2]==='date'?normDate(v)||v:fd[2]==='level'?cleanVal(fd,v,null):fd[2]==='number'?AR(v):v;if(c!=null&&c!=='')o[fd[0]]=c});return o}).filter(o=>o.teacher);
   st.visits=mode==='merge'?st.visits.concat(nw):nw;save();toast(`تم استيراد ${nw.length} زيارة`);location.hash='#s-visits';
  }else if(imp.type==='classes'){
   st.classes=imp.rows.map(r=>({grade:g(r,'grade'),sections:AR(g(r,'sections')),students:AR(g(r,'students'))})).filter(o=>o.grade);
@@ -875,6 +907,20 @@ function tbl(cols,rows){
  if(!rows.length)return'<p class="none">لا توجد بيانات.</p>';
  return`<table><thead><tr><th>م</th>${cols.map(c=>`<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${cols.map(c=>`<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
+function visitForm(r){
+ const m=st.meta,L=st.lead,v=k=>esc(r[k]||''),d=esc(normDate(r.date)||r.date||'');
+ const kv=(a,b,c,e)=>`<th>${a}</th><td>${b}</td>`+(c?`<th>${c}</th><td>${e}</td>`:'<th></th><td></td>');
+ const blk=([k,l])=>`<div class="vb"><b>${l}</b><div>${r[k]?esc(r[k]).replace(/\n/g,'<br>'):'&nbsp;'}</div></div>`;
+ return`<section class="vform">
+ <table class="vh"><tr><td>سلطنة عُمان<br>${esc(m.ministry||'وزارة التعليم')}${m.dir?'<br>'+esc(m.dir):''}</td><td class="c"><b>استمارة الزيارة الإشرافية</b><br><small>${esc(m.year?'العام الدراسي '+m.year:'')}</small></td><td>التاريخ : ${d}</td></tr></table>
+ ${m.school?`<p class="c">مدرسة : ${esc(m.school)}</p>`:''}
+ <table class="vk"><tbody><tr>${kv('الاسم',v('teacher'),'رقم الملف',v('file'))}</tr><tr>${kv('تاريخ الزيارة',d,'رقم الزيارة',v('vno'))}</tr><tr>${kv('المرحلة',v('stage'),'الصف',v('cls')+(r.fasl?' / الفصل '+v('fasl'):''))}</tr><tr>${kv('المجال / المادة',v('subject')||esc(m.subject||''),'الحصة',v('period'))}</tr><tr>${kv('عنوان الدرس',v('lesson'),r.type?'نوع الزيارة':'',v('type'))}</tr></tbody></table>
+ <p class="c lg5">${LV5.map((x,i)=>`${x} (${i+1})`).join('&nbsp;&nbsp; ')}</p>
+ <table class="vi"><thead><tr><th>م</th><th>بنود التقويم</th><th>المستوى</th></tr></thead><tbody>${VITEMS.map((t,k)=>`<tr><td>${k+1}</td><td>${esc(t)}</td><td class="c">${esc(r['e'+(k+1)]||'')}</td></tr>`).join('')}</tbody></table>
+ ${VBLOCKS.map(blk).join('')}
+ <table class="vs"><tr><td>اسم الزائر : ${esc(L.name||'')}</td><td>الوظيفة : معلم أول</td></tr><tr><td>توقيع المعلم :</td><td>توقيع مدير المدرسة :</td></tr></table>
+ </section>`;
+}
 function docBody(){
  const m=st.meta;
  const logo=/^data:image\/(png|jpeg|webp);base64,/.test(m.logo||'')?`<img src="${m.logo}" alt="">`:'';
@@ -888,6 +934,7 @@ function docBody(){
    if(st.teachers.length)h+=`<table><thead><tr><th>م</th><th>اسم المعلم/ة</th><th>الصفوف</th><th>مجموع الحصص</th></tr></thead><tbody>${st.teachers.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(t.grades)}</td><td>${esc(t.periods)}</td></tr>`).join('')}</tbody></table>`;
    return;
   }
+  if(s.id==='visits'){h+=st.visits.length?[...st.visits].sort((a,b)=>(normDate(a.date)||'').localeCompare(normDate(b.date)||'')).map(visitForm).join(''):'<p class="none">لا توجد بيانات.</p>';return}
   if(ATT.includes(s.id)&&st[s.id].some(r=>r.att&&r.att.length)){h+=tbl([...s.cols,['__att','المرفقات']],st[s.id].map(r=>({...r,__att:(r.att||[]).map(a=>a.name).join('، ')})));return}
   h+=tbl(s.cols,st[s.id]);
  });
@@ -1643,7 +1690,7 @@ function domStats(d){const ids=new Set(TPL.filter(t=>t.d===d.id).map(t=>t.id));c
 function upcoming(){const days=+st.meta.alertDays||14,t0=todayS(),lim=ymd(new Date(Date.now()+days*864e5));return(st.works||[]).filter(w=>w.status!=='منجز'&&w.date&&w.date<=lim).sort((a,b)=>a.date.localeCompare(b.date)).map(w=>({...w,late:w.date<t0}))}
 function allFiles(){
  const out=[];const push=(r,src,href)=>(r.att||[]).forEach(a=>out.push({...a,src,href,date:r.date||''}));
- (st.visits||[]).forEach(r=>push(r,'الزيارات الصفية','#s-visits'));(st.docs||[]).forEach(r=>push(r,'الإنجازات','#s-docs'));
+ (st.visits||[]).forEach(r=>push(r,'الزيارات الإشرافية','#s-visits'));(st.docs||[]).forEach(r=>push(r,'الإنجازات','#s-docs'));
  (st.works||[]).forEach(w=>push(w,(TPLM[w.tpl]||{}).t||'عمل','#t-'+w.tpl));(st.library||[]).forEach(l=>push(l,'مكتبة الموارد','#library'));
  return out.sort((a,b)=>(b.t||0)-(a.t||0));
 }
@@ -1735,10 +1782,10 @@ function vTProf(i){
  const x=st.teachers[i];if(!x)return vTList();const n=x.name;
  const V=st.visits.map((v,j)=>({...v,_j:j})).filter(v=>v.teacher===n),EX=st.exchange.filter(e=>e.visitor===n||e.host===n),FO=st.follow.filter(f=>f.teacher===n),WK=(st.works||[]).filter(w=>w.teacher===n);
  return `<div class="sec-h"><div><a href="#tlist" class="muted" style="font-size:14px;text-decoration:none">→ سجل المعلمين</a><h2 style="margin-top:4px">${esc(n)}</h2><small class="muted">${esc([x.qual,x.grades&&('الصفوف: '+x.grades),x.periods&&(x.periods+' حصة')].filter(Boolean).join(' · '))}</small></div></div>
- <div class="kpis"><div><b>${V.length}</b>زيارة صفية</div><div><b>${EX.length}</b>تبادل زيارات</div><div><b>${FO.length}</b>متابعة أعمال</div><div><b>${WK.length}</b>أعمال ومسؤوليات</div></div>
+ <div class="kpis"><div><b>${V.length}</b>زيارة إشرافية</div><div><b>${EX.length}</b>تبادل زيارات</div><div><b>${FO.length}</b>متابعة أعمال</div><div><b>${WK.length}</b>أعمال ومسؤوليات</div></div>
  <div class="sec-h"><h2>التوصيات وتتبع تنفيذها</h2></div>
  ${V.filter(v=>v.recs).length?`<div class="card">${V.filter(v=>v.recs).map(v=>`<div class="item" style="align-items:flex-start"><span class="t"><b>${esc(v.recs)}</b><small>زيارة ${esc(v.date||'')} · ${esc(v.lesson||'')}</small></span><select data-rv="${v._j}" aria-label="حالة التنفيذ" class="btn sm" style="font-weight:400">${RST.map(s=>`<option ${(v.recStatus||'لم تُنفّذ')===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</div>`:'<div class="card empty">لا توجد توصيات مسجّلة في زيارات هذا المعلم.</div>'}
- <div class="sec-h"><h2>الزيارات الصفية</h2></div>${V.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>التاريخ</th><th>الصف</th><th>الدرس</th><th>النوع</th><th>الملاحظات</th></tr></thead><tbody>${V.map(v=>`<tr><td>${esc(v.date)}</td><td>${esc(v.cls)}</td><td>${esc(v.lesson)}</td><td>${esc(v.type)}</td><td>${esc(v.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا زيارات بعد.</div>'}
+ <div class="sec-h"><h2>الزيارات الإشرافية</h2></div>${V.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>التاريخ</th><th>الصف</th><th>الدرس</th><th>النوع</th><th>الملاحظات</th></tr></thead><tbody>${V.map(v=>`<tr><td>${esc(v.date)}</td><td>${esc(v.cls)}</td><td>${esc(v.lesson)}</td><td>${esc(v.type)}</td><td>${esc(v.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا زيارات بعد.</div>'}
  ${WK.length?`<div class="sec-h"><h2>الأعمال والمسؤوليات</h2></div><div class="card list">${WK.map(w=>`<a class="item" href="#t-${w.tpl}"><span class="t"><b>${esc((TPLM[w.tpl]||{}).t||'')}${w.resp?' · '+esc(w.resp):''}</b><small>${esc(w.date||'')}</small></span>${chipS(w.status)}</a>`).join('')}</div>`:''}`;
 }
 
@@ -1753,10 +1800,10 @@ function reportBody(forPrint){
  const FA_=worksOf('finalan');
  const sect=(t,b)=>forPrint?`<h3>${t}</h3>${b}`:`<div class="sec-h"><h2>${t}</h2></div><div class="card">${b}</div>`;
  const bars=rows=>forPrint?`<table><tbody>${rows.map(([l,v,txt])=>`<tr><th>${esc(l)}</th><td>${esc(txt)}</td></tr>`).join('')}</tbody></table>`:`<div class="bars">${rows.map(([l,v,txt,max])=>bar(l,v,max??100,txt)).join('')}</div>`;
- let h=forPrint?'':`<div class="kpis"><div><b>${c('منجز')}</b>عمل منجز</div><div><b>${c('قيد التنفيذ')}</b>قيد التنفيذ</div><div><b>${st.visits.length}</b>زيارة صفية</div><div><b>${isNaN(ap)?'—':ap.toFixed(1)+'٪'}</b>متوسط النجاح</div></div>`;
- if(forPrint)h+=`<table><tbody><tr><th>الأعمال المنجزة</th><td>${c('منجز')}</td><th>قيد التنفيذ</th><td>${c('قيد التنفيذ')}</td><th>مخطط</th><td>${c('مخطط')}</td></tr><tr><th>الزيارات الصفية</th><td>${st.visits.length}</td><th>متوسط نسبة النجاح</th><td>${isNaN(ap)?'—':ap.toFixed(1)+'٪'}</td><th>متوسط الدرجات</th><td>${isNaN(am)?'—':am.toFixed(1)+'٪'}</td></tr></tbody></table>`;
+ let h=forPrint?'':`<div class="kpis"><div><b>${c('منجز')}</b>عمل منجز</div><div><b>${c('قيد التنفيذ')}</b>قيد التنفيذ</div><div><b>${st.visits.length}</b>زيارة إشرافية</div><div><b>${isNaN(ap)?'—':ap.toFixed(1)+'٪'}</b>متوسط النجاح</div></div>`;
+ if(forPrint)h+=`<table><tbody><tr><th>الأعمال المنجزة</th><td>${c('منجز')}</td><th>قيد التنفيذ</th><td>${c('قيد التنفيذ')}</td><th>مخطط</th><td>${c('مخطط')}</td></tr><tr><th>الزيارات الإشرافية</th><td>${st.visits.length}</td><th>متوسط نسبة النجاح</th><td>${isNaN(ap)?'—':ap.toFixed(1)+'٪'}</td><th>متوسط الدرجات</th><td>${isNaN(am)?'—':am.toFixed(1)+'٪'}</td></tr></tbody></table>`;
  h+=sect('نسبة الإنجاز لكل مجال',bars(DOMV().map(d=>{const s=domStats(d),p=s.all?Math.round(s.done/s.all*100):0;return[d.t,p,s.all?`${p}٪ (${s.done}/${s.all})`:'—']})));
- if(T.length)h+=sect('عدد الزيارات الصفية لكل معلم',bars(T.map(x=>[x.name,vc(x.name),String(vc(x.name)),mx])));
+ if(T.length)h+=sect('عدد الزيارات الإشرافية لكل معلم',bars(T.map(x=>[x.name,vc(x.name),String(vc(x.name)),mx])));
  if(R.length)h+=sect('نسبة النجاح حسب الشعبة',bars(R.map(r=>[[r.cls,r.subject].filter(Boolean).join(' '),parseFloat(r.pass)||0,(parseFloat(r.pass)||0)+'٪'])));
  const gk=Object.keys(grp);if(gk.length>1||(gk.length===1&&gk[0]!=='غير محدد'))h+=sect('مقارنة الفصول والأعوام الدراسية',bars(gk.map(k=>{const p=avg(grp[k].map(r=>parseFloat(r.pass)));return[k,p||0,isNaN(p)?'—':p.toFixed(1)+'٪']})));
  if(QA.length)h+=sect('تحليل الاختبارات القصيرة (متوسط نسبة النجاح)',bars(Object.entries(qg).map(([k,a])=>{const p=avg(a);return[k,p||0,isNaN(p)?'—':p.toFixed(1)+'٪']})));
@@ -1775,7 +1822,7 @@ function libItems(){
  const out=[];
  (st.library||[]).forEach(l=>out.push({id:l.id,lib:true,title:l.title,kind:l.kind||'أخرى',dom:l.dom||'',year:l.year||'',link:l.link,att:l.att||[],desc:l.desc||'',src:'مكتبة الموارد'}));
  (st.works||[]).filter(w=>(w.att&&w.att.length)||safeLink(w.link)).forEach(w=>{const t=TPLM[w.tpl]||{};out.push({title:w.title||t.t,kind:/اختبار|quiz|pastex|qbank/.test(w.tpl)?'اختبار':w.tpl==='bulletin'?'نشرة':w.tpl==='noor'?'رابط منصة نور':'أخرى',dom:t.d||'',year:acYear(w.date),link:w.link,att:w.att||[],desc:w.notes||'',src:t.t,href:'#t-'+w.tpl})});
- (st.visits||[]).filter(v=>v.att&&v.att.length).forEach(v=>out.push({title:'زيارة صفية: '+(v.teacher||''),kind:'أخرى',dom:'tch',year:acYear(v.date),att:v.att,desc:v.lesson||'',src:'الزيارات الصفية',href:'#s-visits'}));
+ (st.visits||[]).filter(v=>v.att&&v.att.length).forEach(v=>out.push({title:'زيارة إشرافية: '+(v.teacher||''),kind:'أخرى',dom:'tch',year:acYear(v.date),att:v.att,desc:v.lesson||'',src:'الزيارات الصفية',href:'#s-visits'}));
  (st.docs||[]).filter(v=>v.att&&v.att.length).forEach(v=>out.push({title:v.title||'إنجاز',kind:'أخرى',dom:'oth',year:acYear(v.date),att:v.att,desc:v.desc||'',src:'الإنجازات',href:'#s-docs'}));
  return out;
 }
@@ -1907,7 +1954,8 @@ function curForm(){
 }
 function normDate(v){v=AR(String(v)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(v);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return''}
 function cleanVal(fd,v,el){
- const[k,l,t,o]=fd;if(v==null)return null;if(typeof v==='object')v=Array.isArray(v)?v.join('، '):JSON.stringify(v);v=String(v).trim();if(!v)return null;
+ const[k,l,t,o]=fd;if(v==null)return null;
+ if(t==='level'){const d=/[1-5]/.exec(AR(String(v)));if(d)return d[0];const n=LV5.findIndex(x=>NORM(String(v)).includes(NORM(x)));return n>-1?String(n+1):null}if(typeof v==='object')v=Array.isArray(v)?v.join('، '):JSON.stringify(v);v=String(v).trim();if(!v)return null;
  if(t==='date')return normDate(v)||null;
  if(t==='number'){v=AR(v).replace(/[^\d.\-]/g,'');return v||null}
  if(k==='link')return safeLink(v)||null;
@@ -1925,7 +1973,9 @@ const SYN={
  cls:['الصف/الشعبة','الصف / الشعبة','الصف','الشعبة'],
  lesson:['عنوان الدرس','الدرس','موضوع الدرس'],
  type:['نوع الزيارة'],
- notes:['أبرز الملاحظات','الملاحظات','ملاحظات','جوانب الإجادة في الأداء وأدلتها','الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','الدعم المقدم'],
+ notes:['الملاحظات','أبرز الملاحظات','ملاحظات'],
+ good:['جوانب الإجادة في الأداء وأدلتها','جوانب الإجادة'],dev:['الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','الجوانب التى تحتاج إلى تطوير في الأداء وأدلتها','أولويات التطوير','الجوانب التي تحتاج إلى تطوير'],support:['الدعم المقدم'],
+ vno:['رقم الزيارة'],stage:['المرحلة'],fasl:['الفصل','الشعبة'],
  recs:['التوصيات','توصيات'],
  subject:['المجال / المادة','المجال/المادة','المادة'],
  topic:['الموضوع','موضوع','العنوان'],
@@ -1957,12 +2007,12 @@ function kvParse(text,fields){
   cs.forEach((c,i)=>{if(c!==':'||!i)return;const lab=cs[i-1];if(lab===':')return;let val=cs[i+1]&&cs[i+1]!==':'&&cs[i+2]!==':'?cs[i+1]:'';pairs.push({li,lab,n:NORM(lab),val});found=true});
   if(!found&&cs.length===1&&cs[0].length<=70)heads.push({li,n:NORM(cs[0]),t:cs[0]});
  });
- const synOf=fd=>[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim()].filter((x,i,a)=>x&&a.indexOf(x)===i).map(NORM);
+ const synOf=fd=>fd[2]==='level'?[]:[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim()].filter((x,i,a)=>x&&a.indexOf(x)===i).map(NORM);
  const labMatch=(n,s)=>n===s||(s.length>=6&&(n.startsWith(s)||n.endsWith(s)));
  const stopN=KV_STOP.map(NORM);
  const isHead=n=>fields.some(fd=>synOf(fd).includes(n))||stopN.includes(n)||Object.values(SYN).flat().map(NORM).includes(n);
  /* records: the most repeated matched field marks each form */
- const simple=fields.filter(fd=>fd[2]!=='area');
+ const simple=fields.filter(fd=>fd[2]!=='area'&&fd[2]!=='level');
  let anchor=null,cnt=0;
  for(const fd of simple){for(const s of synOf(fd)){const occ=pairs.filter(p=>labMatch(p.n,s)&&!stopN.includes(p.n));if(occ.length){if(occ.length>cnt||(occ.length===cnt&&anchor&&occ[0].li<anchor.occ[0].li)){cnt=occ.length;anchor={fd,occ}}break}}}
  let bounds=[0];
@@ -1977,6 +2027,7 @@ function kvParse(text,fields){
   const a=bounds[r],b=bounds[r+1],P=pairs.filter(p=>p.li>=a&&p.li<b),H=heads.filter(h=>h.li>=a&&h.li<b);const rec={};
   for(const fd of fields){
    const S=synOf(fd);
+   if(fd[2]==='level')continue;
    if(fd[2]==='area'){
     const parts=[];
     for(const s of S){const h=H.find(h=>h.n===s);if(!h)continue;
@@ -1990,7 +2041,8 @@ function kvParse(text,fields){
    let hit=null;for(const s of S){hit=P.find(p=>labMatch(p.n,s)&&p.val);if(hit)break}
    if(hit)rec[fd[0]]=hit.val;
   }
-  if(rec.cls){const sec=P.find(p=>/^(الفصل|الشعبه)$/.test(p.n)&&/^\d{1,2}$/.test(p.val));if(sec&&!/[\/\-]/.test(rec.cls))rec.cls=rec.cls+'/'+sec.val}
+  if(fields.some(fd=>fd[2]==='level')){const LI=fields.filter(fd=>fd[2]==='level');for(let li=a;li<Math.min(b,lines.length);li++){const t=AR(lines[li].join(' | '));const m=/^(\d{1,2})\s*\|?\s*(.*?)\s*\|?\s*([1-5])$/.exec(t);if(!m)continue;const no=+m[1];if(no<1||no>LI.length)continue;const lab=NORM(m[2]),want=NORM(VITEMS[no-1]||'');if(lab&&want&&!(lab.slice(0,12)===want.slice(0,12)||want.includes(lab.slice(0,10))||lab.includes(want.slice(0,10))))continue;rec['e'+no]=m[3]}}
+  if(rec.cls&&!fields.some(fd=>fd[0]==='fasl')){const sec=P.find(p=>/^(الفصل|الشعبه)$/.test(p.n)&&/^\d{1,2}$/.test(p.val));if(sec&&!/[\/\-]/.test(rec.cls))rec.cls=rec.cls+'/'+sec.val}
   if(Object.keys(rec).length)recs.push(rec);
  }
  return recs;
@@ -2023,7 +2075,7 @@ async function aiFill(files,auto){
   if(images.length&&!(lim&&lim.images)){if(!text.trim()){aifMsg('<span style="color:var(--bad)">قراءة الصور والملفات الممسوحة غير متاحة في هذا العرض.</span>');if(btn)btn.disabled=false;return}images=[]}
   if(lim&&lim.images)images=images.slice(0,lim.images.maxCount||4);
   const names=st.teachers.map(t=>t.name).filter(Boolean).slice(0,60).join('، ');
-  const spec=C.fields.map(([k,l,t,o])=>`- ${k}: ${l}${t==='date'?' (تاريخ بصيغة YYYY-MM-DD)':t==='number'?' (رقم فقط)':t==='select'?' (يجب أن تكون إحدى القيم: '+o.join(' | ')+')':t==='teacher'?(names?' (اسم معلم؛ استخدم الاسم كما في القائمة إن طابق: '+names+')':' (اسم معلم)'):t==='area'?' (نص مختصر)':''}`).join('\n');
+  const spec=C.fields.map(([k,l,t,o])=>`- ${k}: ${l}${t==='date'?' (تاريخ بصيغة YYYY-MM-DD)':t==='number'?' (رقم فقط)':t==='select'?' (يجب أن تكون إحدى القيم: '+o.join(' | ')+')':t==='teacher'?(names?' (اسم معلم؛ استخدم الاسم كما في القائمة إن طابق: '+names+')':' (اسم معلم)'):t==='area'?' (نص الفقرة كما ورد تحت عنوانها في الملف)':t==='level'?' (مستوى البند: رقم من 1 إلى 5؛ 1 متميز، 2 جيد، 3 ملائم، 4 غير ملائم، 5 يحتاج إلى تدخل)':''}`).join('\n');
   const prompt=`أنت تقرأ ملفاً أرفقه معلم أول في مدرسة بسلطنة عُمان داخل نموذج «${C.title}» في سجله الإلكتروني. استخرج فقط البيانات المطلوبة للحقول التالية، وتجاهل كل ما عداها:\n${spec}\n\nالقواعد:\n- لا تخمّن ولا تخترع. احذف أي حقل لا تجد له قيمة صريحة في الملف.\n- التواريخ بصيغة YYYY-MM-DD (حوّل dd/mm/yyyy والتاريخ الهجري إلى ميلادي إن أمكن بدقة، وإلا فاحذفه).\n- الأرقام بالأرقام 0-9 دون رموز أو وحدات.\n- النصوص مختصرة كما وردت في الملف، دون شرح.\n- إذا احتوى الملف عدة سجلات من النوع نفسه (كجدول زيارات أو قائمة)، فأعدها كلها، كل سجل في عنصر.\n- استخدم مفاتيح الحقول المكتوبة قبل النقطتين فقط.\n\nأعد JSON فقط بهذا الشكل: {"records":[{"key":"value"}]}\nاليوم ${todayS()}${st.meta.year?'، والعام الدراسي '+st.meta.year:''}.${text.trim()?'\n\nمحتوى الملفات:\n'+text:''}${images.length?'\n\nالصور المرفقة صفحات من الملف أو صور له؛ اقرأ النص الظاهر فيها.':''}`;
   try{out=await SAMPLE.json(prompt,images.length?{images}:{});mode='ai'}
   catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null}else if(e&&e.code!=='cancelled'){aifMsg(`<span style="color:var(--bad)">${e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً، حاول لاحقاً.':e.code==='image_rejected'?'تعذّر قراءة الصورة.':'تعذّرت القراءة بالذكاء الاصطناعي، حاول مرة أخرى.'}</span>`);if(btn)btn.disabled=false;return}}
@@ -2054,8 +2106,14 @@ const autoFill=files=>{if(st.meta.aiFill!==false&&files&&files.length)setTimeout
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
-function fld([k,l,t,o],v){
+function fld(c,v){
+ const k=c[0];
+ const pre=k==='e1'?`<div class="full lvh"><b>بنود التقويم</b><small class="muted">${LV5.map((x,i)=>`${x} (${i+1})`).join(' · ')}</small></div>`:k==='good'?'<div class="full lvh"><b>جوانب الأداء والتوصيات</b></div>':'';
+ return pre+fld0(c,v);
+}
+function fld0([k,l,t,o],v){
  const val=esc(v??'');
+ if(t==='level')return`<label class="lvl"><span>${esc(l)}</span><select name="${k}"><option value=""></option>${LV5.map((x,i)=>`<option value="${i+1}" ${String(v)===String(i+1)?'selected':''}>${i+1} - ${x}</option>`).join('')}</select></label>`;
  if(t==='select')return`<label>${esc(l)}<select name="${k}"><option value=""></option>${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
  if(t==='area')return`<label class="full">${esc(l)}<textarea name="${k}">${val}</textarea></label>`;
  if(t==='teacher')return`<label>${esc(l)}<input name="${k}" list="tl" value="${val}" autocomplete="off"></label>`;
@@ -2100,6 +2158,7 @@ document.addEventListener('click',e=>{
  else if(a==='edit')editRow(id,i);
  else if(a==='del')ask('حذف هذا السطر؟',()=>{const r=st[id][i];if(r&&r.att)r.att.forEach(x=>idb.del('att:'+x.id).catch(()=>{}));st[id].splice(i,1);save();render()});
  else if(a==='attopen')openAtt(b.dataset.a);
+ else if(a==='vform'){const r=st.visits[i];if(!r)return;open(`<div class="h"><h3>استمارة الزيارة الإشرافية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 12px;overflow-x:auto"><article class="paper" dir="rtl" style="min-width:600px;--ps:${+st.meta.pSize||11}px">${visitForm(r)}</article></div><div class="f" style="margin-top:12px"><button class="btn pri" id="vfPdf">حفظ PDF</button><button class="btn" data-act="edit" data-s="visits" data-i="${i}">تعديل</button></div>`);$('#vfPdf').onclick=()=>doPdf(printHead('استمارة الزيارة الإشرافية').replace(/<h1>.*<\/h1>/,'')+visitForm(r),'استمارة زيارة '+(r.teacher||'').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,40)+'.pdf')}
  else if(a==='attrm'){const w=b.dataset.w,j=+b.dataset.j;if(w==='keep')FA.drop.push(...FA.keep.splice(j,1));else FA.add.splice(j,1);attList()}
  else if(a==='pf'){setPref(b.dataset.k,b.dataset.v);render()}
  else if(a==='pfreset'){PF={...PF0};LS.set('sjl-prefs',JSON.stringify(PF));applyPrefs();render();toast('أُعيد المظهر الافتراضي')}
