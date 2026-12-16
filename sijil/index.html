@@ -322,6 +322,11 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .lach li b{display:block;font-size:15px}.lach li small{font-size:13px}
 @media(max-width:400px){.lstat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style>
+.aif{display:grid;gap:6px;margin-top:10px;justify-items:start}
+.aif small{font-size:13px;line-height:1.6}
+.form .filled{border-color:var(--acc)!important;background:light-dark(#eefbfd,#123a43)!important}
+</style>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <datalist id="tl"></datalist>
@@ -360,7 +365,7 @@ const SM=Object.fromEntries(SEC.map(s=>[s.id,s]));
 const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>';
 const KEY='lead-teacher-record-v1';
 
-function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true},works:[],library:[],lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
+function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
 function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});return b}
 
 function demoData(){
@@ -704,8 +709,9 @@ function vSettings(){
  <div><b>رابط منصة نور (يُقترح في نماذج نور)</b><input type="text" name="noor" dir="ltr" inputmode="url" placeholder="https://" value="${esc(m.noor||'')}"></div>
  </form>
  <div><b>المجالات الظاهرة في الأعمال ولوحة التحكم</b><div class="hidegrid">${DOMS.map(d=>`<label class="ck"><input type="checkbox" data-hidedom="${d.id}" ${hiddenDom(d.id)?'':'checked'}> ${esc(d.t)}</label>`).join('')}</div></div>
+ <div><b>قراءة المرفقات</b><label class="ck"><input type="checkbox" data-meta="aiFill" ${m.aiFill!==false?'checked':''}> قراءة الملف عند إرفاقه وتعبئة النموذج تلقائياً (أي صيغة: PDF، Word، Excel، PowerPoint، صور)</label><label class="ck"><input type="checkbox" data-meta="aiOverwrite" ${m.aiOverwrite?'checked':''}> استبدال الحقول المكتوبة مسبقاً بما يُقرأ من الملف</label></div>
  <div><label class="ck"><input type="checkbox" data-meta="printWorks" ${m.printWorks!==false?'checked':''}> تضمين «أعمال المعلم الأول حسب المجالات» في السجل المطبوع وPDF</label></div>
- <p class="muted" style="margin:0;font-size:13px">المساعد الذكي يعمل مباشرة داخل Claude. في التطبيق المثبّت يجهّز الطلب لتنسخه إلى Claude أو أي مساعد آخر.</p>
+ <p class="muted" style="margin:0;font-size:13px">المساعد الذكي وقراءة المرفقات بالذكاء الاصطناعي يعملان مباشرة داخل Claude. في التطبيق المثبّت تُقرأ الملفات النصية قراءة محلية (الحقول المكتوبة بصيغة «العنوان: القيمة»)، ويجهّز المساعد الطلب لتنسخه.</p>
  </div>`;
  return appear+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
  <form class="card form" id="metaForm">${F.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(m[k])}"></label>`).join('')}</form>
@@ -1522,8 +1528,9 @@ window.addEventListener('resize',()=>{if(location.hash==='#convert')pvFit()});
 let FA={keep:[],add:[],drop:[]},attURL=null;
 const MAXA=20*1048576;
 function attList(){const el=$('#attList');if(!el)return;
+ if(!$('#aiFill')){const bx=document.createElement('div');bx.id='aiFill';bx.className='aif';bx.innerHTML='<button type="button" class="btn sm" data-act="aifill">✨ قراءة المرفقات وتعبئة النموذج</button><small id="aiFillMsg" class="muted" aria-live="polite"></small>';(el.closest('.full')||el.parentNode).appendChild(bx)}
  el.innerHTML=[...FA.keep.map((a,j)=>`<span class="achip">${CLIP}<span>${esc(a.name)}</span><i data-act="attrm" data-w="keep" data-j="${j}" role="button" aria-label="إزالة">✕</i></span>`),...FA.add.map((f,j)=>`<span class="achip">${CLIP}<span>${esc(f.name)}</span><small class="muted">${mb(f.size)}</small><i data-act="attrm" data-w="add" data-j="${j}" role="button" aria-label="إزالة">✕</i></span>`)].join('')||'<small class="muted">لا مرفقات</small>'}
-function addAtt(list){for(const f of list){if(f.size>MAXA){toast(`${f.name}: أكبر من 20 م.ب`);continue}FA.add.push(f)}attList()}
+function addAtt(list){const ok=[];for(const f of list){if(f.size>MAXA){toast(`${f.name}: أكبر من 20 م.ب`);continue}FA.add.push(f);ok.push(f)}attList();autoFill(ok)}
 async function storeAtts(){
  const out=[...FA.keep];
  for(const f of FA.add){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1695,7 +1702,7 @@ function editWork(tid,wid,files){
  <label class="full">رابط (منصة نور أو مصدر خارجي)<input name="link" type="url" inputmode="url" dir="ltr" placeholder="https://" value="${esc(r.link||(!w&&st.meta.noor&&['noor','prep'].includes(t.id)?st.meta.noor:''))}"></label>
  <div class="full"><b style="font-size:14px;color:var(--mut)">المرفقات (PDF، Word، صور)</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>
  </form><div class="f"><button class="btn pri" data-act="savework">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
- attList();
+ attList();autoFill(files);
 }
 async function saveWork(btn){
  const f=$('#workForm');if(!f)return;const t=TPLM[f.dataset.t];const o={tpl:t.id};
@@ -1789,7 +1796,7 @@ function editLib(lid,files){
  <label class="full">رابط (منصة نور، يوتيوب، Drive…)<input name="link" type="url" inputmode="url" dir="ltr" placeholder="https://" value="${esc(r.link||'')}"></label>${fld(['desc','الوصف','area'],r.desc)}
  <div class="full"><b style="font-size:14px;color:var(--mut)">الملفات</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple>اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>
  </form><div class="f"><button class="btn pri" data-act="savelib">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
- attList();
+ attList();autoFill(files);
 }
 async function saveLib(btn){
  const f=$('#libForm');if(!f)return;const o={};['title','kind','dom','year','link','desc'].forEach(k=>o[k]=(f.elements[k].value||'').trim());
@@ -1855,6 +1862,100 @@ function printHead(title){const m=st.meta;const logo=/^data:image\/(png|jpeg|web
 const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
 function worksPrint(){let h='';DOMV().forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 
+
+/* ---------- قراءة المرفقات بالذكاء الاصطناعي وتعبئة النماذج ---------- */
+let AIF=null;
+const entDec=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/&amp;/g,'&');
+async function toJpeg(src,max=1600){
+ const u=URL.createObjectURL(src);try{const im=await loadImg(u);const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}finally{URL.revokeObjectURL(u)}
+}
+async function pdfImages(buf,max){
+ await needPDF();const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const out=[];
+ for(let p=1;p<=Math.min(doc.numPages,max);p++){const pg=await doc.getPage(p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2.2,1500/v0.width)});const c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;out.push(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85)))}
+ return out;
+}
+/* any file → {text} or {images} or {err} */
+async function readAny(file){
+ const n=(file.name||'').toLowerCase(),t=file.type||'';
+ try{
+  if(/^image\//.test(t)||/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/.test(n))return{images:[await toJpeg(file)],kind:'صورة'};
+  if(/pdf/.test(t)||n.endsWith('.pdf')){const buf=await file.arrayBuffer();try{const L=await pdfLines(buf.slice(0));return{text:L.map(l=>l.map(c=>c.s).join(' | ')).join('\n'),kind:'PDF'}}catch(e){if(e.message==='scan')return{images:await pdfImages(buf,4),kind:'PDF ممسوح ضوئياً'};throw e}}
+  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');return{text:entDec(x.replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,' | ').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
+  if(n.endsWith('.pptx')||/presentationml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const sl=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let s='';for(const k of sl){const x=await z.file(k).async('string');s+='# شريحة '+k.match(/\d+/)[0]+'\n'+entDec(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,''))+'\n'}return{text:s,kind:'PowerPoint'}}
+  if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)||/sheet|excel|csv/.test(t)){await needXLSX();const buf=await file.arrayBuffer();const wb=/\.csv$/.test(n)||/csv/.test(t)?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});return{text:wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n'),kind:'Excel'}}
+  if(/\.(txt|md|json|html?|xml|rtf)$/.test(n)||/^text\//.test(t))return{text:decodeText(await file.arrayBuffer()).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),kind:'نص'};
+  if(/\.(doc|ppt)$/.test(n))return{err:'صيغة Word أو PowerPoint القديمة لا تُقرأ هنا؛ احفظ الملف بصيغة docx أو pptx أو PDF.'};
+  return{err:'هذه الصيغة لا تُقرأ تلقائياً.'};
+ }catch(e){return{err:ferr(e)}}
+}
+function curForm(){
+ let f=$('#rowForm');if(f){const s=SM[f.dataset.s];return{f,kind:'sec',sec:s.id,title:s.t,fields:s.cols}}
+ f=$('#workForm');if(f){const t=TPLM[f.dataset.t];return{f,kind:'work',tpl:t.id,title:t.t,fields:[['title','العنوان'],['date','التاريخ','date'],['status','الحالة','select',WS],...t.f,['notes','الوصف / الملاحظات','area'],['link','رابط https']]}}
+ f=$('#libForm');if(f)return{f,kind:'lib',title:'مورد في مكتبة الموارد',fields:[['title','العنوان'],['kind','النوع','select',LIBK],['dom','المجال','select',DOMS.map(d=>d.t)],['year','العام الدراسي'],['link','رابط https'],['desc','الوصف','area']]};
+ return null;
+}
+function normDate(v){v=AR(String(v)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(v);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return''}
+function cleanVal(fd,v,el){
+ const[k,l,t,o]=fd;if(v==null)return null;if(typeof v==='object')v=Array.isArray(v)?v.join('، '):JSON.stringify(v);v=String(v).trim();if(!v)return null;
+ if(t==='date')return normDate(v)||null;
+ if(t==='number'){v=AR(v).replace(/[^\d.\-]/g,'');return v||null}
+ if(k==='link')return safeLink(v)||null;
+ if(t==='select'){const opts=el&&el.tagName==='SELECT'?[...el.options].map(x=>[x.value,x.text]):(o||[]).map(x=>[x,x]);const hit=opts.find(([a,b])=>a&&(NORM(a)===NORM(v)||NORM(b)===NORM(v)))||opts.find(([a,b])=>a&&(NORM(b).includes(NORM(v))||NORM(v).includes(NORM(b))));return hit?hit[0]:null}
+ return v.slice(0,2000);
+}
+function fuzzyRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[أإآا]/g,'[أإآا]').replace(/[ةه]/g,'[ةه]').replace(/[ىي]/g,'[ىي]').replace(/\s+/g,'\\s*')}
+/* without AI: "label: value" lines */
+function localExtract(text,fields){
+ const T=AR(text.normalize('NFKC')),rec={};
+ for(const fd of fields){const[k,l,t]=fd;const labs=[l,l.replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim(),l.split(/[\/(]/)[0].trim()].filter((x,i,a)=>x&&a.indexOf(x)===i);
+  for(const lab of labs){const m=new RegExp('(?:^|[\\n|])\\s*(?:[اإ]سم\\s*)?'+fuzzyRe(lab)+'\\s*[:：\\-–]?\\s*[:：]?\\s*([^\\n|]{1,160})').exec(T);if(m&&m[1].trim()){rec[k]=m[1].trim();break}}
+  if(!rec[k]&&t==='date'){const m=/\b(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})\b/.exec(T);if(m)rec[k]=m[1]}}
+ return{records:[rec]};
+}
+function aifMsg(h){const m=$('#aiFillMsg');if(m)m.innerHTML=h}
+async function aiFill(files,auto){
+ const C=curForm();if(!C)return;
+ if(!files||!files.length){files=[...FA.add];for(const a of FA.keep){try{const r=await idb.get('att:'+a.id);if(r&&r.blob)files.push(new File([r.blob],r.name,{type:r.type||r.blob.type||''}))}catch(e){}}}
+ if(!files.length){if(!auto)toast('أرفق ملفاً أولاً');return}
+ const btn=$('[data-act=aifill]');if(btn)btn.disabled=true;
+ aifMsg('جارٍ قراءة '+(files.length>1?files.length+' ملفات':'«'+esc(files[0].name)+'»')+'…');
+ let text='',images=[],errs=[];const kinds=[];
+ for(const f of files.slice(0,6)){const r=await readAny(f);if(r.err){errs.push(f.name+': '+r.err);continue}kinds.push(r.kind);if(r.text)text+=`\n\n===== الملف «${f.name}» (${r.kind}) =====\n`+r.text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');if(r.images)images.push(...r.images)}
+ text=text.slice(0,30000);
+ if(!text.trim()&&!images.length){aifMsg(`<span style="color:var(--bad)">${esc(errs[0]||'لم أجد محتوى يمكن قراءته.')}</span>`);if(btn)btn.disabled=false;return}
+ let out=null,mode='';
+ if(SAMPLE){
+  let lim=null;try{lim=await SAMPLE.limits()}catch(e){}
+  if(images.length&&!(lim&&lim.images)){if(!text.trim()){aifMsg('<span style="color:var(--bad)">قراءة الصور والملفات الممسوحة غير متاحة في هذا العرض.</span>');if(btn)btn.disabled=false;return}images=[]}
+  if(lim&&lim.images)images=images.slice(0,lim.images.maxCount||4);
+  const names=st.teachers.map(t=>t.name).filter(Boolean).slice(0,60).join('، ');
+  const spec=C.fields.map(([k,l,t,o])=>`- ${k}: ${l}${t==='date'?' (تاريخ بصيغة YYYY-MM-DD)':t==='number'?' (رقم فقط)':t==='select'?' (يجب أن تكون إحدى القيم: '+o.join(' | ')+')':t==='teacher'?(names?' (اسم معلم؛ استخدم الاسم كما في القائمة إن طابق: '+names+')':' (اسم معلم)'):t==='area'?' (نص مختصر)':''}`).join('\n');
+  const prompt=`أنت تقرأ ملفاً أرفقه معلم أول في مدرسة بسلطنة عُمان داخل نموذج «${C.title}» في سجله الإلكتروني. استخرج فقط البيانات المطلوبة للحقول التالية، وتجاهل كل ما عداها:\n${spec}\n\nالقواعد:\n- لا تخمّن ولا تخترع. احذف أي حقل لا تجد له قيمة صريحة في الملف.\n- التواريخ بصيغة YYYY-MM-DD (حوّل dd/mm/yyyy والتاريخ الهجري إلى ميلادي إن أمكن بدقة، وإلا فاحذفه).\n- الأرقام بالأرقام 0-9 دون رموز أو وحدات.\n- النصوص مختصرة كما وردت في الملف، دون شرح.\n- إذا احتوى الملف عدة سجلات من النوع نفسه (كجدول زيارات أو قائمة)، فأعدها كلها، كل سجل في عنصر.\n- استخدم مفاتيح الحقول المكتوبة قبل النقطتين فقط.\n\nأعد JSON فقط بهذا الشكل: {"records":[{"key":"value"}]}\nاليوم ${todayS()}${st.meta.year?'، والعام الدراسي '+st.meta.year:''}.${text.trim()?'\n\nمحتوى الملفات:\n'+text:''}${images.length?'\n\nالصور المرفقة صفحات من الملف أو صور له؛ اقرأ النص الظاهر فيها.':''}`;
+  try{out=await SAMPLE.json(prompt,images.length?{images}:{});mode='ai'}
+  catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null}else if(e&&e.code!=='cancelled'){aifMsg(`<span style="color:var(--bad)">${e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً، حاول لاحقاً.':e.code==='image_rejected'?'تعذّر قراءة الصورة.':'تعذّرت القراءة بالذكاء الاصطناعي، حاول مرة أخرى.'}</span>`);if(btn)btn.disabled=false;return}}
+ }
+ if(!out){if(!text.trim()){aifMsg('<span style="color:var(--bad)">قراءة الصور والملفات الممسوحة تحتاج الذكاء الاصطناعي، وهو يعمل داخل Claude فقط.</span>');if(btn)btn.disabled=false;return}out=localExtract(text,C.fields);mode='local'}
+ const recs=(Array.isArray(out)?out:Array.isArray(out&&out.records)?out.records:[out]).filter(r=>r&&typeof r==='object');
+ if(!$('#'+C.f.id)){if(btn)btn.disabled=false;return}
+ const over=!!st.meta.aiOverwrite,prev={};let n=0;
+ const r0=recs[0]||{};
+ for(const fd of C.fields){const el=C.f.elements[fd[0]];if(!el)continue;const v=cleanVal(fd,r0[fd[0]],el);if(v==null)continue;if(el.value&&el.value!==v&&!over)continue;if(el.value===v)continue;prev[fd[0]]=el.value;el.value=v;el.classList.add('filled');n++}
+ const extra=recs.slice(1).map(r=>{const o={};C.fields.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});return o}).filter(o=>Object.keys(o).length);
+ AIF={C,prev,extra};
+ const src=mode==='ai'?'بالذكاء الاصطناعي':'قراءة محلية (الذكاء الاصطناعي يعمل داخل Claude)';
+ aifMsg(`${n?`✓ عُبّئ ${n===1?'حقل واحد':n===2?'حقلان':n+(n<=10?' حقول':' حقلاً')} من الملف، وتُجوهلت بقية البيانات`:'لم أجد في الملف بيانات جديدة لهذا النموذج'} · <small>${esc(src)}</small>${errs.length?`<br><span style="color:var(--bad)">${esc(errs.join(' · '))}</span>`:''}${extra.length?`<br><button type="button" class="btn sm" data-act="aiextra" style="margin-top:6px">${extra.length===1?'إضافة سجل آخر وجدته في الملف':extra.length===2?'إضافة سجلين آخرين وجدتهما في الملف':`إضافة ${extra.length} سجلات أخرى وجدتها في الملف`}</button>`:''}${n?` <button type="button" class="btn sm" data-act="aiundo" style="margin-top:6px">تراجع</button>`:''}`);
+ if(btn)btn.disabled=false;
+}
+function aiUndo(){if(!AIF||!$('#'+AIF.C.f.id))return;for(const[k,v]of Object.entries(AIF.prev)){const el=AIF.C.f.elements[k];if(el){el.value=v;el.classList.remove('filled')}}AIF.prev={};aifMsg('أُعيدت القيم السابقة.')}
+function aiExtra(){
+ if(!AIF||!AIF.extra.length)return;const C=AIF.C,L=AIF.extra;
+ if(C.kind==='sec')st[C.sec].push(...L);
+ else if(C.kind==='work'){st.works=st.works||[];L.forEach(o=>st.works.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:C.tpl,status:o.status||st.meta.defStatus||'منجز',...o}))}
+ else{st.library=st.library||[];L.forEach(o=>{if(o.dom){const d=DOMS.find(x=>x.t===o.dom||x.id===o.dom);o.dom=d?d.id:''}st.library.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),...o})})}
+ save();AIF.extra=[];aifMsg(`✓ أُضيف ${L.length===1?'سجل واحد':L.length===2?'سجلان':L.length+' سجلات'} إلى القسم. احفظ هذا النموذج لإضافة السجل الحالي أيضاً.`);toast(`أُضيفت ${L.length} سجلات`);
+}
+const autoFill=files=>{if(st.meta.aiFill!==false&&files&&files.length)setTimeout(()=>aiFill(files,true),50)};
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -1873,7 +1974,7 @@ function editRow(id,i,files){
  open(`<div class="h"><h3>${i==null?'إضافة':'تعديل'}: ${esc(s.t)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
  <form class="form" id="rowForm" data-s="${id}" data-i="${i??''}">${s.cols.map(c=>fld(c,r[c[0]])).join('')}${ATT.includes(id)?'<div class="full"><b style="font-size:14px;color:var(--mut)">'+(id==='docs'?'الشواهد والصور (PDF، Word، صور)':'المرفقات (استمارة الزيارة، صور، PDF)')+'</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>':''}</form>
  <div class="f"><button class="btn pri" data-act="saverow">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
- if(ATT.includes(id))attList();
+ if(ATT.includes(id)){attList();autoFill(files)}
 }
 function ask(msg,fn){
  open(`<div class="h"><h3>تأكيد</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px">${esc(msg)}</p><div class="f"><button class="btn pri" id="yes">نعم</button><button class="btn" data-act="close">إلغاء</button></div>`);
@@ -1906,6 +2007,9 @@ document.addEventListener('click',e=>{
  else if(a==='attrm'){const w=b.dataset.w,j=+b.dataset.j;if(w==='keep')FA.drop.push(...FA.keep.splice(j,1));else FA.add.splice(j,1);attList()}
  else if(a==='pf'){setPref(b.dataset.k,b.dataset.v);render()}
  else if(a==='pfreset'){PF={...PF0};LS.set('sjl-prefs',JSON.stringify(PF));applyPrefs();render();toast('أُعيد المظهر الافتراضي')}
+ else if(a==='aifill')aiFill(null,false);
+ else if(a==='aiundo')aiUndo();
+ else if(a==='aiextra')aiExtra();
  else if(a==='photox'){delete st.lead.photo;save();render()}
  else if(a==='logox'){st.meta.logo='';save();render()}
  else if(a==='close')close();
