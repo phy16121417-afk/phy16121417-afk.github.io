@@ -342,6 +342,11 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .paper .vb{border:1px solid #333;padding:6px 8px;margin:6px 0;min-height:40px;page-break-inside:avoid}.paper .vb b{display:block;margin-bottom:4px}.paper .vb div{font-size:var(--ps,11px);line-height:1.7}
 .paper .vs{border:0;margin-top:10px}.paper .vs td{border:0;padding:6px 4px}
 </style>
+<style>
+.vbd summary{cursor:pointer;color:var(--brand);font-size:13px;min-height:32px;display:flex;align-items:center}
+:root:not([data-theme=light]) .vbd summary{color:light-dark(var(--brand),var(--acc))}
+.vbd p{margin:6px 0;font-size:13px;line-height:1.7;white-space:normal}
+</style>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <datalist id="tl"></datalist>
@@ -681,6 +686,7 @@ function vRecord(){
 
 function cell(c,v){return c[2]==='date'?esc(normDate(v)||v||''):esc(v)}
 const tcolsOf=s=>s.tcols?s.tcols.map(k=>s.cols.find(c=>c[0]===k)).filter(Boolean):s.cols;
+function vBlocks(r){const f=VBLOCKS.filter(([k])=>r[k]&&String(r[k]).trim());if(!f.length)return'<small class="muted">لا توجد</small>';return`<details class="vbd"><summary>${f.length} من 5: ${f.map(([k,l])=>esc(l.split(' ')[0]==='الجوانب'?'التطوير':l.split(' ').slice(0,2).join(' ').replace('في الأداء','').trim())).join('، ')}</summary>${f.map(([k,l])=>`<p><b>${esc(l)}</b><br>${esc(r[k]).replace(/\n/g,'<br>')}</p>`).join('')}</details>`}
 function evalSum(r){const a=VITEMS.map((x,k)=>+r['e'+(k+1)]).filter(n=>n>=1&&n<=5);if(!a.length)return'';const m=a.reduce((x,y)=>x+y,0)/a.length;return`${m.toFixed(1)} (${LV5[Math.min(4,Math.max(0,Math.round(m)-1))]}) · ${a.length}/13`}
 const ATT=['visits','docs'];
 const CLIP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
@@ -700,12 +706,13 @@ function vSection(id){
  if(s.cols&&!ATT.includes(id))h+=`<label class="drop vdrop" id="sdrop" data-s="${id}"><input type="file" id="sfile" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.pptx,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>يقرأ البرنامج الملف ويعبّئ النموذج بالبيانات المطلوبة فقط (PDF، Word، Excel، PowerPoint، صور)</small></label>`;
  if(id==='docs')h+=`<label class="drop vdrop" id="ddrop"><input type="file" id="dfile" multiple accept="image/*,application/pdf,.doc,.docx"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>صور أو شهادات أو ملفات تُرفق بإنجاز جديد</small></label><div class="galw card" style="margin-bottom:12px"><div style="padding:14px 16px 0"><b>معرض الصور</b></div><div class="gal" id="gal"></div></div>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist" style="margin-bottom:12px">سجل المعلمين والتوصيات</a>`;
+ if(id==='visits'&&rows.some(r=>(r.att||[]).length)&&rows.some(r=>VBLOCKS.some(([k])=>!r[k])||!r.e1))h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px;font-size:14px">بعض الزيارات ينقصها جوانب الأداء أو بنود التقويم. يمكن إكمالها من الملفات المرفقة بها.</span><button class="btn pri sm" data-act="vfill">إكمال من المرفقات</button></div>`;
  if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple accept=".xlsx,.xls,.xlsm,.csv,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>Excel أو CSV أو PDF لاستيراد الزيارات · صورة أو PDF لاستمارة تُرفق بزيارة جديدة</small></label>`;
  if(id==='results'&&rows.length){
   h+=`<div class="card" style="margin-bottom:12px"><div style="padding:16px 16px 0"><b>نسبة النجاح حسب الشعبة</b></div><div class="bars">${rows.map(r=>{const p=Math.max(0,Math.min(100,parseFloat(r.pass)||0));return`<div class="r"><span>${esc(r.cls)} ${r.subject?'<small class="muted">'+esc(r.subject)+'</small>':''}</span><span class="tr"><i style="width:${p}%"></i></span><b>${p}٪</b></div>`}).join('')}</div></div>`;
  }
  if(!rows.length)return h+`<div class="card empty">لا توجد بيانات بعد. اضغط «إضافة»${s.imp?' أو استورد ملفاً من البوابة':''}.</div>`;
- h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${tcolsOf(s).map(c=>`<th>${esc(c[1])}</th>`).join('')}${id==='visits'?'<th>التقويم</th>':''}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${tcolsOf(s).map(c=>`<td>${cell(c,r[c[0]])}</td>`).join('')}${id==='visits'?`<td>${esc(evalSum(r))}</td>`:''}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='visits'?`<button data-act="vform" data-i="${i}" aria-label="عرض الاستمارة" title="عرض الاستمارة">📄</button>`:''}${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${tcolsOf(s).map(c=>`<th>${esc(c[1])}</th>`).join('')}${id==='visits'?'<th>التقويم</th><th>جوانب الأداء والتوصيات</th>':''}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${tcolsOf(s).map(c=>`<td>${cell(c,r[c[0]])}</td>`).join('')}${id==='visits'?`<td>${esc(evalSum(r))}</td><td>${vBlocks(r)}</td>`:''}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='visits'?`<button data-act="vform" data-i="${i}" aria-label="عرض الاستمارة" title="عرض الاستمارة">📄</button>`:''}${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
  return h;
 }
 
@@ -774,7 +781,7 @@ const IMPT={
  teachers:{t:'بيانات المعلمين',d:'تقرير الموظفين/المعلمين من البوابة',f:[['name','اسم المعلم/ة',1,['اسم المعلم','اسم الموظف','الاسم','اسم']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي','رقم الموظف','الرقم المدني']],['hire','تاريخ التعيين',0,['تاريخ التعيين','تاريخ التعين','تاريخ الالتحاق']],['qual','المؤهل',0,['المؤهل العلمي','المؤهل']],['qdate','تاريخ المؤهل',0,['تاريخ المؤهل','تاريخ التخرج','سنة التخرج']],['place','مكان الحصول عليه',0,['مكان الحصول','جهة المؤهل','الجامعة']],['grades','الصفوف',0,['الصفوف','الشعب المسندة','الفصول']],['periods','الحصص',0,['عدد الحصص','النصاب','الحصص']],['res','الإقامة',0,['الإقامة','السكن','الولاية']],['phone','الهاتف',0,['رقم الهاتف','الهاتف','النقال','الجوال']]]},
  students:{t:'قائمة الطلبة',d:'تُحسب منها التشكيلات الصفية (الشعب وعدد الطلبة)',f:[['grade','الصف',1,['الصف','المرحلة']],['section','الشعبة',0,['الشعبة','الفصل']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]},
  classes:{t:'التشكيلات الصفية',d:'ملف جاهز: الصف، عدد الشعب، عدد الطلبة',f:[['grade','الصف',1,['الصف','المرحلة']],['sections','عدد الشعب',0,['عدد الشعب','الشعب']],['students','عدد الطلبة',0,['عدد الطلبة','عدد الطلاب','الطلبة','المجموع']]]},
- visits:{t:'الزيارات الإشرافية',d:'سجل الزيارات الإشرافية المصدّر من البوابة (Excel أو CSV)',f:[['teacher','الاسم',1,['اسم المعلم','اسم المعلمة','الاسم','المعلم','المعلمة','اسم الموظف']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي']],['date','تاريخ الزيارة',0,['تاريخ الزيارة','التاريخ']],['vno','رقم الزيارة',0,['رقم الزيارة']],['stage','المرحلة',0,['المرحلة']],['cls','الصف',0,['الصف']],['fasl','الفصل',0,['الفصل','الشعبة']],['subject','المجال / المادة',0,['المجال / المادة','المجال/المادة','المادة']],['period','الحصة',0,['الحصة']],['lesson','عنوان الدرس',0,['عنوان الدرس','الدرس','الموضوع']],['type','نوع الزيارة',0,['نوع الزيارة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,0,[t,t.slice(0,18)]]),['good','جوانب الإجادة',0,['جوانب الإجادة']],['dev','الجوانب التي تحتاج إلى تطوير',0,['تحتاج إلى تطوير','أولويات التطوير']],['notes','الملاحظات',0,['الملاحظات','ملاحظات']],['support','الدعم المقدم',0,['الدعم المقدم']],['recs','التوصيات',0,['التوصيات']]]},
+ visits:{t:'الزيارات الإشرافية',d:'سجل الزيارات الإشرافية المصدّر من البوابة (Excel أو CSV)',f:[['teacher','الاسم',1,['اسم المعلم','اسم المعلمة','الاسم','المعلم','المعلمة','اسم الموظف']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي']],['date','تاريخ الزيارة',0,['تاريخ الزيارة','التاريخ']],['vno','رقم الزيارة',0,['رقم الزيارة']],['stage','المرحلة',0,['المرحلة']],['cls','الصف',0,['الصف']],['fasl','الفصل',0,['الفصل','الشعبة']],['subject','المجال / المادة',0,['المجال / المادة','المجال/المادة','المادة']],['period','الحصة',0,['الحصة']],['lesson','عنوان الدرس',0,['عنوان الدرس','الدرس','الموضوع']],['type','نوع الزيارة',0,['نوع الزيارة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,0,[t,t.slice(0,18)]]),['good','جوانب الإجادة',0,['جوانب الإجادة','جوانب الاجاده','نقاط القوة','جوانب القوة','جوانب التميز']],['dev','الجوانب التي تحتاج إلى تطوير',0,['تحتاج إلى تطوير','أولويات التطوير','اوليات التطوير','أوليات التطوير','جوانب التطوير','مجالات التحسين','نقاط الضعف']],['notes','الملاحظات',0,['الملاحظات','ملاحظات']],['support','الدعم المقدم',0,['الدعم المقدم','الدعم']],['recs','التوصيات',0,['التوصيات','المقترحات']]]},
  grades:{t:'درجات الطلبة',d:'كشف الدرجات، يُبنى منه تحليل النتائج',f:[['grade','الصف',1,['الصف']],['section','الشعبة',0,['الشعبة','الفصل']],['subject','المادة',0,['المادة','المقرر']],['mark','الدرجة / المجموع',0,['الدرجة النهائية','المجموع الكلي','المجموع','الدرجة','النتيجة','المعدل']],['level','المستوى / التقدير',0,['المستوى','التقدير','الرمز']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]}
 };
 const AR=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
@@ -1973,10 +1980,10 @@ const SYN={
  cls:['الصف/الشعبة','الصف / الشعبة','الصف','الشعبة'],
  lesson:['عنوان الدرس','الدرس','موضوع الدرس'],
  type:['نوع الزيارة'],
- notes:['الملاحظات','أبرز الملاحظات','ملاحظات'],
- good:['جوانب الإجادة في الأداء وأدلتها','جوانب الإجادة'],dev:['الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','الجوانب التى تحتاج إلى تطوير في الأداء وأدلتها','أولويات التطوير','الجوانب التي تحتاج إلى تطوير'],support:['الدعم المقدم'],
+ notes:['الملاحظات','أبرز الملاحظات','ملاحظات','ملاحظات عامة'],
+ good:['جوانب الإجادة في الأداء وأدلتها','جوانب الإجادة','جوانب الاجاده','نقاط القوة','جوانب القوة','جوانب التميز','الإيجابيات'],dev:['الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','الجوانب التى تحتاج إلى تطوير في الأداء وأدلتها','الجوانب التي تحتاج إلى تطوير','أولويات التطوير','اوليات التطوير','أوليات التطوير','جوانب التطوير','مجالات التطوير','مجالات التحسين','نقاط الضعف'],support:['الدعم المقدم','الدعم','الإجراءات الداعمة'],
  vno:['رقم الزيارة'],stage:['المرحلة'],fasl:['الفصل','الشعبة'],
- recs:['التوصيات','توصيات'],
+ recs:['التوصيات','توصيات','المقترحات'],
  subject:['المجال / المادة','المجال/المادة','المادة'],
  topic:['الموضوع','موضوع','العنوان'],
  title:['العنوان','عنوان','اسم البرنامج','اسم النشاط'],
@@ -2103,6 +2110,39 @@ function aiExtra(){
 }
 const autoFill=files=>{if(st.meta.aiFill!==false&&files&&files.length)setTimeout(()=>aiFill(files,true),50)};
 
+/* ---------- إكمال الزيارات من مرفقاتها ---------- */
+function mapCols(head,F){const H=head.map(NORM),m={},used=new Set();const sc=[];F.forEach(f=>H.forEach((h,i)=>{if(!h)return;f[3].forEach(x=>{const X=NORM(x);if(h===X)sc.push([3+X.length/100,f[0],i]);else if(h.includes(X))sc.push([2+X.length/100,f[0],i])})}));sc.sort((a,b)=>b[0]-a[0]).forEach(([_,k,i])=>{if(m[k]===undefined&&!used.has(i)){m[k]=i;used.add(i)}});return m}
+async function sheetVisitRecs(file){
+ await needXLSX();const buf=await file.arrayBuffer();const csv=/\.csv$/i.test(file.name);
+ const wb=csv?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});const F=IMPT.visits.f,out=[];
+ for(const n of wb.SheetNames){
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd',blankrows:false}).map(r=>r.map(v=>String(v??'').trim()));
+  let bi=0,best=0;rows.slice(0,30).forEach((r,i)=>{const m=mapCols(r,F),c=Object.keys(m).length;if(c>best){best=c;bi=i}});
+  if(best>=3){const m=mapCols(rows[bi],F);rows.slice(bi+1).forEach(r=>{const o={};for(const k in m)if(r[m[k]])o[k]=r[m[k]];if(o.teacher)out.push(o)})}
+  else out.push(...kvParse(rows.map(r=>r.filter(Boolean).join(' | ')).join('\n'),SM.visits.cols));
+ }
+ return out;
+}
+async function fillVisitsFromAtts(btn){
+ const A=new Map();st.visits.forEach(v=>(v.att||[]).forEach(a=>A.set(a.id,a)));
+ if(!A.size){toast('لا توجد ملفات مرفقة بالزيارات');return}
+ if(btn)btn.disabled=true;toast('جارٍ قراءة المرفقات…');
+ const recs=[];let bad=0;
+ for(const a of A.values()){let r=null;try{r=await idb.get('att:'+a.id)}catch(e){}if(!r||!r.blob){bad++;continue}
+  const f=new File([r.blob],r.name,{type:r.type||r.blob.type||''});
+  try{if(/\.(xlsx|xlsm|xls|csv)$/i.test(f.name))recs.push(...await sheetVisitRecs(f));else{const x=await readAny(f);if(x.text)recs.push(...kvParse(x.text,SM.visits.cols))}}catch(e){bad++}}
+ let nv=0,nf=0;
+ for(const v of st.visits){
+  const same=r=>r.teacher&&v.teacher&&(NORM(r.teacher)===NORM(v.teacher)||sameP(r.teacher,v.teacher));
+  const cand=recs.filter(same);const m=cand.find(r=>normDate(r.date||'')&&normDate(r.date)===normDate(v.date||''))||cand.find(r=>r.vno&&v.vno&&String(r.vno)===String(v.vno))||(cand.length===1?cand[0]:null);
+  if(!m)continue;let ch=false;
+  for(const fd of SM.visits.cols){const k=fd[0];if(v[k]!=null&&String(v[k]).trim()!=='')continue;const c=cleanVal(fd,m[k],null);if(c!=null&&c!==''){v[k]=c;ch=true;nf++}}
+  if(ch)nv++;
+ }
+ if(nv)save();render();
+ toast(nv?`اكتملت ${nv} ${nv===1?'زيارة':nv===2?'زيارتان':'زيارات'} (${nf} حقلاً)`:recs.length?'المرفقات لا تحتوي بيانات إضافية لهذه الزيارات':bad?'تعذّرت قراءة المرفقات على هذا الجهاز':'لم أجد في المرفقات جوانب الأداء أو بنود التقويم');
+}
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -2163,6 +2203,7 @@ document.addEventListener('click',e=>{
  else if(a==='pf'){setPref(b.dataset.k,b.dataset.v);render()}
  else if(a==='pfreset'){PF={...PF0};LS.set('sjl-prefs',JSON.stringify(PF));applyPrefs();render();toast('أُعيد المظهر الافتراضي')}
  else if(a==='aifill')aiFill(null,false);
+ else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='aiundo')aiUndo();
  else if(a==='aiextra')aiExtra();
  else if(a==='photox'){delete st.lead.photo;save();render()}
