@@ -650,6 +650,7 @@ function vSection(id){
  let h=`<div class="sec-h"><div><a href="#record" class="muted" style="font-size:14px;text-decoration:none">→ السجل</a><h2 style="margin-top:4px">${esc(s.t)}</h2><small class="muted">${esc(subOf(id))}</small></div></div>`;
  if(s.form){
   h+=`<div class="card lc" style="margin-bottom:12px"><div class="lch"><label class="ph" title="تغيير الصورة">${PHOTO_OK(st.lead.photo)?`<img src="${st.lead.photo}" alt="الصورة الشخصية">`:`<span>${ICON}</span>`}<input type="file" id="photoIn" accept="image/*" hidden><i aria-hidden="true">✎</i></label><div class="t"><b>الصورة الشخصية</b><span class="muted">تظهر في الرئيسية وفي السجل المطبوع. اضغط الصورة لتغييرها.</span></div>${PHOTO_OK(st.lead.photo)?'<button class="btn sm" data-act="photox">إزالة</button>':''}</div></div>`;
+  h+=`<label class="drop vdrop" id="lfdrop"><input type="file" id="lffile" accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>سيرة ذاتية أو بيانات من البوابة: يقرأ البرنامج الملف ويعبّئ بياناتك</small></label><div class="aif" id="aiFill" style="margin:-4px 0 12px"><small id="aiFillMsg" class="muted" aria-live="polite"></small></div>`;
   return h+`<form class="card form" id="leadForm">${LEADF.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(st.lead[k])}"></label>`).join('')}</form><p class="muted" style="font-size:14px">يُحفظ ما تكتبه مباشرة.</p>`;
  }
  const rows=st[id];
@@ -657,6 +658,7 @@ function vSection(id){
  if(s.imp)h+=`<a class="btn" href="#import" data-imp="${s.imp}">استيراد من البوابة</a>`;
  if(id==='exchange')h+=`<button class="btn" data-act="autoex">توليد جدول تلقائي</button>`;
  h+=`</div>`;
+ if(s.cols&&!ATT.includes(id))h+=`<label class="drop vdrop" id="sdrop" data-s="${id}"><input type="file" id="sfile" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.pptx,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>يقرأ البرنامج الملف ويعبّئ النموذج بالبيانات المطلوبة فقط (PDF، Word، Excel، PowerPoint، صور)</small></label>`;
  if(id==='docs')h+=`<label class="drop vdrop" id="ddrop"><input type="file" id="dfile" multiple accept="image/*,application/pdf,.doc,.docx"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>صور أو شهادات أو ملفات تُرفق بإنجاز جديد</small></label><div class="galw card" style="margin-bottom:12px"><div style="padding:14px 16px 0"><b>معرض الصور</b></div><div class="gal" id="gal"></div></div>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist" style="margin-bottom:12px">سجل المعلمين والتوصيات</a>`;
  if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple accept=".xlsx,.xls,.xlsm,.csv,.pdf,image/*,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>Excel أو CSV أو PDF لاستيراد الزيارات · صورة أو PDF لاستمارة تُرفق بزيارة جديدة</small></label>`;
@@ -1570,8 +1572,8 @@ async function handleVisitFiles(list){
  if(sheets.length){toImport(sheets[0]);return}
  const pdfs=docs.filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
  if(pdfs.length===1&&docs.length===1){
-  open(`<div class="h"><h3>ماذا أفعل بملف PDF؟</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px" class="muted"><bdi>${esc(pdfs[0].name)}</bdi></p><div class="f" style="flex-direction:column"><button class="btn pri" id="pdfImp">استيراد جدول الزيارات منه</button><button class="btn" id="pdfAtt">إرفاقه بزيارة جديدة (استمارة)</button></div>`);
-  $('#pdfImp').onclick=()=>{close();toImport(pdfs[0])};$('#pdfAtt').onclick=()=>{close();editRow('visits',null,pdfs)};return;
+  open(`<div class="h"><h3>ماذا أفعل بملف PDF؟</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px" class="muted"><bdi>${esc(pdfs[0].name)}</bdi></p><div class="f" style="flex-direction:column"><button class="btn pri" id="pdfAtt">قراءة الاستمارات وتعبئة الزيارات</button><button class="btn" id="pdfImp">استيراد جدول زيارات (أعمدة)</button><small class="muted" style="text-align:center">الاستمارات الرسمية (مثل استمارة الزيارة الإشرافية) تُقرأ بالخيار الأول، ولو كان الملف يضم عدة زيارات.</small></div>`);
+  $('#pdfImp').onclick=()=>{close();toImport(pdfs[0])};$('#pdfAtt').onclick=()=>{close();editRow('visits',null,pdfs);if(st.meta.aiFill===false)aiFill(pdfs,false)};return;
  }
  if(docs.length){editRow('visits',null,docs.filter(f=>f.size<=MAXA));if(docs.some(f=>f.size>MAXA))toast('تجاوز بعض الملفات 20 م.ب ولم يُرفق')}
 }
@@ -1880,7 +1882,7 @@ async function readAny(file){
  try{
   if(/^image\//.test(t)||/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/.test(n))return{images:[await toJpeg(file)],kind:'صورة'};
   if(/pdf/.test(t)||n.endsWith('.pdf')){const buf=await file.arrayBuffer();try{const L=await pdfLines(buf.slice(0));return{text:L.map(l=>l.map(c=>c.s).join(' | ')).join('\n'),kind:'PDF'}}catch(e){if(e.message==='scan')return{images:await pdfImages(buf,4),kind:'PDF ممسوح ضوئياً'};throw e}}
-  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');return{text:entDec(x.replace(/<\/w:p>/g,'\n').replace(/<\/w:tc>/g,' | ').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
+  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');return{text:entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
   if(n.endsWith('.pptx')||/presentationml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const sl=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let s='';for(const k of sl){const x=await z.file(k).async('string');s+='# شريحة '+k.match(/\d+/)[0]+'\n'+entDec(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,''))+'\n'}return{text:s,kind:'PowerPoint'}}
   if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)||/sheet|excel|csv/.test(t)){await needXLSX();const buf=await file.arrayBuffer();const wb=/\.csv$/.test(n)||/csv/.test(t)?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});return{text:wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n'),kind:'Excel'}}
   if(/\.(txt|md|json|html?|xml|rtf)$/.test(n)||/^text\//.test(t))return{text:decodeText(await file.arrayBuffer()).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),kind:'نص'};
@@ -1889,9 +1891,11 @@ async function readAny(file){
  }catch(e){return{err:ferr(e)}}
 }
 function curForm(){
- let f=$('#rowForm');if(f){const s=SM[f.dataset.s];return{f,kind:'sec',sec:s.id,title:s.t,fields:s.cols}}
- f=$('#workForm');if(f){const t=TPLM[f.dataset.t];return{f,kind:'work',tpl:t.id,title:t.t,fields:[['title','العنوان'],['date','التاريخ','date'],['status','الحالة','select',WS],...t.f,['notes','الوصف / الملاحظات','area'],['link','رابط https']]}}
- f=$('#libForm');if(f)return{f,kind:'lib',title:'مورد في مكتبة الموارد',fields:[['title','العنوان'],['kind','النوع','select',LIBK],['dom','المجال','select',DOMS.map(d=>d.t)],['year','العام الدراسي'],['link','رابط https'],['desc','الوصف','area']]};
+ const on=$('#ov').classList.contains('on');
+ if(!on){const lf=$('#leadForm');return lf?{f:lf,kind:'lead',title:'بيانات المعلم الأول',fields:LEADF}:null}
+ let f=$('#sheet #rowForm');if(f){const s=SM[f.dataset.s];return{f,kind:'sec',sec:s.id,title:s.t,fields:s.cols}}
+ f=$('#sheet #workForm');if(f){const t=TPLM[f.dataset.t];return{f,kind:'work',tpl:t.id,title:t.t,fields:[['title','العنوان'],['date','التاريخ','date'],['status','الحالة','select',WS],...t.f,['notes','الوصف / الملاحظات','area'],['link','رابط https']]}}
+ f=$('#sheet #libForm');if(f)return{f,kind:'lib',title:'مورد في مكتبة الموارد',fields:[['title','العنوان'],['kind','النوع','select',LIBK],['dom','المجال','select',DOMS.map(d=>d.t)],['year','العام الدراسي'],['link','رابط https'],['desc','الوصف','area']]};
  return null;
 }
 function normDate(v){v=AR(String(v)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(v);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(v);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return''}
@@ -1905,14 +1909,96 @@ function cleanVal(fd,v,el){
 }
 function fuzzyRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[أإآا]/g,'[أإآا]').replace(/[ةه]/g,'[ةه]').replace(/[ىي]/g,'[ىي]').replace(/\s+/g,'\\s*')}
 /* without AI: "label: value" lines */
+/*KVPARSE-START*/
+/* قراءة محلية للاستمارات الرسمية: «العنوان : القيمة» في جداول أو أعمدة، والفقرات تحت العناوين، وعدة استمارات في ملف واحد */
+const SYN={
+ teacher:['اسم المعلم','اسم المعلمة','الاسم','اسم الموظف','المعلم','المعلمة','المعلم/ة','اسم المعلم/ة'],
+ date:['تاريخ الزيارة','تاريخ التنفيذ','تاريخ الاجتماع','تاريخ','التاريخ'],
+ period:['الحصة','رقم الحصة'],
+ cls:['الصف/الشعبة','الصف / الشعبة','الصف','الشعبة'],
+ lesson:['عنوان الدرس','الدرس','موضوع الدرس'],
+ type:['نوع الزيارة'],
+ notes:['أبرز الملاحظات','الملاحظات','ملاحظات','جوانب الإجادة في الأداء وأدلتها','الجوانب التي تحتاج إلى تطوير في الأداء وأدلتها','الدعم المقدم'],
+ recs:['التوصيات','توصيات'],
+ subject:['المجال / المادة','المجال/المادة','المادة'],
+ topic:['الموضوع','موضوع','العنوان'],
+ title:['العنوان','عنوان','اسم البرنامج','اسم النشاط'],
+ n:['عدد الطلبة','عدد الطلاب','عدد المشاركين','عدد الحضور','العدد'],
+ no:['رقم الاختبار','رقم التعميم','الرقم'],
+ sup:['اسم المشرف','المشرف','المشرف التربوي'],
+ avg:['المتوسط','متوسط الدرجات'],pass:['نسبة النجاح'],
+ desc:['الوصف','الوصف والشواهد'],
+ decisions:['القرارات والتوصيات','القرارات','التوصيات'],attend:['عدد الحضور','الحضور'],
+ file:['رقم الملف','الرقم الوظيفي'],qual:['المؤهل','المؤهل العلمي'],hire:['تاريخ التعيين'],phone:['الهاتف','رقم الهاتف'],
+ by:['المنفذ','المنفّذ','مقدم المشغل'],target:['الفئة المستهدفة','المستهدفون'],
+ visitor:['المعلم الزائر','الزائر'],host:['المعلم المزار','المزار'],goal:['الهدف من الزيارة','الهدف']
+};
+const KV_STOP=['اسم الزائر','الوظيفة','توقيع المعلم','توقيع مدير المدرسة','رقم الصفحة','الساعة','العام الدراسي','سلطنة عمان','وزارة التعليم','بنود التقويم','المستوى'];
+function kvCells(line){
+ const out=[];
+ for(let c of line.split(/\s*\|\s*/)){c=c.trim();if(!c)continue;
+  const m=/^(.*?)\s*[:：]\s*(.*)$/.exec(c);
+  if(m&&/^[^\d]{2,40}$/.test(m[1].trim())&&!/https?$/i.test(m[1])){if(m[1].trim())out.push(m[1].trim());out.push(':');if(m[2].trim())out.push(m[2].trim())}
+  else out.push(c)}
+ return out;
+}
+function kvParse(text,fields){
+ const lines=AR(String(text).normalize('NFKC')).split(/\n/).map(kvCells).filter(l=>l.length);
+ const pairs=[],heads=[];
+ lines.forEach((cs,li)=>{
+  let found=false;
+  cs.forEach((c,i)=>{if(c!==':'||!i)return;const lab=cs[i-1];if(lab===':')return;let val=cs[i+1]&&cs[i+1]!==':'&&cs[i+2]!==':'?cs[i+1]:'';pairs.push({li,lab,n:NORM(lab),val});found=true});
+  if(!found&&cs.length===1&&cs[0].length<=70)heads.push({li,n:NORM(cs[0]),t:cs[0]});
+ });
+ const synOf=fd=>[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim()].filter((x,i,a)=>x&&a.indexOf(x)===i).map(NORM);
+ const labMatch=(n,s)=>n===s||(s.length>=6&&(n.startsWith(s)||n.endsWith(s)));
+ const stopN=KV_STOP.map(NORM);
+ const isHead=n=>fields.some(fd=>synOf(fd).includes(n))||stopN.includes(n)||Object.values(SYN).flat().map(NORM).includes(n);
+ /* records: the most repeated matched field marks each form */
+ const simple=fields.filter(fd=>fd[2]!=='area');
+ let anchor=null,cnt=0;
+ for(const fd of simple){for(const s of synOf(fd)){const occ=pairs.filter(p=>labMatch(p.n,s)&&!stopN.includes(p.n));if(occ.length){if(occ.length>cnt||(occ.length===cnt&&anchor&&occ[0].li<anchor.occ[0].li)){cnt=occ.length;anchor={fd,occ}}break}}}
+ let bounds=[0];
+ if(anchor&&anchor.occ.length>1){
+  const first=pairs.filter(p=>!stopN.includes(p.n)).reduce((m,p)=>Math.min(m,p.li),1e9);
+  const back=Math.max(0,anchor.occ[0].li-first);
+  bounds=anchor.occ.map(p=>Math.max(0,p.li-back));bounds[0]=0;
+ }
+ bounds.push(1e9);
+ const recs=[];
+ for(let r=0;r<bounds.length-1;r++){
+  const a=bounds[r],b=bounds[r+1],P=pairs.filter(p=>p.li>=a&&p.li<b),H=heads.filter(h=>h.li>=a&&h.li<b);const rec={};
+  for(const fd of fields){
+   const S=synOf(fd);
+   if(fd[2]==='area'){
+    const parts=[];
+    for(const s of S){const h=H.find(h=>h.n===s);if(!h)continue;
+     const nextH=H.filter(x=>x.li>h.li&&isHead(x.n)).map(x=>x.li).concat(P.filter(p=>p.li>h.li).map(p=>p.li),[b]).reduce((m,x)=>Math.min(m,x),1e9);
+     const body=lines.slice(h.li+1,nextH).map(cs=>cs.join(' ')).join('\n').replace(/^\s*[•\-–·]\s*/gm,'• ').trim();
+     if(body)parts.push(S.length>1&&H.filter(x=>S.includes(x.n)).length>1?`${h.t}:\n${body}`:body)}
+    if(!parts.length){const p=P.find(p=>S.some(s=>labMatch(p.n,s))&&p.val);if(p)parts.push(p.val)}
+    if(parts.length)rec[fd[0]]=parts.join('\n\n').slice(0,2000);
+    continue;
+   }
+   let hit=null;for(const s of S){hit=P.find(p=>labMatch(p.n,s)&&p.val);if(hit)break}
+   if(hit)rec[fd[0]]=hit.val;
+  }
+  if(rec.cls){const sec=P.find(p=>/^(الفصل|الشعبه)$/.test(p.n)&&/^\d{1,2}$/.test(p.val));if(sec&&!/[\/\-]/.test(rec.cls))rec.cls=rec.cls+'/'+sec.val}
+  if(Object.keys(rec).length)recs.push(rec);
+ }
+ return recs;
+}
+/*KVPARSE-END*/
+
 function localExtract(text,fields){
+ {const R=kvParse(text,fields);if(R.length&&R.some(r=>Object.keys(r).length>=2))return{records:R}}
  const T=AR(text.normalize('NFKC')),rec={};
  for(const fd of fields){const[k,l,t]=fd;const labs=[l,l.replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim(),l.split(/[\/(]/)[0].trim()].filter((x,i,a)=>x&&a.indexOf(x)===i);
   for(const lab of labs){const m=new RegExp('(?:^|[\\n|])\\s*(?:[اإ]سم\\s*)?'+fuzzyRe(lab)+'\\s*[:：\\-–]?\\s*[:：]?\\s*([^\\n|]{1,160})').exec(T);if(m&&m[1].trim()){rec[k]=m[1].trim();break}}
   if(!rec[k]&&t==='date'){const m=/\b(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})\b/.exec(T);if(m)rec[k]=m[1]}}
  return{records:[rec]};
 }
-function aifMsg(h){const m=$('#aiFillMsg');if(m)m.innerHTML=h}
+function aifMsg(h){const m=($('#ov').classList.contains('on')&&$('#sheet #aiFillMsg'))||$('#aiFillMsg');if(m)m.innerHTML=h}
 async function aiFill(files,auto){
  const C=curForm();if(!C)return;
  if(!files||!files.length){files=[...FA.add];for(const a of FA.keep){try{const r=await idb.get('att:'+a.id);if(r&&r.blob)files.push(new File([r.blob],r.name,{type:r.type||r.blob.type||''}))}catch(e){}}}
@@ -1921,10 +2007,11 @@ async function aiFill(files,auto){
  aifMsg('جارٍ قراءة '+(files.length>1?files.length+' ملفات':'«'+esc(files[0].name)+'»')+'…');
  let text='',images=[],errs=[];const kinds=[];
  for(const f of files.slice(0,6)){const r=await readAny(f);if(r.err){errs.push(f.name+': '+r.err);continue}kinds.push(r.kind);if(r.text)text+=`\n\n===== الملف «${f.name}» (${r.kind}) =====\n`+r.text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');if(r.images)images.push(...r.images)}
- text=text.slice(0,30000);
+ const localR=kvParse(text,C.fields),bigLocal=text.length>90000&&localR.length>=2;
+ text=text.slice(0,90000);
  if(!text.trim()&&!images.length){aifMsg(`<span style="color:var(--bad)">${esc(errs[0]||'لم أجد محتوى يمكن قراءته.')}</span>`);if(btn)btn.disabled=false;return}
  let out=null,mode='';
- if(SAMPLE){
+ if(SAMPLE&&!bigLocal){
   let lim=null;try{lim=await SAMPLE.limits()}catch(e){}
   if(images.length&&!(lim&&lim.images)){if(!text.trim()){aifMsg('<span style="color:var(--bad)">قراءة الصور والملفات الممسوحة غير متاحة في هذا العرض.</span>');if(btn)btn.disabled=false;return}images=[]}
   if(lim&&lim.images)images=images.slice(0,lim.images.maxCount||4);
@@ -1940,9 +2027,10 @@ async function aiFill(files,auto){
  const over=!!st.meta.aiOverwrite,prev={};let n=0;
  const r0=recs[0]||{};
  for(const fd of C.fields){const el=C.f.elements[fd[0]];if(!el)continue;const v=cleanVal(fd,r0[fd[0]],el);if(v==null)continue;if(el.value&&el.value!==v&&!over)continue;if(el.value===v)continue;prev[fd[0]]=el.value;el.value=v;el.classList.add('filled');n++}
- const extra=recs.slice(1).map(r=>{const o={};C.fields.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});return o}).filter(o=>Object.keys(o).length);
+ if(C.kind==='lead')C.f.querySelectorAll('.filled').forEach(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
+ const extra=C.kind==='lead'?[]:recs.slice(1).map(r=>{const o={};C.fields.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});return o}).filter(o=>Object.keys(o).length);
  AIF={C,prev,extra};
- const src=mode==='ai'?'بالذكاء الاصطناعي':'قراءة محلية (الذكاء الاصطناعي يعمل داخل Claude)';
+ const src=mode==='ai'?'بالذكاء الاصطناعي':bigLocal?'قراءة محلية للاستمارات (الملف كبير؛ قُرئ كاملاً)':SAMPLE?'قراءة محلية':'قراءة محلية (الذكاء الاصطناعي يعمل داخل Claude)';
  aifMsg(`${n?`✓ عُبّئ ${n===1?'حقل واحد':n===2?'حقلان':n+(n<=10?' حقول':' حقلاً')} من الملف، وتُجوهلت بقية البيانات`:'لم أجد في الملف بيانات جديدة لهذا النموذج'} · <small>${esc(src)}</small>${errs.length?`<br><span style="color:var(--bad)">${esc(errs.join(' · '))}</span>`:''}${extra.length?`<br><button type="button" class="btn sm" data-act="aiextra" style="margin-top:6px">${extra.length===1?'إضافة سجل آخر وجدته في الملف':extra.length===2?'إضافة سجلين آخرين وجدتهما في الملف':`إضافة ${extra.length} سجلات أخرى وجدتها في الملف`}</button>`:''}${n?` <button type="button" class="btn sm" data-act="aiundo" style="margin-top:6px">تراجع</button>`:''}`);
  if(btn)btn.disabled=false;
 }
@@ -1972,7 +2060,7 @@ function editRow(id,i,files){
  $('#tl').innerHTML=st.teachers.map(t=>`<option value="${esc(t.name)}">`).join('');
  if(i==null&&id==='exchange')r.subject=st.meta.subject;
  open(`<div class="h"><h3>${i==null?'إضافة':'تعديل'}: ${esc(s.t)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
- <form class="form" id="rowForm" data-s="${id}" data-i="${i??''}">${s.cols.map(c=>fld(c,r[c[0]])).join('')}${ATT.includes(id)?'<div class="full"><b style="font-size:14px;color:var(--mut)">'+(id==='docs'?'الشواهد والصور (PDF، Word، صور)':'المرفقات (استمارة الزيارة، صور، PDF)')+'</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>':''}</form>
+ <form class="form" id="rowForm" data-s="${id}" data-i="${i??''}">${s.cols.map(c=>fld(c,r[c[0]])).join('')}${!ATT.includes(id)?'<div class="full"><label class="drop" id="rdrop" style="margin:0"><input type="file" id="rfile" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.pptx,.txt,image/*,application/pdf">قراءة البيانات من ملف: اضغط لاختيار ملف أو اسحبه وأفلته هنا</label><div class="aif" id="aiFill"><small id="aiFillMsg" class="muted" aria-live="polite"></small></div></div>':''}${ATT.includes(id)?'<div class="full"><b style="font-size:14px;color:var(--mut)">'+(id==='docs'?'الشواهد والصور (PDF، Word، صور)':'المرفقات (استمارة الزيارة، صور، PDF)')+'</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>':''}</form>
  <div class="f"><button class="btn pri" data-act="saverow">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
  if(ATT.includes(id)){attList();autoFill(files)}
 }
@@ -2070,6 +2158,8 @@ document.addEventListener('change',async e=>{
  if(t.id==='ifile'&&t.files[0]){const f=t.files[0];t.value='';await readFileUI(f)}
  else if(t.dataset.map){imp.map[t.dataset.map]=+t.value;render()}
  else if(t.id==='vfile'&&t.files.length){const fl=[...t.files];t.value='';handleVisitFiles(fl)}
+ else if(t.id==='sfile'&&t.files.length){const fl=[...t.files];t.value='';editRow($('#sdrop').dataset.s,null);aiFill(fl,false)}
+ else if((t.id==='rfile'||t.id==='lffile')&&t.files.length){const fl=[...t.files];t.value='';aiFill(fl,false)}
  else if(t.id==='photoIn'&&t.files[0]){const f=t.files[0];t.value='';setPhoto(f)}
  else if(t.id==='afile'&&t.files.length){addAtt([...t.files]);t.value=''}
  else if(t.id==='wfile'&&t.files.length){const fl=[...t.files];t.value='';editWork($('#wdrop').dataset.t,null,fl)}
@@ -2090,6 +2180,8 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d
 document.addEventListener('drop',async e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('over');const fl=[...e.dataTransfer.files];if(!fl.length)return;
  if(d.id==='vdrop')return handleVisitFiles(fl);
  if(d.id==='adrop')return addAtt(fl);
+ if(d.id==='sdrop'){editRow(d.dataset.s,null);return aiFill(fl,false)}
+ if(d.id==='rdrop'||d.id==='lfdrop')return aiFill(fl,false);
  if(d.id==='wdrop')return editWork(d.dataset.t,null,fl);
  if(d.id==='ldrop')return editLib(null,fl);
  if(d.id==='ddrop')return editRow('docs',null,fl.filter(f=>f.size<=MAXA));
