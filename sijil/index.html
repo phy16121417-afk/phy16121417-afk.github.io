@@ -166,7 +166,7 @@ table.grid td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-alig
 .paper tr{page-break-inside:avoid}
 .paper .kv th{width:34%}
 .paper .none{color:#888;font-style:italic}
-.paper .sig{display:flex;justify-content:space-between;margin-top:28px;font-size:12px}
+.paper .sig{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-top:28px;font-size:12px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 #paperBox{overflow-x:auto}
 #paperBox .paper{min-width:640px}
@@ -689,6 +689,7 @@ function vSettings(){
  <div class="card setg"><form id="recForm" class="setg" style="padding:0">
  <div><b>عنوان السجل</b><input type="text" name="title" value="${esc(m.title||'سجل المعلم الأول')}"></div>
  <div><b>اسم مدير/ة المدرسة (لخانة التوقيع)</b><input type="text" name="principal" value="${esc(m.principal||'')}"></div>
+ <div><b>اسم المشرف/ة التربوي/ة</b><input type="text" name="supervisor" value="${esc(m.supervisor||'')}"><small class="muted" style="display:block;margin-top:4px;font-size:13px">يظهر في خانة التوقيع بالسجل المطبوع، ويُكتب تلقائياً في نماذج «زيارة المشرف» و«ورقة عمل مع المشرف».</small></div>
  <div><b>اتجاه صفحة الطباعة و PDF</b><select name="pOrient"><option value="portrait" ${m.pOrient!=='landscape'?'selected':''}>عمودي</option><option value="landscape" ${m.pOrient==='landscape'?'selected':''}>أفقي (للجداول العريضة)</option></select></div>
  <div><b>حجم خط جداول الطباعة</b><select name="pSize">${[9,10,11,12,13].map(n=>`<option value="${n}" ${(+m.pSize||11)===n?'selected':''}>${n}</option>`).join('')}</select></div>
  </form>
@@ -876,7 +877,7 @@ function docBody(){
   h+=tbl(s.cols,st[s.id]);
  });
  if(st.meta.printWorks!==false)h+=worksPrint();
- h+=`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span></div>`;
+ h+=`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
  return h;
 }
 function vDoc(){
@@ -1683,6 +1684,7 @@ function vTpl(id){
 }
 function editWork(tid,wid,files){
  const t=TPLM[tid];if(!t)return;const w=wid?(st.works||[]).find(x=>x.id===wid):null;const r=w||{date:todayS(),status:st.meta.defStatus||'منجز'};
+ if(!w&&st.meta.supervisor&&t.f.some(c=>c[0]==='sup'))r.sup=st.meta.supervisor;
  FA={keep:[...(r.att||[])],add:[...(files||[])].filter(f=>f.size<=MAXA),drop:[]};
  $('#tl').innerHTML=st.teachers.map(x=>`<option value="${esc(x.name)}">`).join('');
  open(`<div class="h"><h3>${w?'تعديل':'إضافة'}: ${esc(t.t)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
@@ -1850,7 +1852,7 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('ت�
 /* ----- PDF for a domain / template ----- */
 function tplPrint(t){const L=worksOf(t.id);if(!L.length)return'';return`<h4>${esc(t.t)}</h4>`+tbl([...wcols(t),['__f','المرفقات والروابط']],[...L].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(w=>({...w,__f:[(w.att||[]).map(a=>a.name).join('، '),safeLink(w.link)].filter(Boolean).join(' · ')})))}
 function printHead(title){const m=st.meta;const logo=/^data:image\/(png|jpeg|webp);base64,/.test(m.logo||'')?`<img src="${m.logo}" alt="">`:'';return`<div class="hd lg">${logo}<span>سلطنة عُمان · ${esc(m.ministry)}${m.school?' · '+esc(m.school):''}${m.field?' · '+esc(m.field):''}${m.year?' · العام الدراسي '+esc(m.year):''}</span></div><h1>${esc(title)}</h1>`}
-const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span></div>`;
+const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
 function worksPrint(){let h='';DOMV().forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 
 /* ---------- modal ---------- */
