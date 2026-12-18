@@ -121,6 +121,10 @@ body.ib-on main{padding-bottom:24px}
 <style>
 .rec-top{background:var(--brand);color:#fff;border-radius:22px;padding:20px}
 .rec-top .n{font-size:40px;font-weight:700;line-height:1}
+.rgrp{margin-top:18px}.rgh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.rgh>div{flex:1;display:grid}.rgh small{color:var(--mut);font-size:12px}.rgh b{font-size:17px}.rgh span:not(.rgn):not(.chip){color:var(--mut);font-size:13px}
+.rgn{flex:none;width:36px;height:36px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.rgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rgl a{font-size:13px;text-decoration:none;color:var(--brand);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+:root[data-theme=dark] .rgl a{color:var(--acc)}
 .list{overflow:hidden;margin-top:12px}
 .item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .item:last-child{border-bottom:0}
@@ -779,13 +783,31 @@ function vHome(){
  </ol>`;
 }
 
+
+/* ===== التنظيم الأكاديمي والتربوي لأقسام السجل ===== */
+const RGRP=[
+ {id:'base',t:'البيانات الأساسية والتنظيم',d:'هوية المعلم الأول والفريق والتشكيلات الصفية',sec:['lead','teachers','classes'],ln:[['ملفات المعلمين','#tlist']]},
+ {id:'plan',t:'التخطيط',d:'خطة المادة وخطط الإشراف والتطوير',sec:['plan'],ln:[['خطة جولات التعلم','#t-walkplan'],['خطة المجتمع المهني','#t-plcplan'],['مجال المادة والطلبة','#d-stu']]},
+ {id:'sup',t:'الإشراف الفني ومتابعة الأداء',d:'الزيارات وتبادلها ومتابعة أعمال المعلمين وتحضيرهم',sec:['visits','exchange','follow'],ln:[['تحليل الزيارات','#van'],['جولات التعلم','#t-walk'],['متابعة التحضير والمهام (نور)','#noor']]},
+ {id:'pd',t:'التنمية المهنية',d:'المشاغل والدروس التطبيقية ومجتمعات التعلم',sec:['pd'],ln:[['مجتمعات التعلم المهنية','#t-plc'],['مجال المعلمين','#d-tch']]},
+ {id:'stu',t:'تعلّم الطلبة ونتائجهم',d:'تحليل النتائج والخطط العلاجية والإثرائية',sec:['results'],ln:[['الخطط العلاجية','#t-remedial'],['الخطط الإثرائية','#t-enrich'],['تحليل الاختبارات','#t-quizan']]},
+ {id:'lead',t:'القيادة والتواصل والشراكة',d:'الاجتماعات والعمل مع الإدارة والمشرف التربوي',sec:['meetings'],ln:[['مجال الإدارة','#d-adm'],['مجال المشرف','#d-sup']]},
+ {id:'doc',t:'التوثيق والإنجازات والتقويم',d:'توثيق الإنجازات والاستبيانات والمنجزات',sec:['docs'],ln:[['منجزات المعلم الأول','#ach'],['المكتبة','#library'],['تقرير الجاهزية','#report']]}];
+const eduOrder=()=>st.meta.recOrder!=='orig';
+const grpOf=id=>RGRP.findIndex(g=>g.sec.includes(id));
+function recGroups(){const V=VIS(),G=RGRP.map(g=>({...g,S:g.sec.map(id=>V.find(s=>s.id===id)).filter(Boolean)})).filter(g=>g.S.length);const used=G.flatMap(g=>g.S.map(s=>s.id)),rest=V.filter(s=>!used.includes(s.id));if(rest.length)G.push({id:'other',t:'أقسام أخرى',d:'',sec:[],ln:[],S:rest});return G}
+const ordVIS=()=>eduOrder()?recGroups().flatMap(g=>g.S):VIS();
+const AR_ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
 function vRecord(){
  const V=VIS(),n=V.filter(s=>filled(s.id)).length;
  return demoBar()+`<section class="rec-top">
- <div style="font-size:14px;opacity:.85">أقسام السجل تتعبّأ تلقائياً مما تُدخله في المنصة، بنفس ترتيب «${esc(TITLE())}».</div>
+ <div style="font-size:14px;opacity:.85">أقسام السجل تتعبّأ تلقائياً مما تُدخله في المنصة${eduOrder()?'، منظّمة في '+recGroups().length+' محاور تربوية':'، بنفس ترتيب «'+esc(TITLE())+'»'}.</div>
  <div style="display:flex;align-items:baseline;gap:10px;margin:12px 0 16px"><span class="n">${n}/${V.length}</span><span style="opacity:.85">قسماً فيه بيانات</span></div>
  <a class="btn lite" style="width:100%" href="#doc">طباعة السجل / حفظه PDF</a></section>
- <div class="card list">${V.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`;
+ ${eduOrder()?recGroups().map((g,gi)=>{const f=g.S.filter(s=>filled(s.id)).length;return`<section class="rgrp"><div class="rgh"><span class="rgn">${gi+1}</span><div><small>المحور ${AR_ORD[gi]||gi+1}</small><b>${esc(g.t)}</b>${g.d?`<span>${esc(g.d)}</span>`:''}</div><span class="chip ${f===g.S.length?'on':''}">${f}/${g.S.length}</span></div>
+ <div class="card list">${g.S.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>
+ ${g.ln.length?`<div class="rgl">${g.ln.map(([l,h])=>`<a href="${h}">${esc(l)}</a>`).join('')}</div>`:''}</section>`}).join(''):`<div class="card list">${V.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`}
+ <p class="muted" style="font-size:13px;margin-top:14px">${eduOrder()?'الأقسام منظّمة في محاور تربوية متسلسلة من التخطيط إلى الأثر والتوثيق. لعرضها بالترتيب الأصلي: الإعدادات ← إعدادات السجل.':'معروضة بالترتيب الأصلي. للتنظيم حسب المحاور التربوية: الإعدادات ← إعدادات السجل.'}</p>`;
 }
 
 function cell(c,v){return c[2]==='date'?esc(normDate(v)||v||''):esc(v)}
@@ -796,7 +818,7 @@ const ATT=['visits','docs'];
 const CLIP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
 function vSection(id){
  const s=SM[id];if(!s)return vHome();
- let h=`<div class="sec-h"><div><a href="#record" class="muted" style="font-size:14px;text-decoration:none">→ السجل</a><h2 style="margin-top:4px">${esc(s.t)}</h2><small class="muted">${esc(subOf(id))}</small></div></div>`;
+ let h=`<div class="sec-h"><div><a href="#record" class="muted" style="font-size:14px;text-decoration:none">→ السجل${eduOrder()&&grpOf(id)>-1?' · المحور '+(AR_ORD[grpOf(id)]||'')+': '+esc(RGRP[grpOf(id)].t):''}</a><h2 style="margin-top:4px">${esc(s.t)}</h2><small class="muted">${esc(subOf(id))}</small></div></div>`;
  if(s.form){
   h+=`<div class="card lc" style="margin-bottom:12px"><div class="lch"><label class="ph" title="تغيير الصورة">${PHOTO_OK(st.lead.photo)?`<img src="${st.lead.photo}" alt="الصورة الشخصية">`:`<span>${ICON}</span>`}<input type="file" id="photoIn" accept="image/*" hidden><i aria-hidden="true">✎</i></label><div class="t"><b>الصورة الشخصية</b><span class="muted">تظهر في الرئيسية وفي السجل المطبوع. اضغط الصورة لتغييرها.</span></div>${PHOTO_OK(st.lead.photo)?'<button class="btn sm" data-act="photox">إزالة</button>':''}</div></div>`;
   h+=`<label class="drop vdrop" id="lfdrop"><input type="file" id="lffile" accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>سيرة ذاتية أو بيانات من البوابة: يقرأ البرنامج الملف ويعبّئ بياناتك</small></label><div class="aif" id="aiFill" style="margin:-4px 0 12px"><small id="aiFillMsg" class="muted" aria-live="polite"></small></div>`;
@@ -854,6 +876,7 @@ function vSettings(){
  <div><b>اسم مدير/ة المدرسة (لخانة التوقيع)</b><input type="text" name="principal" value="${esc(m.principal||'')}"></div>
  <div><b>اسم المشرف/ة التربوي/ة</b><input type="text" name="supervisor" value="${esc(m.supervisor||'')}"><small class="muted" style="display:block;margin-top:4px;font-size:13px">يظهر في خانة التوقيع بالسجل المطبوع، ويُكتب تلقائياً في نماذج «زيارة المشرف» و«ورقة عمل مع المشرف».</small></div>
  <div><b>ربط أسماء المعلمين</b><select name="autoT"><option value="on" ${m.autoT!=='off'?'selected':''}>تلقائي: أي معلم يُذكر في زيارة أو تبادل أو متابعة يُضاف إلى «بيانات المعلمين» ويُربط بملفه</option><option value="off" ${m.autoT==='off'?'selected':''}>يدوي: لا تُضف أسماء جديدة تلقائياً</option></select></div>
+ <div><b>تنظيم أقسام السجل</b><select name="recOrder"><option value="edu" ${m.recOrder!=='orig'?'selected':''}>تربوي أكاديمي: محاور متسلسلة من التخطيط إلى التوثيق (في العرض والطباعة)</option><option value="orig" ${m.recOrder==='orig'?'selected':''}>الترتيب الأصلي للسجل</option></select></div>
  <div><b>اتجاه صفحة الطباعة و PDF</b><select name="pOrient"><option value="portrait" ${m.pOrient!=='landscape'?'selected':''}>عمودي</option><option value="landscape" ${m.pOrient==='landscape'?'selected':''}>أفقي (للجداول العريضة)</option></select></div>
  <div><b>حجم خط جداول الطباعة</b><select name="pSize">${[9,10,11,12,13].map(n=>`<option value="${n}" ${(+m.pSize||11)===n?'selected':''}>${n}</option>`).join('')}</select></div>
  </form>
@@ -1043,7 +1066,11 @@ function docBody(){
  const m=st.meta;
  const logo=/^data:image\/(png|jpeg|webp);base64,/.test(m.logo||'')?`<img src="${m.logo}" alt="">`:'';
  let h=`<div class="hd lg">${logo}<span>سلطنة عُمان · ${esc(m.ministry)}${m.school?' · '+esc(m.school):''}${m.field?' · '+esc(m.field):''}${m.year?' · العام الدراسي '+esc(m.year):''}</span></div><h1>${esc(TITLE())}</h1>`;
- VIS().forEach(s=>{
+ const G=eduOrder()?recGroups():null;
+ if(G){h+=`<h3>فهرس السجل</h3><table class="toc"><tbody>${G.map((g,gi)=>`<tr><th style="width:34%">المحور ${AR_ORD[gi]||gi+1}: ${esc(g.t)}</th><td>${g.S.map(s=>esc(s.t)).join('، ')}</td></tr>`).join('')}</tbody></table>`}
+ const firstOf={};if(G)G.forEach((g,gi)=>firstOf[g.S[0].id]=[gi,g]);
+ ordVIS().forEach(s=>{
+  if(firstOf[s.id]){const[gi,g]=firstOf[s.id];h+=`<h2 class="wt">المحور ${AR_ORD[gi]||gi+1}: ${esc(g.t)}</h2>`}
   h+=`<h3>${esc(s.t)}</h3>`;
   if(s.form){if(PHOTO_OK(st.lead.photo))h+=`<img src="${st.lead.photo}" alt="" style="float:left;width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #c9d6d9;margin:0 0 6px 10px">`;h+=`<table class="kv" style="${PHOTO_OK(st.lead.photo)?'width:calc(100% - 110px)':''}"><tbody>${LEADF.map(([k,l])=>`<tr><th>${esc(l)}</th><td>${esc(st.lead[k])}</td></tr>`).join('')}</tbody></table>`;return}
   if(s.id==='classes'){
@@ -1061,7 +1088,7 @@ function docBody(){
  return h;
 }
 function vDoc(){
- return `<div class="sec-h"><h2>السجل كامل… بنفس الترتيب</h2></div>
+ return `<div class="sec-h"><h2>${eduOrder()?'السجل كامل… منظّماً في محاور تربوية':'السجل كامل… بنفس الترتيب'}</h2></div>
  <div class="toolbar"><button class="btn pri" data-act="pdf">حفظ PDF</button><button class="btn" data-act="html">تنزيل للطباعة (HTML)</button><button class="btn" data-act="xlsx">تنزيل Excel</button></div>
  <p class="muted" style="font-size:14px;margin-top:0">للطباعة المباشرة: احفظ PDF أو HTML ثم اطبعه من جهازك.</p>
  <div id="paperBox"><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px">${docBody()}</article></div>`;
@@ -3361,8 +3388,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.18-6';
+const APP_VER='2026.12.18-7';
 const CHANGES=[
+ ['2026.12.18-7','تنظيم السجل',['تنظيم أقسام السجل في 7 محاور تربوية متسلسلة من التخطيط إلى التوثيق، في العرض والطباعة','فهرس للسجل المطبوع، وروابط الأعمال المرتبطة بكل محور، وخيار العودة للترتيب الأصلي']],
  ['2026.12.18-6','منصة نور',['قسم «منصة نور»: لوحة تحكم، المعلمون، متابعة التحضير وتحليله وفق 10 معايير، التغذية الراجعة، المهام وتنبيهات التأخير، التقارير PDF وExcel، 8 قوالب','الاستيراد من ملفات نور والإدخال اليدوي، مع طبقة جاهزة للربط الرسمي مستقبلاً']],
  ['2026.12.18-5','تحديثات البرنامج',['قسم «تحديثات البرنامج» في الإعدادات: التحقق من التحديثات وتثبيتها وسجل ما الجديد','إصلاح التحديث العالق بإعادة التحميل الكامل دون المساس بالبيانات']],
  ['2026.12.18-4','الإنماء المهني',['تقرير تنفيذ لكل برنامج مع كشف الحضور والتوثيق بالصور','طباعة وحفظ PDF لتقرير واحد أو لكل التقارير']],
