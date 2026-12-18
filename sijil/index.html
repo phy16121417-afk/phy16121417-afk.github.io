@@ -69,7 +69,7 @@ nav.tabs a.on{background:#ffffff1f;color:#fff;font-weight:600}
 <span id="sync" class="sy" role="status"></span><button type="button" class="mtog" id="mtog" data-act="mtog" aria-label="الوضع النهاري/الليلي">🌙</button>
 </div></header>
 <nav class="tabs"><div class="wrap" id="tabs">
-<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#fx" data-v="fx">محول الملفات</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a><a href="#noor" data-v="noor">منصة نور</a><a href="#ach" data-v="ach">🏆 منجزات المعلم الأول</a>
+<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a><a href="#noor" data-v="noor">منصة نور</a><a href="#ach" data-v="ach">🏆 منجزات المعلم الأول</a>
 </div></nav>
 <div class="net" id="net" role="status">لا يوجد اتصال بالإنترنت، يعمل التطبيق بآخر نسخة محفوظة</div>
 
@@ -829,7 +829,7 @@ function vSection(id){
   return h+`<form class="card form" id="leadForm">${LEADF.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(st.lead[k])}"></label>`).join('')}</form><p class="muted" style="font-size:14px">يُحفظ ما تكتبه مباشرة.</p>`;
  }
  const rows=st[id];
- h+=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="add" data-s="${id}">+ إضافة</button><button class="btn" data-x="fxto" data-t="sec:${id}">📥 قراءة ملف بالذكاء الاصطناعي</button>`;
+ h+=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="add" data-s="${id}">+ إضافة</button>`;
  if(s.imp)h+=`<a class="btn" href="#import" data-imp="${s.imp}">استيراد من البوابة</a>`;
  if(id==='exchange')h+=`<button class="btn" data-act="autoex">توليد جدول تلقائي</button>`;
  if(id==='visits')h+=`<a class="btn" href="#van">📊 تحليل الزيارات</a>`;
@@ -1876,7 +1876,6 @@ function vWorks(){
  <a class="dcard alt" href="#library"><b>مكتبة الموارد والأرشيف</b><span class="muted">كل الملفات والروابط مصنّفة حسب العام والمجال والنوع، مع بحث سريع</span></a>
  <a class="dcard alt" href="#s-docs"><b>الإنجازات</b><span class="muted">إنجازات المعلمين والطلبة، الجوائز والمسابقات والمشاريع، مع معرض الصور</span></a>
  <a class="dcard alt" href="#tlist"><b>سجل المعلمين</b><span class="muted">سجل لكل معلم: الزيارات، التوصيات وتتبع تنفيذها، المسؤوليات</span></a>
- <a class="dcard alt" href="#fx"><b>محول الملفات الذكي</b><span class="muted">PDF وWord وExcel والصور إلى بيانات منظمة قابلة للتحرير، وتجهيزها للسجل أو لأي برنامج</span></a>
  <a class="dcard alt" href="#ai"><b>المساعد الذكي</b><span class="muted">اختبار، أسئلة إثرائية، خطة علاجية، تقرير زيارة، تلخيص النتائج، نشرة</span></a>
  </div>`;
 }
@@ -1895,7 +1894,7 @@ function vTpl(id){
  const C=wcols(t);
  return `<div class="sec-h"><div><a href="#d-${d.id}" class="muted" style="font-size:14px;text-decoration:none">→ ${esc(d.t)}</a><h2 style="margin-top:4px">${esc(t.t)}</h2><small class="muted">${all} سجلاً</small></div></div>
  <div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="wadd" data-t="${id}">+ إضافة</button><button class="btn" data-act="tplpdf" data-t="${id}">تقرير PDF</button><button class="btn" data-act="tplcsv" data-t="${id}">CSV</button></div>
- ${wplBar(id)}<div class="row" style="margin-bottom:10px"><button class="btn sm" data-x="fxto" data-t="work:${id}">📥 قراءة ملف فيه عدة سجلات (محول الملفات)</button></div><label class="drop vdrop" id="wdrop" data-t="${id}"><input type="file" id="wfile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>PDF أو Word أو صور… تُرفق بسجل جديد في «${esc(t.t)}»</small></label>
+ ${wplBar(id)}<label class="drop vdrop" id="wdrop" data-t="${id}"><input type="file" id="wfile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>PDF أو Word أو صور… تُرفق بسجل جديد في «${esc(t.t)}»</small></label>
  <div class="seg2" style="margin-bottom:12px">${[['','الكل'],...WS.map(x=>[x,x])].map(([v,l])=>`<button data-act="wfilter" data-v="${v}" class="${wFilter===v?'on':''}">${l}</button>`).join('')}</div>
  ${L.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${C.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th>المرفقات والروابط</th><th></th></tr></thead><tbody>${L.map((w,i)=>`<tr><td>${i+1}</td>${C.map(c=>`<td>${c[0]==='status'?`<button class="chipbtn" data-act="wcycle" data-w="${esc(w.id)}" title="تغيير الحالة">${chipS(w.status)}</button>`:c[0]==='recStatus'?chipS(w.recStatus):esc(w[c[0]])}</td>`).join('')}<td>${(w.att||[]).length||safeLink(w.link)?`<div class="atts">${(w.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}${safeLink(w.link)?`<a class="achip" href="${esc(safeLink(w.link))}" target="_blank" rel="noopener"><span>رابط</span></a>`:''}</div>`:''}</td><td class="acts"><button data-act="wedit" data-w="${esc(w.id)}" aria-label="تعديل">✎</button><button data-act="wdel" data-w="${esc(w.id)}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card empty">${all?'لا سجلات بهذه الحالة.':'لا سجلات بعد. اضغط «إضافة» أو ارفع ملفاً.'}</div>`}`;
 }
@@ -3410,8 +3409,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-4';
+const APP_VER='2026.12.19-5';
 const CHANGES=[
+ ['2026.12.19-5','تبسيط',['حذف قسم «محول الملفات» من البرنامج، وتبقى قراءة الملفات بالذكاء الاصطناعي في نماذج الأقسام']],
  ['2026.12.19-4','المساعد الذكي',['المساعد الذكي يعمل داخل البرنامج المثبّت بمفتاح Gemini أو Claude، ويُضاف المفتاح من صفحة المساعد نفسها','يبقى يعمل تلقائياً داخل Claude']],
  ['2026.12.19-3','محول الملفات والذكاء الاصطناعي',['محول الملفات مرتبط بكل الأقسام: يقرأ أي ملف بالذكاء الاصطناعي ويستخرج كل سجلاته إلى القسم المختار (السجل، الأعمال، منصة نور)','زر «📥 قراءة ملف بالذكاء الاصطناعي» في كل قسم','إصلاح التراجع والإعادة في محرر المحول']],
  ['2026.12.19-2','الذكاء الاصطناعي داخل البرنامج',['قراءة أي ملف بالذكاء الاصطناعي في التطبيق المثبّت عبر مفتاح Google Gemini أو Claude API من الإعدادات','قراءة نص الصور والملفات الممسوحة على الجهاز (OCR) دون مفتاح']],
@@ -3514,7 +3514,7 @@ function nrTeach(){
 const tSel=(attr,val,all)=>`<select ${attr}>${all?`<option value="">${all}</option>`:''}${nrTeachers().map(n=>`<option ${val&&sameP(val,n)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function nrPrep(){
  const N=NR(),P=N.preps.filter(p=>!NRT||sameP(p.teacher||'',NRT)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="padd">+ تحضير</button><button class="btn" data-x="fxto" data-t="nr:preps">📥 بالذكاء الاصطناعي</button><label class="btn">استيراد من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label></div></div>
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="padd">+ تحضير</button><label class="btn">استيراد من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label></div></div>
  ${P.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>الدرس</th><th>المعلم</th><th>التاريخ</th><th>الصف/الشعبة</th><th>الحالة</th><th>المراجعة</th><th>التحليل</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.lesson||'')}</b>${p.notes?`<br><small class="muted">${esc(p.notes.slice(0,90))}</small>`:''}</td><td>${tcell(['t','','teacher'],p.teacher)}</td><td>${esc(p.date||'')}</td><td>${esc([p.cls,p.fasl].filter(Boolean).join('/'))}</td><td><span class="chip ps${PST.indexOf(p.status)}">${esc(p.status||'—')}</span></td><td>${esc(p.review||'')}</td><td>${p.ai?`<button class="btn sm" data-n="pshow" data-k="${p.id}">${p.ai.mode==='ai'?'✨':'📝'} ${esc(p.ai.overall||'عرض')}</button>`:`<button class="btn sm" data-n="pan" data-k="${p.id}">🔍 تحليل</button>`}</td><td class="acts"><button data-n="pedit" data-k="${p.id}" aria-label="تعديل">✎</button><button data-n="pdel" data-k="${p.id}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:nrEmpty()}`;
 }
 function nrPForm(p){
@@ -3581,7 +3581,7 @@ function nrShow(id){const p=NR().preps.find(x=>x.id===id);if(!p||!p.ai)return;
 /* ----- التغذية الراجعة ----- */
 function nrFb(){
  const N=NR(),F=N.fb.filter(x=>!NRT||sameP(x.teacher||'',NRT)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="fadd">+ تغذية راجعة</button><button class="btn" data-x="fxto" data-t="nr:fb">📥 من ملف</button></div></div>
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="fadd">+ تغذية راجعة</button></div></div>
  <p class="muted" style="font-size:13px;margin:0 0 10px">لا تُرسل أي تغذية راجعة إلا بعد اعتمادك لها وضغطك زر الإرسال بنفسك.</p>
  ${F.length?`<div class="card">${F.map(x=>`<div class="item" style="align-items:flex-start"><span class="t"><b>${esc(x.lesson||x.domain||'تغذية راجعة')}</b><small>${esc([x.teacher,x.date,x.domain].filter(Boolean).join(' · '))}${x.followDate?' · المتابعة '+esc(x.followDate):''}</small>${x.recs?`<small>التوصيات: ${esc(x.recs.slice(0,120))}</small>`:''}<span class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-n="fview" data-k="${x.id}">عرض وطباعة</button><button class="btn sm" data-n="fedit" data-k="${x.id}">تعديل</button>${x.recs?`<select class="btn sm" data-nrec="${x.id}" aria-label="تنفيذ التوصيات">${RST.map(s=>`<option ${(x.recStatus||'لم تُنفّذ')===s?'selected':''}>${s}</option>`).join('')}</select>`:''}</span></span><span class="chip fs${FST.indexOf(x.status||'مسودة')}">${esc(x.status||'مسودة')}</span></div>`).join('')}</div>`:'<div class="card empty">لا توجد تغذية راجعة بعد.</div>'}`;
 }
@@ -3639,7 +3639,7 @@ function nrSend(id,how){const x=NR().fb.find(y=>y.id===id);if(!x||x.status==='م
 /* ----- المهام ----- */
 function nrTasks(){
  const N=NR(),T=N.tasks.filter(t=>!NRT||sameP(t.teacher||'',NRT)).sort((a,b)=>tLate(b)-tLate(a)||(a.due||'').localeCompare(b.due||''));
- return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="tadd">+ تكليف بمهمة</button><button class="btn" data-x="fxto" data-t="nr:tasks">📥 من ملف</button></div></div>
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="tadd">+ تكليف بمهمة</button></div></div>
  ${T.length?`<div class="card">${T.map(t=>{const s=tStat(t);return`<div class="item nrtask ${s==='متأخرة'?'late':''}" style="align-items:flex-start"><span class="t"><b>${esc(t.type||'مهمة')}${t.desc?': '+esc(t.desc.slice(0,80)):''}</b><small>${esc(t.teacher||'')} · كُلّف ${esc(t.assigned||'')} · الموعد ${esc(t.due||'—')}</small><span class="pbar"><i style="width:${+t.pct||0}%"></i></span><small>${+t.pct||0}٪${t.notes?' · '+esc(t.notes.slice(0,80)):''}${(t.att||[]).length?' · 📎 '+t.att.length:''}</small></span><span style="display:grid;gap:6px;justify-items:end"><span class="chip ts${['جديدة','قيد التنفيذ','منجزة','متأخرة'].indexOf(s)}">${s}</span><button class="btn sm" data-n="tedit" data-k="${t.id}">تحديث</button></span></div>`}).join('')}</div>`:'<div class="card empty">لا مهام بعد. كلّف معلماً بمهمة من «+ تكليف بمهمة».</div>'}`;
 }
 function nrTForm(t){
@@ -3697,7 +3697,7 @@ function nrLink(){const c=NR().cfg;
  return`<div class="card pad nrinfo"><b>حالة الربط مع منصة نور</b>
  <p>بحثتُ عن وسيلة تكامل رسمية: لا توجد واجهة برمجية (API) معلنة لمنصة نور تسمح للتطبيقات الخارجية بقراءة بيانات المعلمين. لذلك يعمل الربط الآن بطريقة آمنة ومعتمدة:</p>
  <ol><li><b>افتح منصة نور</b> بحسابك كالمعتاد (لا يطلب البرنامج كلمة المرور ولا يتجاوز تسجيل الدخول).</li><li><b>صدّر</b> تقارير المعلمين أو التحضير أو المهام بصيغة Excel أو PDF.</li><li><b>ارفع الملف هنا</b> فيتعرّف البرنامج على المعلمين والتحضيرات والمهام ويضيفها، ويمكنك الإدخال اليدوي أيضاً.</li></ol>
- <div class="row"><a class="btn" href="${esc(NOOR_URL())}" target="_blank" rel="noopener">1. فتح منصة نور ↗</a><label class="btn pri">3. استيراد ملف من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label><a class="btn" href="#fx">محول الملفات الذكي</a></div></div>
+ <div class="row"><a class="btn" href="${esc(NOOR_URL())}" target="_blank" rel="noopener">1. فتح منصة نور ↗</a><label class="btn pri">3. استيراد ملف من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label></div></div>
  <div class="card pad nrinfo" style="margin-top:12px"><b>التكامل الرسمي مستقبلاً</b><p>البرنامج مصمَّم بطبقة ربط مستقلة، فعند اعتماد الوزارة لواجهة تكامل رسمية تُضاف دون إعادة بناء البرنامج، وتُستورد البيانات إلى الأقسام نفسها.</p>
  <label class="ck"><input type="checkbox" data-ncfg="consent" ${c.consent?'checked':''}> حصلتُ على موافقة الجهة المختصة لربط بيانات منصة نور بهذا البرنامج</label>
  <div class="fbar" style="padding:8px 0 0"><label class="full">عنوان واجهة التكامل الرسمية (يُزوَّد من الوزارة)<input data-ncfg="api" dir="ltr" placeholder="https://" value="${esc(c.api||'')}" ${c.consent?'':'disabled'}></label></div>
@@ -3726,7 +3726,7 @@ async function nrImport(files){
     else{let t=(st.teachers||[]).find(x=>x.name&&sameP(x.name,tn));if(!t){t={name:tn};st.teachers.push(t);nt++}['file','grades','periods'].forEach(k=>{const v=g(r,k);if(v&&!t[k])t[k]=v})}}}
   if(!np&&!nT&&R.text&&/تحضير|نواتج التعلم|الأهداف/.test(R.text)){const p={id:nid(),teacher:NRT||'',lesson:(R.text.match(/(?:عنوان الدرس|الدرس)\s*[:：]\s*([^\n]{3,60})/)||[])[1]||file.name.replace(/\.[^.]+$/,''),date:todayS(),status:'قيد المراجعة',content:R.text.slice(0,30000),src:'import'};N.preps.push(p);np++}}
  nt+=nrAddTeachers();N.cfg.lastImp=new Date().toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});save();nrRe();
- toast(np||nT||nt?`استُورد: ${np} تحضيراً، ${nT} مهمة، ${nt} معلماً${skip?` · تُخطّي ${skip} مكرراً`:''}`:'لم يُتعرّف على بيانات معلمين أو تحضير أو مهام في الملف. جرّب «محول الملفات الذكي»');
+ toast(np||nT||nt?`استُورد: ${np} تحضيراً، ${nT} مهمة، ${nt} معلماً${skip?` · تُخطّي ${skip} مكرراً`:''}`:'لم يُتعرّف على بيانات معلمين أو تحضير أو مهام في الملف. تأكد أن الملف يحتوي جدولاً بأسماء المعلمين');
 }
 function nrDemo(){
  const N=NR(),d=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};const T=['أحمد بن سالم التجريبي','مريم بنت خالد التجريبية','سعيد بن علي التجريبي'];
@@ -3937,7 +3937,7 @@ function render(){
  const top=v==='van'||v.startsWith('van-')?'reports':v.startsWith('s-')?'record':v==='new'||v==='report'?'home':/^(d-|t-|tp-|tlist)/.test(v)?'works':v;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));
  const app=$('#app');
- app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='fx'?vFX():v==='noor'?vNoor():v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
+ app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
  if(v==='s-docs')fillGallery();
  syncUI();if(v==='settings')storMeter();if(v==='convert')cvAfter();if(v!=='ach')vidStop();else achAfter();
