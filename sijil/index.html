@@ -69,7 +69,7 @@ nav.tabs a.on{background:#ffffff1f;color:#fff;font-weight:600}
 <span id="sync" class="sy" role="status"></span>
 </div></header>
 <nav class="tabs"><div class="wrap" id="tabs">
-<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a>
+<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#fx" data-v="fx">محول الملفات</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a>
 </div></nav>
 <div class="net" id="net" role="status">لا يوجد اتصال بالإنترنت، يعمل التطبيق بآخر نسخة محفوظة</div>
 
@@ -347,6 +347,26 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 :root:not([data-theme=light]) .vbd summary{color:light-dark(var(--brand),var(--acc))}
 .vbd p{margin:6px 0;font-size:13px;line-height:1.7;white-space:normal}
 </style>
+<style>
+[data-fx=new]{white-space:nowrap;flex:none}
+.fxname{margin:4px 0 10px;font-size:15px;overflow-wrap:anywhere}
+.fxk b{font-size:16px!important}
+.fxr{margin-top:12px}
+.fxsheets,.fxtabs{margin:12px 0 0}
+.fxtabs{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.fxbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.fxtools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fxcol{padding:10px 12px;margin:8px 0;border-color:var(--acc)}
+.fxgrid{max-height:70vh}
+.fxgrid table{font-size:13px}
+.fxgrid th{position:sticky;top:0;z-index:1;cursor:pointer;user-select:none}
+.fxgrid th.fxsel,.fxgrid td.fxsel{background:light-dark(#e3f6f9,#123a43)}
+.fxgrid th.fxhid{opacity:.55}
+.fxgrid td[contenteditable]{min-width:90px;max-width:320px;white-space:pre-wrap;outline:none}
+.fxgrid td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--acc);background:var(--card)}
+.fxf{flex-wrap:wrap}.fxfi{display:flex;gap:10px}
+.paper .fxp{margin-bottom:8px}.paper .fxp thead{display:table-header-group}
+</style>
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 <datalist id="tl"></datalist>
@@ -389,7 +409,7 @@ const SM=Object.fromEntries(SEC.map(s=>[s.id,s]));
 const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>';
 const KEY='lead-teacher-record-v1';
 
-function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
+function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],fxtpl:[],lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
 function migVisit(v){
  if(!v||typeof v!=='object')return v;v={...v};
  if(v.date){const t=String(v.date).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(t);if(m)v.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;else if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t))v.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
@@ -401,7 +421,7 @@ function migVisit(v){
  }
  return v;
 }
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
 
 function demoData(){
  const o=blank();
@@ -439,7 +459,7 @@ let st,demo=false,ref=null,dbReady=false,saveT=null,syncState='local',pushing=fa
 try{const raw=LS.get(KEY);if(raw)st=fix(JSON.parse(raw))}catch(e){}
 if(!st&&window.__SEED){try{st=fix(window.__SEED);LS.set(KEY,JSON.stringify(st))}catch(e){}}
 if(!st){st=blank()}
-const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library'];
+const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl'];
 const SNAME=k=>k==='meta'?'بيانات المدرسة':(SM[k]?SM[k].t:k);
 let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]))};snapAll();
 let pend=new Set((LS.get('sjl-pend')||'').split(',').filter(Boolean));
@@ -1731,6 +1751,7 @@ function vWorks(){
  <a class="dcard alt" href="#library"><b>مكتبة الموارد والأرشيف</b><span class="muted">كل الملفات والروابط مصنّفة حسب العام والمجال والنوع، مع بحث سريع</span></a>
  <a class="dcard alt" href="#s-docs"><b>الإنجازات</b><span class="muted">إنجازات المعلمين والطلبة، الجوائز والمسابقات والمشاريع، مع معرض الصور</span></a>
  <a class="dcard alt" href="#tlist"><b>سجل المعلمين</b><span class="muted">سجل لكل معلم: الزيارات، التوصيات وتتبع تنفيذها، المسؤوليات</span></a>
+ <a class="dcard alt" href="#fx"><b>محول الملفات الذكي</b><span class="muted">PDF وWord وExcel والصور إلى بيانات منظمة قابلة للتحرير، وتجهيزها للسجل أو لأي برنامج</span></a>
  <a class="dcard alt" href="#ai"><b>المساعد الذكي</b><span class="muted">اختبار، أسئلة إثرائية، خطة علاجية، تقرير زيارة، تلخيص النتائج، نشرة</span></a>
  </div>`;
 }
@@ -2168,6 +2189,442 @@ async function fillVisitsFromAtts(btn){
  toast(nv?`اكتملت ${nv} ${nv===1?'زيارة':nv===2?'زيارتان':'زيارات'} (${nf} حقلاً)`:recs.length?'المرفقات لا تحتوي بيانات إضافية لهذه الزيارات':bad?'تعذّرت قراءة المرفقات على هذا الجهاز':'لم أجد في المرفقات جوانب الأداء أو بنود التقويم');
 }
 
+
+/* ================= محول الملفات الذكي ================= */
+let FX=null,FXS=null;
+const fxId=()=>Math.random().toString(36).slice(2,9);
+const fxSav=()=>{clearTimeout(FXS);FXS=setTimeout(()=>{if(FX)idb.set('fx-session',JSON.stringify({...FX,hist:[],fut:[]})).catch(()=>{})},800)};
+function guessType(vals){const v=vals.map(x=>String(x??'').trim()).filter(Boolean).slice(0,300);if(!v.length)return'text';const d=v.filter(x=>/\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}/.test(x)&&normDate(x)).length,n=v.filter(x=>/^-?\d+([.,]\d+)?%?$/.test(AR(x))).length;return d/v.length>.8?'date':n/v.length>.8?'number':'text'}
+function mkSheet(name,labels,rows,src){
+ const seen={};const cols=labels.map((l,i)=>{let L=String(l??'').replace(/\s+/g,' ').trim()||('عمود '+(i+1));if(seen[L]){seen[L]++;L+=' '+seen[L]}else seen[L]=1;return{k:'c'+fxId(),l:L,t:'text',show:true,exp:true}});
+ const R=rows.map(r=>{const o={_id:fxId()};cols.forEach((c,i)=>o[c.k]=String((Array.isArray(r)?r[i]:r[labels[i]])??'').trim());return o});
+ cols.forEach(c=>c.t=guessType(R.map(r=>r[c.k])));
+ return{id:fxId(),name,cols,rows:R,src:src||''};
+}
+function toSheet(name,rows2d,src){
+ rows2d=rows2d.map(r=>r.map(v=>String(v??'').replace(/\s+/g,' ').trim())).filter(r=>r.some(Boolean));
+ if(!rows2d.length)return null;
+ const W=Math.max(...rows2d.map(r=>r.length));
+ let hi=0,best=-1;rows2d.slice(0,15).forEach((r,i)=>{const t=r.filter(v=>v&&!/^-?[\d.,\/:\- ]+%?$/.test(AR(v))).length;const sc=t*2+r.filter(Boolean).length-(i*.2);if(sc>best&&t>=Math.min(2,W)){best=sc;hi=i}});
+ const head=[...rows2d[hi]];while(head.length<W)head.push('');
+ return mkSheet(name,head,rows2d.slice(hi+1).map(r=>{const x=[...r];while(x.length<W)x.push('');return x}),src);
+}
+/* ----- readers ----- */
+function fillMerges(ws){(ws['!merges']||[]).forEach(m=>{const a=XLSX.utils.encode_cell(m.s),v=ws[a];if(!v)return;for(let R=m.s.r;R<=m.e.r;R++)for(let C=m.s.c;C<=m.e.c;C++){const k=XLSX.utils.encode_cell({r:R,c:C});if(!ws[k])ws[k]={...v}}})}
+function genericKV(text){
+ const lines=AR(String(text).normalize('NFKC')).split('\n').map(kvCells).filter(l=>l.length);const recs=[];let cur={},order=[];
+ lines.forEach(cs=>cs.forEach((c,i)=>{if(c!==':'||!i)return;const lab=cs[i-1];if(lab===':'||lab.length>40)return;const val=cs[i+1]&&cs[i+1]!==':'&&cs[i+2]!==':'?cs[i+1]:'';if(lab in cur){recs.push(cur);cur={}}cur[lab]=val;if(!order.includes(lab))order.push(lab)}));
+ if(Object.keys(cur).length)recs.push(cur);
+ const good=recs.filter(r=>Object.keys(r).length>=2);return good.length?mkSheet('الحقول المستخرجة',order,good.map(r=>order.map(k=>r[k]??''))):null;
+}
+function isVisitsText(t){const n=NORM(t);return /تاريخ الزياره/.test(n)&&(/بنود التقويم/.test(n)||/جوانب الاجاده/.test(n)||/التوصيات/.test(n))}
+function visitSheets(text){
+ const R=kvParse(text,SM.visits.cols).filter(r=>r.teacher||r.lesson);if(!R.length)return null;
+ R.forEach((r,i)=>{r.__id='V-'+String(i+1).padStart(3,'0');if(r.date)r.date=normDate(r.date)||r.date});
+ const avg=r=>{const a=VITEMS.map((x,k)=>+r['e'+(k+1)]).filter(n=>n>=1&&n<=5);return a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(2):''};
+ const s1=mkSheet('الزيارات الإشرافية',['معرف الزيارة','الاسم','رقم الملف','تاريخ الزيارة','رقم الزيارة','المرحلة','الصف','الفصل','المجال / المادة','الحصة','عنوان الدرس','متوسط التقويم'],R.map(r=>[r.__id,r.teacher,r.file,r.date,r.vno,r.stage,r.cls,r.fasl,r.subject,r.period,r.lesson,avg(r)]),'visits');
+ const it=[];R.forEach(r=>VITEMS.forEach((t,k)=>{const v=r['e'+(k+1)];if(v)it.push([r.__id,r.teacher,k+1,t,v,LV5[+v-1]||''])}));
+ const s2=mkSheet('بنود التقويم',['معرف الزيارة','الاسم','رقم البند','بند التقويم','المستوى الرقمي','الوصف'],it);
+ const s3=mkSheet('الملاحظات والتوصيات',['معرف الزيارة','الاسم','جوانب الإجادة','الجوانب التي تحتاج إلى تطوير','الملاحظات','الدعم المقدم','التوصيات'],R.map(r=>[r.__id,r.teacher,r.good,r.dev,r.notes,r.support,r.recs]));
+ const fu=[];R.forEach(r=>String(r.recs||'').split(/\n+/).map(x=>x.replace(/^[\s•\-–·*]+/,'').trim()).filter(Boolean).forEach(x=>fu.push([r.__id,r.teacher,x,'',r.teacher,'','لم تُنفّذ',''])));
+ const s4=mkSheet('المتابعة',['معرف الزيارة','المعلم','التوصية','الإجراء المطلوب','المسؤول عن التنفيذ','تاريخ المتابعة','حالة التنفيذ','الشواهد'],fu);
+ return{sheets:[s1,s2,s3,s4],recs:R};
+}
+function pdfGenericTable(lines){
+ let hi=-1,best=0;lines.slice(0,60).forEach((l,i)=>{const t=l.filter(c=>!/^-?[\d.,\/:\- ]+%?$/.test(AR(c.s))).length;if(l.length>=3&&t>=Math.ceil(l.length*.6)&&l.length>best){best=l.length;hi=i}});
+ if(hi<0)return null;const H=lines[hi],cen=H.map(c=>(c.x0+c.x1)/2),hk=H.map(c=>c.s).join('|');const rows=[];
+ for(const l of lines.slice(hi+1)){if(l.map(c=>c.s).join('|')===hk)continue;if(l.length<2)continue;const r=new Array(H.length).fill('');l.forEach(c=>{const m=(c.x0+c.x1)/2;let k=0,d=1e9;cen.forEach((x,j)=>{const dd=Math.abs(x-m);if(dd<d){d=dd;k=j}});r[k]=r[k]?r[k]+' '+c.s:c.s});rows.push(r)}
+ return rows.length?mkSheet('جدول PDF',H.map(c=>c.s),rows):null;
+}
+async function aiTables(images,text,name){
+ if(!SAMPLE)throw new Error('noai');let lim=null;try{lim=await SAMPLE.limits()}catch(e){}
+ if(images.length&&!(lim&&lim.images))throw new Error('noai');
+ const out=await SAMPLE.json(`استخرج كل الجداول والبيانات المنظمة من ${images.length?'الصور المرفقة (صفحات ملف «'+name+'»)':'النص التالي'} كما هي دون اختراع أو تخمين. اقرأ العربية من اليمين إلى اليسار، واحتفظ بالأرقام كما وردت. إذا كانت الصفحات استمارات متكررة فاجعل كل استمارة صفاً والحقول أعمدة. أعد JSON فقط: {"sheets":[{"name":"اسم الجدول","columns":["..."],"rows":[["..."]]}]}${text?'\n\n'+text.slice(0,60000):''}`,images.length?{images:images.slice(0,(lim.images.maxCount||4))}:{});
+ return (out&&out.sheets||[]).filter(s=>Array.isArray(s.columns)&&Array.isArray(s.rows)).map(s=>mkSheet(String(s.name||'جدول'),s.columns.map(String),s.rows.map(r=>Array.isArray(r)?r.map(v=>String(v??'')):[]),'ai'));
+}
+function xmlRows(doc){
+ const all=[...doc.getElementsByTagName('*')];let best=null,bc=1;
+ for(const el of all){const tags={};[...el.children].forEach(c=>tags[c.tagName]=(tags[c.tagName]||0)+1);for(const[t,c]of Object.entries(tags))if(c>bc){bc=c;best=[...el.children].filter(x=>x.tagName===t)}}
+ if(!best)return null;const objs=best.map(e=>{const o={};[...e.attributes].forEach(a=>o['@'+a.name]=a.value);[...e.children].forEach(c=>o[c.tagName]=c.children.length?c.textContent.trim():c.textContent.trim());if(!e.children.length&&e.textContent.trim())o['#']=e.textContent.trim();return o});
+ const keys=[...new Set(objs.flatMap(Object.keys))];return mkSheet(best[0].tagName,keys,objs.map(o=>keys.map(k=>o[k]??'')));
+}
+function jsonSheet(j){
+ let arr=Array.isArray(j)?j:null;if(!arr&&j&&typeof j==='object'){for(const v of Object.values(j))if(Array.isArray(v)&&v.length&&typeof v[0]==='object'){arr=v;break}if(!arr)arr=[j]}
+ if(!arr||!arr.length)return null;
+ const flat=o=>{const r={};const f=(x,p)=>{if(x&&typeof x==='object'&&!Array.isArray(x)&&p.split('.').length<3)Object.entries(x).forEach(([k,v])=>f(v,p?p+'.'+k:k));else r[p||'القيمة']=Array.isArray(x)?x.join('، '):x};f(o,'');return r};
+ const objs=arr.map(o=>typeof o==='object'&&o?flat(o):{'القيمة':o});const keys=[...new Set(objs.flatMap(Object.keys))];
+ return mkSheet('JSON',keys,objs.map(o=>keys.map(k=>o[k]??'')));
+}
+async function fxParse(file){
+ const n=(file.name||'').toLowerCase(),ext=n.includes('.')?n.split('.').pop():'',t=file.type||'';const R={sheets:[],notes:[],text:'',kind:'',visitRecs:null};
+ const buf=await file.arrayBuffer();
+ if(['xlsx','xlsm','xls','ods','csv','tsv'].includes(ext)||/sheet|excel|csv|opendocument\.spreadsheet/.test(t)){
+  await needXLSX();const txt=['csv','tsv'].includes(ext)||/csv/.test(t);
+  const wb=txt?XLSX.read(decodeText(buf),{type:'string',FS:ext==='tsv'?'\t':undefined,raw:true}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});
+  for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];fillMerges(ws);const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',dateNF:'yyyy-mm-dd',blankrows:false});const s=toSheet(sn,rows);if(s)R.sheets.push(s)}
+  if((ws=>ws)(wb.SheetNames).some(sn=>(wb.Sheets[sn]['!merges']||[]).length))R.notes.push('عولجت الخلايا المدمجة بنسخ قيمتها إلى كل الخلايا التي تغطيها.');
+  R.kind='جدول بيانات';
+ }else if(ext==='json'||/json/.test(t)){let j;try{j=JSON.parse(decodeText(buf))}catch(e){throw new Error('bad')}const s=jsonSheet(j);if(s)R.sheets.push(s);R.kind='JSON'}
+ else if(ext==='xml'||(!ext.match(/^(docx|pptx|odt|odp|html?|svg)$/)&&/(^|\/|\+)xml$/.test(t))){const x=decodeText(buf);if(/urn:schemas-microsoft-com:office:spreadsheet/.test(x)){await needXLSX();const wb=XLSX.read(x,{type:'string'});wb.SheetNames.forEach(sn=>{const s=toSheet(sn,XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''}));if(s)R.sheets.push(s)})}else{const d=new DOMParser().parseFromString(x,'application/xml');if(d.querySelector('parsererror'))throw new Error('bad');const s=xmlRows(d);if(s)R.sheets.push(s)}R.kind='XML'}
+ else if(ext==='docx'||/wordprocessingml/.test(t)){
+  await needZip();const z=await JSZip.loadAsync(buf);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');
+  const d=new DOMParser().parseFromString(x,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const tx=el=>[...el.getElementsByTagNameNS(W,'p')].map(p=>[...p.getElementsByTagNameNS(W,'t')].map(t=>t.textContent).join('')).join('\n').trim();
+  [...d.getElementsByTagNameNS(W,'tbl')].filter(tb=>!tb.parentNode.closest||!tb.parentElement.closest('tbl')).forEach((tb,i)=>{const rows=[...tb.getElementsByTagNameNS(W,'tr')].filter(tr=>tr.parentNode===tb).map(tr=>[...tr.getElementsByTagNameNS(W,'tc')].filter(tc=>tc.parentNode===tr).map(tx));const s=toSheet('جدول '+(i+1),rows);if(s)R.sheets.push(s)});
+  R.text=entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,''));R.kind='مستند Word';
+ }else if(ext==='pptx'||/presentationml/.test(t)){
+  await needZip();const z=await JSZip.loadAsync(buf);const sl=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);const rows=[];
+  for(const k of sl){const x=await z.file(k).async('string');rows.push([k.match(/\d+/)[0],entDec(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,'')).trim()])}
+  R.sheets.push(mkSheet('الشرائح',['الشريحة','النص'],rows));R.text=rows.map(r=>r[1]).join('\n');R.kind='عرض PowerPoint';
+ }else if(ext==='pdf'||/pdf/.test(t)){
+  let lines=null;try{lines=await pdfLines(buf.slice(0))}catch(e){if(e.message!=='scan')throw e}
+  if(!lines){R.kind='PDF ممسوح ضوئياً';const imgs=await pdfImages(buf,4);try{R.sheets.push(...await aiTables(imgs,'',file.name));R.notes.push('استُخرجت البيانات من صور الصفحات بالذكاء الاصطناعي (أول 4 صفحات)؛ راجعها قبل الاعتماد.')}catch(e){R.notes.push(e.message==='noai'?'الملف صور ممسوحة: قراءتها (OCR) تعمل بالذكاء الاصطناعي داخل Claude فقط.':'تعذّرت قراءة الصور.')}}
+  else{R.text=lines.map(l=>l.map(c=>c.s).join(' | ')).join('\n');R.kind='PDF';
+   if(isVisitsText(R.text)){const V=visitSheets(R.text);if(V){R.sheets.push(...V.sheets);R.visitRecs=V.recs;R.kind='PDF: استمارات زيارة إشرافية'}}
+   if(!R.sheets.length){const s=pdfGenericTable(lines);if(s)R.sheets.push(s);const k=genericKV(R.text);if(k&&(!s||k.rows.length>=2))R.sheets.push(k)}}
+ }else if(/^image\//.test(t)||/^(jpe?g|png|webp|gif|tiff?|bmp|heic|heif)$/.test(ext)){
+  R.kind='صورة';try{R.sheets.push(...await aiTables([await toJpeg(file)],'',file.name));R.notes.push('استُخرجت البيانات من الصورة بالذكاء الاصطناعي؛ راجعها قبل الاعتماد.')}catch(e){R.notes.push(e.message==='noai'?'قراءة الصور (OCR) تعمل بالذكاء الاصطناعي داخل Claude فقط.':'تعذّرت قراءة الصورة.')}
+ }else if(['html','htm'].includes(ext)||/html/.test(t)){
+  const d=new DOMParser().parseFromString(decodeText(buf),'text/html');[...d.querySelectorAll('table')].forEach((tb,i)=>{const s=toSheet('جدول '+(i+1),[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent)));if(s)R.sheets.push(s)});R.text=d.body?d.body.innerText||d.body.textContent:'';R.kind='صفحة HTML';
+ }else if(['txt','rtf','md','odt'].includes(ext)||/^text\//.test(t)){
+  if(ext==='odt'){await needZip();const z=await JSZip.loadAsync(buf);const x=await z.file('content.xml').async('string');R.text=entDec(x.replace(/<\/text:p>/g,'\n').replace(/<\/table:table-cell>/g,' | ').replace(/<[^>]+>/g,''))}
+  else{let x=decodeText(buf);if(ext==='rtf')x=x.replace(/\\par[d]?/g,'\n').replace(/\{\\\*[^{}]*\}|\\[a-z]+-?\d* ?|[{}]/g,'');R.text=x}
+  const L=R.text.split(/\r?\n/).filter(l=>l.trim());const sep=['\t',';','|',','].find(c=>L.length>1&&L.slice(0,10).every(l=>l.split(c).length>1&&l.split(c).length===L[0].split(c).length));
+  if(sep)R.sheets.push(toSheet('جدول',L.map(l=>l.split(sep))));R.kind=ext==='rtf'?'مستند RTF':ext==='odt'?'مستند ODT':'نص';
+ }else if(['doc','ppt'].includes(ext)){throw new Error('old')}
+ else throw new Error('type');
+ if(R.text&&!R.visitRecs&&isVisitsText(R.text)){const V=visitSheets(R.text);if(V){R.sheets.unshift(...V.sheets);R.visitRecs=V.recs;R.kind+=': استمارات زيارة إشرافية'}}
+ if(R.text&&!R.visitRecs){const formy=!R.sheets.length||R.sheets.every(s=>s.rows.length<=4&&s.rows.some(r=>s.cols.some(c=>/^[:：]$/.test(r[c.k]))));if(formy){const k=genericKV(R.text);if(k&&k.cols.length>=3)R.sheets.unshift(k)}}
+ if(R.text&&R.text.trim())R.sheets.push(mkSheet('نص المستند',['النص'],R.text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>[l]),'text'));
+ if(!R.sheets.length)throw new Error('empty');
+ return R;
+}
+/* ----- analysis ----- */
+const fxCur=()=>FX&&FX.sheets[FX.cur];
+function fxDup(S,cols){const seen=new Set();let d=0;S.rows.forEach(r=>{const k=cols.map(c=>NORM(r[c.k])).join('|');if(k.replace(/\|/g,'')&&seen.has(k))d++;else seen.add(k)});return d}
+function fxDetect(S){let best=null,bs=0;for(const T of fxTargets()){const m=fxAutoMap(S,T);const sc=Object.values(m).filter(x=>x&&x.s>=.75).length/Math.max(3,Math.min(T.fields.length,8));if(sc>bs){bs=sc;best=T}}return bs>=.35?best:null}
+function fxReport(){
+ const S=fxCur();if(!S)return'';const cells=S.rows.length*S.cols.length,empty=S.rows.reduce((n,r)=>n+S.cols.filter(c=>!String(r[c.k]??'').trim()).length,0),dup=fxDup(S,S.cols),det=fxDetect(S);
+ const lowFill=S.cols.filter(c=>S.rows.length&&S.rows.filter(r=>String(r[c.k]??'').trim()).length/S.rows.length<.5);
+ return`<div class="kpis fxk"><div><b>${esc(FX.kind||'—')}</b>نوع الملف</div><div><b>${FX.sheets.length}</b>${FX.sheets.length===1?'ورقة':'أوراق'}</div><div><b>${S.rows.length}</b>سجلاً</div><div><b>${S.cols.length}</b>حقلاً</div></div>
+ <div class="card fxr"><ul class="rep">
+ <li class="ok"><span class="m">✅</span><div><b>نوع البيانات المكتشف</b><small>${det?esc(det.t):'بيانات عامة غير مصنفة'}${FX.visitRecs?` · ${FX.visitRecs.length} استمارة زيارة إشرافية`:''}</small></div></li>
+ <li class="${empty?'warn':'ok'}"><span class="m">${empty?'⚠️':'✅'}</span><div><b>البيانات الناقصة</b><small>${empty?`${empty} خلية فارغة من ${cells}${lowFill.length?` · أعمدة أكثر من نصفها فارغ: ${esc(lowFill.slice(0,4).map(c=>c.l).join('، '))}`:''}`:'لا خلايا فارغة'}</small></div></li>
+ <li class="${dup?'warn':'ok'}"><span class="m">${dup?'⚠️':'✅'}</span><div><b>السجلات المكررة</b><small>${dup?dup+' سجلاً مكرراً تماماً (أداة «إزالة التكرار» في المحرر)':'لا تكرار'}</small></div></li>
+ ${(FX.notes||[]).map(n=>`<li class="warn"><span class="m">⚠️</span><div><small>${esc(n)}</small></div></li>`).join('')}
+ </ul>${det&&!FX.target?`<div style="padding:0 16px 14px"><button class="btn pri sm" data-fx="target" data-v="${det.id}">تهيئة البيانات لـ «${esc(det.t)}»</button></div>`:''}</div>`;
+}
+/* ----- target programs ----- */
+function imptSyn(sec,k){const T=IMPT[sec==='results'?'grades':sec];if(!T)return[];const f=T.f.find(x=>x[0]===k);return f?f[3]:[]}
+function fxTargets(){
+ const T=[{id:'sec:lead',t:'سجل المعلم الأول: بيانات المعلم الأول',fields:LEADF.map(([k,l,t])=>({k,l,t,syn:SYN[k]||[]}))}];
+ SEC.filter(s=>s.cols).forEach(s=>T.push({id:'sec:'+s.id,t:'سجل المعلم الأول: '+s.t,fields:s.cols.map(([k,l,t,o])=>({k,l,t,o,syn:[...(SYN[k]||[]),...imptSyn(s.id,k)]}))}));
+ TPL.forEach(t=>T.push({id:'work:'+t.id,t:'أعمال المعلم الأول: '+t.t,fields:[['title','العنوان'],['date','التاريخ','date'],['status','الحالة','select',WS],...t.f,['notes','الوصف / الملاحظات','area'],['link','الرابط']].map(([k,l,tt,o])=>({k,l,t:tt,o,syn:SYN[k]||[]}))}));
+ (st.fxtpl||[]).filter(x=>x.custom).forEach(x=>T.push({id:'tpl:'+x.id,t:x.name+' (برنامج مخصص)',custom:true,fields:x.fields.map(f=>({k:f.k,l:f.l,t:f.t||'text',req:f.req,syn:[]}))}));
+ return T;
+}
+const fxT=id=>fxTargets().find(t=>t.id===id);
+function simScore(a,b){const A=NORM(a),B=NORM(b);if(!A||!B)return 0;if(A===B)return 1;if(A.length>=3&&B.length>=3&&(A.includes(B)||B.includes(A)))return .82;const x=A.split(' ').map(w=>w.replace(/^ال/,'')),y=B.split(' ').map(w=>w.replace(/^ال/,''));const c=x.filter(w=>w.length>1&&y.includes(w)).length;return c?.7*c/Math.max(x.length,y.length):0}
+function fxAutoMap(S,T){
+ const sc=[];T.fields.forEach(f=>S.cols.forEach(c=>{let s=Math.max(simScore(c.l,f.l),...f.syn.map(x=>simScore(c.l,x)*.98));if(f.t==='date'&&c.t==='date')s+=.05;if(f.t==='number'&&c.t!=='number')s-=.05;if(s>=.45)sc.push([s,f.k,c.k])}));
+ sc.sort((a,b)=>b[0]-a[0]);const m={},used=new Set();sc.forEach(([s,fk,ck])=>{if(!m[fk]&&!used.has(ck)){m[fk]={c:ck,s};used.add(ck)}});return m;
+}
+const conf=s=>s>=.95?['عالية','ok']:s>=.75?['متوسطة','warn']:['منخفضة','err'];
+function fxBuildTarget(){
+ const S=fxCur(),T=fxT(FX.target);if(!S||!T)return null;const M=FX.map||{};
+ const rows=S.rows.map(r=>{const o={};T.fields.forEach(f=>{const m=M[f.k];if(!m)return;let v=String(r[m]??'').trim();if(!v)return;const c=f.t&&f.t!=='text'?cleanVal([f.k,f.l,f.t,f.o],v,null):v;if(c!=null&&c!=='')o[f.k]=c});return o}).filter(o=>Object.keys(o).length);
+ return{T,rows};
+}
+/* ----- editing primitives (undoable) ----- */
+function snap(){const S=fxCur();if(!S)return;FX.hist.push(JSON.stringify({cur:FX.cur,s:S}));if(FX.hist.length>40)FX.hist.shift();FX.fut=[]}
+function undo(){if(!FX.hist.length)return;const S=fxCur();FX.fut.push(JSON.stringify({cur:FX.cur,s:S}));const h=JSON.parse(FX.hist.pop());FX.sheets[h.cur]=h.s;FX.cur=h.cur;fxSav();render()}
+function redo(){if(!FX.fut.length)return;FX.hist.push(JSON.stringify({cur:FX.cur,s:fxCur()}));const h=JSON.parse(FX.fut.pop());FX.sheets[h.cur]=h.s;FX.cur=h.cur;fxSav();render()}
+const colBy=(S,x)=>S.cols.find(c=>c.k===x)||S.cols.find(c=>NORM(c.l)===NORM(x))||S.cols.find(c=>simScore(c.l,x)>=.82);
+const OPS={
+ sort(S,{col,dir}){const c=colBy(S,col);if(!c)return;const num=c.t==='number',d=dir==='desc'?-1:1;S.rows.sort((a,b)=>{const x=a[c.k]??'',y=b[c.k]??'';return d*(num?(parseFloat(AR(x))||0)-(parseFloat(AR(y))||0):c.t==='date'?(normDate(x)||x).localeCompare(normDate(y)||y):String(x).localeCompare(String(y),'ar'))})},
+ filter(S,{col,contains,equals,not}){const c=colBy(S,col);if(!c)return;const q=NORM(contains??equals??'');S.rows=S.rows.filter(r=>{const v=NORM(r[c.k]);const ok=equals!=null?v===q:v.includes(q);return not?!ok:ok})},
+ delete_cols(S,{cols}){const K=(cols||[]).map(x=>colBy(S,x)).filter(Boolean).map(c=>c.k);S.cols=S.cols.filter(c=>!K.includes(c.k));S.rows.forEach(r=>K.forEach(k=>delete r[k]))},
+ hide_cols(S,{cols}){(cols||[]).map(x=>colBy(S,x)).filter(Boolean).forEach(c=>c.show=false)},
+ show_only(S,{cols}){const K=(cols||[]).map(x=>colBy(S,x)).filter(Boolean).map(c=>c.k);if(K.length)S.cols.forEach(c=>c.show=K.includes(c.k))},
+ rename(S,{col,to}){const c=colBy(S,col);if(c&&to)c.l=String(to)},
+ move(S,{col,to}){const i=S.cols.findIndex(c=>c===colBy(S,col));if(i<0)return;const j=Math.max(0,Math.min(S.cols.length-1,+to));const[c]=S.cols.splice(i,1);S.cols.splice(j,0,c)},
+ split(S,{col,sep,into}){const c=colBy(S,col);if(!c)return;const sp=sep==null||sep===''?/\s*[-–|\/،,]\s*/:sep;const parts=S.rows.map(r=>String(r[c.k]??'').split(sp));const n=Math.max(2,...(into||[]).map((x,i)=>i+1),...parts.map(p=>Math.min(p.length,6)));const i=S.cols.indexOf(c);const nc=Array.from({length:n},(_,j)=>({k:'c'+fxId(),l:(into&&into[j])||c.l+' '+(j+1),t:'text',show:true,exp:true}));S.rows.forEach((r,ri)=>{const p=parts[ri];nc.forEach((x,j)=>r[x.k]=(j===n-1?p.slice(j).join(typeof sp==='string'?sp:' '):p[j]||'').trim())});S.cols.splice(i+1,0,...nc);nc.forEach(x=>x.t=guessType(S.rows.map(r=>r[x.k])))},
+ merge(S,{cols,sep,to}){const C=(cols||[]).map(x=>colBy(S,x)).filter(Boolean);if(C.length<2)return;const k='c'+fxId();S.rows.forEach(r=>r[k]=C.map(c=>String(r[c.k]??'').trim()).filter(Boolean).join(sep??' '));S.cols.splice(S.cols.indexOf(C[0]),0,{k,l:to||C.map(c=>c.l).join(' + '),t:'text',show:true,exp:true})},
+ set(S,{col,value,onlyEmpty}){const c=colBy(S,col);if(!c)return;S.rows.forEach(r=>{if(!onlyEmpty||!String(r[c.k]??'').trim())r[c.k]=String(value??'')})},
+ replace(S,{col,find,with:w,whole}){const C=col==='*'||!col?S.cols:[colBy(S,col)].filter(Boolean);if(!find)return;S.rows.forEach(r=>C.forEach(c=>{const v=String(r[c.k]??'');r[c.k]=whole?(NORM(v)===NORM(find)?String(w??''):v):v.split(find).join(String(w??''))}))},
+ dates(S,{col}){const C=col?[colBy(S,col)].filter(Boolean):S.cols.filter(c=>c.t==='date');C.forEach(c=>{S.rows.forEach(r=>{const d=normDate(r[c.k]||'');if(d)r[c.k]=d});c.t='date'})},
+ clean(S,{col}){const C=col?[colBy(S,col)].filter(Boolean):S.cols;S.rows.forEach(r=>C.forEach(c=>{r[c.k]=AR(String(r[c.k]??'')).replace(/\u0640/g,'').replace(/\s+([،؛:.!؟])/g,'$1').replace(/\s+/g,' ').trim()}))},
+ dedupe(S,{cols}){const C=cols&&cols.length?cols.map(x=>colBy(S,x)).filter(Boolean):S.cols;const seen=new Set();S.rows=S.rows.filter(r=>{const k=C.map(c=>NORM(r[c.k])).join('|');if(!k.replace(/\|/g,''))return true;if(seen.has(k))return false;seen.add(k);return true})},
+ drop_empty(S,{col}){const c=colBy(S,col);if(c)S.rows=S.rows.filter(r=>String(r[c.k]??'').trim())},
+ add_col(S,{label,formula}){const k='c'+fxId();S.rows.forEach(r=>{if(!formula){r[k]='';return}let num=true;const ex=String(formula).replace(/\{([^}]+)\}/g,(m,x)=>{const c=colBy(S,x);const v=c?String(r[c.k]??'').trim():'';if(!/^-?\d+(\.\d+)?$/.test(AR(v)))num=false;return c?AR(v):''});if(num&&/^[\d.\s+\-*/()]+$/.test(ex)){try{const v=Function('"use strict";return('+ex+')')();r[k]=Number.isFinite(v)?String(+v.toFixed(4)):''}catch(e){r[k]=''}}else r[k]=String(formula).replace(/\{([^}]+)\}/g,(m,x)=>{const c=colBy(S,x);return c?String(r[c.k]??''):''}).trim()});S.cols.push({k,l:label||'عمود محسوب',t:'text',show:true,exp:true});S.cols[S.cols.length-1].t=guessType(S.rows.map(r=>r[k]))},
+ type(S,{col,to}){const c=colBy(S,col);if(c&&['text','number','date'].includes(to))c.t=to}
+};
+const OPN={sort:'ترتيب',filter:'تصفية (الإبقاء على المطابق)',delete_cols:'حذف أعمدة',hide_cols:'إخفاء أعمدة',show_only:'إظهار أعمدة محددة فقط',rename:'إعادة تسمية',move:'نقل عمود',split:'تقسيم عمود',merge:'دمج أعمدة',set:'تعيين قيمة',replace:'بحث واستبدال',dates:'توحيد التواريخ',clean:'تنظيف النصوص',dedupe:'إزالة التكرار',drop_empty:'حذف الصفوف الفارغة في عمود',add_col:'عمود محسوب',type:'تغيير نوع البيانات',target:'تهيئة للبرنامج المستهدف'};
+function applyOps(ops){const S=fxCur();if(!S)return;snap();for(const o of ops){if(o.op==='target'){const T=fxTargets().find(t=>t.id===o.target||simScore(t.t,o.target||'')>=.7);if(T){FX.target=T.id;FX.map=Object.fromEntries(Object.entries(fxAutoMap(S,T)).map(([k,v])=>[k,v.c]));FX.view='target'}continue}if(OPS[o.op])try{OPS[o.op](S,o)}catch(e){}}fxSav();render()}
+/* ----- templates ----- */
+const sigOf=S=>S.cols.map(c=>NORM(c.l));
+const jac=(a,b)=>{const A=new Set(a),B=new Set(b);const i=[...A].filter(x=>B.has(x)).length;return i/Math.max(1,new Set([...A,...B]).size)};
+function fxTplHint(){const S=fxCur();if(!S)return null;let best=null,bs=0;(st.fxtpl||[]).filter(t=>!t.custom&&t.sig).forEach(t=>{const j=jac(sigOf(S),t.sig);if(j>bs){bs=j;best=t}});return bs>=.6?best:null}
+function fxSaveTpl(name){const S=fxCur();st.fxtpl=st.fxtpl||[];const T=fxT(FX.target);
+ st.fxtpl.push({id:fxId(),name,sig:sigOf(S),cols:S.cols.map(c=>({l:c.l,o:c._o||c.l,show:c.show,exp:c.exp,t:c.t})),target:FX.target||'',map:Object.fromEntries(Object.entries(FX.map||{}).map(([k,ck])=>{const c=S.cols.find(x=>x.k===ck);return[k,c?NORM(c._o||c.l):'']})),t:Date.now()});save();toast('حُفظ القالب')}
+function fxApplyTpl(t){const S=fxCur();snap();const by={};t.cols.forEach((c,i)=>by[NORM(c.o)]={...c,i});S.cols.forEach(c=>{const x=by[NORM(c._o||c.l)]||by[NORM(c.l)];if(x){c._o=c._o||c.l;c.l=x.l;c.show=x.show;c.exp=x.exp;c.t=x.t;c._i=x.i}else c._i=999});S.cols.sort((a,b)=>a._i-b._i);
+ if(t.target&&fxT(t.target)){FX.target=t.target;FX.map={};Object.entries(t.map||{}).forEach(([k,n])=>{const c=S.cols.find(x=>NORM(x._o||x.l)===n);if(c)FX.map[k]=c.k})}FX.tplApplied=t.id;fxSav();render();toast('طُبّق القالب «'+t.name+'»')}
+/* ----- export ----- */
+const expCols=S=>S.cols.filter(c=>c.exp);
+function fxTableHTML(S,cols,rows,opt){
+ const per=opt&&opt.perPage||1e9;let h='';for(let i=0;i<rows.length;i+=per){const ch=rows.slice(i,i+per);h+=`<table class="fxp"><thead><tr><th>م</th>${cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${ch.map((r,j)=>`<tr><td>${i+j+1}</td>${cols.map(c=>`<td>${esc(r[c.k]??'').replace(/\n/g,'<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;if(i+per<rows.length)h+='<div class="html2pdf__page-break"></div>'}
+ return h||'<p>لا توجد بيانات.</p>';
+}
+function fxReportHTML(o){const m=st.meta,S=fxCur(),cols=expCols(S);
+ return`<div class="paper fxpaper" dir="rtl" style="--ps:${o.fs}px"><div class="hd lg">${/^data:image\/(png|jpeg|webp);base64,/.test(m.logo||'')?`<img src="${m.logo}" alt="">`:''}<span>${esc([o.head||'',o.school?m.school:'',o.year&&m.year?'العام الدراسي '+m.year:''].filter(Boolean).join(' · '))}</span></div><h1>${esc(o.title||S.name)}</h1>${fxTableHTML(S,cols,S.rows,{perPage:o.per})}${o.foot?`<p class="muted" style="margin-top:10px">${esc(o.foot)}</p>`:''}</div>`}
+async function fxDocx(S){
+ await needZip();const z=new JSZip(),cols=expCols(S);const X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const P=(t,b)=>`<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:rtl/>${b?'<w:b/>':''}<w:sz w:val="${b?28:20}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+ const cell=(t,h)=>`<w:tc><w:tcPr>${h?'<w:shd w:val="clear" w:color="auto" w:fill="E8F1F3"/>':''}</w:tcPr>${String(t??'').split('\n').map(x=>P(x,h)).join('')||P('',h)}</w:tc>`;
+ const tbl=`<w:tbl><w:tblPr><w:bidiVisual/><w:tblStyle w:val="TableGrid"/><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:color="999999"/>`).join('')}</w:tblBorders></w:tblPr><w:tr><w:trPr><w:tblHeader/></w:trPr>${cols.map(c=>cell(c.l,1)).join('')}</w:tr>${S.rows.map(r=>`<w:tr>${cols.map(c=>cell(r[c.k])).join('')}</w:tr>`).join('')}</w:tbl>`;
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ const land=S.cols.filter(c=>c.exp).length>6;
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${P(S.name,1)}${tbl}<w:sectPr><w:pgSz w:w="${land?16838:11906}" w:h="${land?11906:16838}"${land?' w:orient="landscape"':''}/><w:pgMar w:top="1000" w:right="900" w:bottom="1000" w:left="900" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`);
+ return z.generateAsync({type:'blob'});
+}
+async function fxExport(kind){
+ const S=fxCur();if(!S)return;const base=(FX.name||'ملف').replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'ملف';const cols=expCols(S);
+ try{
+  if(kind==='xlsx'||kind==='xlsx1'){await needXLSX();const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};(kind==='xlsx'?FX.sheets:[S]).forEach(s=>{const c=expCols(s);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([c.map(x=>x.l),...s.rows.map(r=>c.map(x=>x.t==='number'&&/^-?\d+(\.\d+)?$/.test(AR(r[x.k]??''))?+AR(r[x.k]):r[x.k]??''))]),s.name.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31)||'ورقة')});await dl(base+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+  else if(kind==='csv'||kind==='tsv'){const sp=kind==='csv'?',':'\t';const q=v=>{v=String(v??'');return kind==='csv'&&/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v.replace(/[\t\n\r]+/g,' ')};await dl(base+'.'+(kind==='csv'?'csv':'txt'),'\ufeff'+[cols.map(c=>q(c.l)),...S.rows.map(r=>cols.map(c=>q(r[c.k])))].map(r=>r.join(sp)).join('\r\n'))}
+  else if(kind==='json')await dl(base+'.json',JSON.stringify(S.rows.map(r=>Object.fromEntries(cols.map(c=>[c.l,c.t==='number'&&/^-?\d+(\.\d+)?$/.test(AR(r[c.k]??''))?+AR(r[c.k]):r[c.k]??'']))),null,1));
+  else if(kind==='docx')await dl(base+'.docx',await fxDocx(S));
+ }catch(e){toast('تعذّر التصدير: '+ferr(e))}
+}
+async function fxPdf(o){
+ toast('جارٍ إنشاء PDF…');
+ try{if(!window.html2pdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
+  const land=o.orient==='landscape',W=(o.size==='a3'?(land?420:297):(land?297:210))-2*o.margin;const el=document.createElement('div');el.innerHTML=fxReportHTML(o);const p=el.firstChild;p.style.cssText+=`;width:${Math.round(W*3.78)}px;box-shadow:none;border-radius:0;padding:0`;
+  const blob=await html2pdf().set({margin:[o.margin,o.margin,o.margin+4,o.margin],image:{type:'jpeg',quality:.95},html2canvas:{scale:2},jsPDF:{unit:'mm',format:o.size,orientation:o.orient},pagebreak:{mode:['css','legacy'],avoid:['tr']}}).from(p).toPdf().get('pdf').then(pdf=>{if(o.pnum){const n=pdf.internal.getNumberOfPages(),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(9);pdf.setTextColor(110);pdf.text(`${i} / ${n}`,w/2,h-o.margin/2,{align:'center'})}}}).outputPdf('blob');
+  await dl((o.title||FX.name||'تقرير').replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60)+'.pdf',blob);
+ }catch(e){toast('تعذّر إنشاء PDF')}
+}
+/* ----- import into the record ----- */
+function fxImport(){
+ const B=fxBuildTarget();if(!B)return;const T=B.T;
+ if(T.custom){toast('هذا برنامج مخصص: صدّر الملف بصيغة Excel أو CSV واستورده فيه');return}
+ const [kind,id]=T.id.split(':');let rows=B.rows;
+ if(kind==='sec'&&id==='visits'&&FX.visitRecs&&fxCur().src==='visits'){rows=FX.visitRecs.map(r=>{const o={};SM.visits.cols.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null&&v!=='')o[fd[0]]=v});return o})}
+ if(!rows.length){toast('لا توجد سجلات مطابقة للاستيراد');return}
+ const req=T.fields[0];const bad=rows.filter(r=>!r[req.k]).length;
+ ask(`سيُضاف ${rows.length} سجلاً إلى «${T.t.replace(/^.*?: /,'')}»${bad?`، منها ${bad} دون «${req.l}»`:''}${kind==='sec'&&id==='visits'?'، وتُدمج المتشابهة في عنوان الدرس':''}. متابعة؟`,()=>{
+  if(kind==='sec'&&id==='lead'){Object.assign(st.lead,rows[0])}
+  else if(kind==='sec'&&id==='visits'){const r=addVisits(rows);toast(`أُضيفت ${r.added} ودُمجت ${r.merged}`)}
+  else if(kind==='sec')st[id].push(...rows);
+  else if(kind==='work'){st.works=st.works||[];rows.forEach(o=>st.works.push({id:'w'+fxId(),_t:Date.now(),tpl:id,status:o.status||st.meta.defStatus||'منجز',...o}))}
+  save();toast('تم الاستيراد إلى السجل');location.hash=kind==='sec'?'#s-'+id:'#t-'+id;
+ });
+}
+/* ----- views ----- */
+const FXV=[['edit','المحرر'],['fields','الحقول والعرض'],['target','البرنامج المستهدف'],['stats','التحليل'],['export','التصدير'],['ai','المساعد']];
+function vFX(){
+ let h=`<div class="sec-h"><div><h2>محول الملفات الذكي</h2><small class="muted">يقرأ الملف، يفهم بياناته، ينظمها ويحررها، ثم يجهزها لسجل المعلم الأول أو لأي برنامج آخر</small></div>${FX?'<button class="btn sm" data-fx="new">ملف جديد</button>':''}</div>
+ <label class="drop vdrop" id="fxdrop"><input type="file" id="fxfile" multiple accept=".pdf,.docx,.doc,.txt,.rtf,.html,.htm,.odt,.xlsx,.xls,.xlsm,.csv,.tsv,.json,.xml,.ods,.pptx,.ppt,image/*"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>PDF · Word · Excel · CSV · TSV · JSON · XML · ODS · PowerPoint · TXT · RTF · HTML · صور</small></label>`;
+ if(!FX)return h+fxIntro();
+ const S=fxCur(),hint=!FX.tplApplied&&fxTplHint();
+ h+=`<div class="fxname"><b>${esc(FX.name)}</b>${FX.size?` <small class="muted">${mb(FX.size)}</small>`:''}</div>${fxReport()}
+ ${hint?`<div class="card" style="padding:12px 16px;margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:var(--acc)"><span style="flex:1 1 220px;font-size:14px">هذا الملف يشبه ملفاً نظّمته سابقاً بقالب «${esc(hint.name)}».</span><button class="btn pri sm" data-fx="tplapply" data-v="${hint.id}">تطبيق القالب</button></div>`:''}
+ <div class="seg2 fxsheets" role="tablist">${FX.sheets.map((s,i)=>`<button data-fx="sheet" data-v="${i}" class="${i===FX.cur?'on':''}">${esc(s.name)} <small>${s.rows.length}</small></button>`).join('')}</div>
+ <div class="seg2 fxtabs">${FXV.map(([k,l])=>`<button data-fx="view" data-v="${k}" class="${FX.view===k?'on':''}">${l}</button>`).join('')}</div>
+ <div id="fxBody">${FX.view==='fields'?fxFields():FX.view==='target'?fxTarget():FX.view==='stats'?fxStats():FX.view==='export'?fxExportV():FX.view==='ai'?fxAI():fxEditor()}</div>`;
+ return h;
+}
+function fxIntro(){
+ const C=[['PDF إلى Excel','استخراج بيانات','الجداول والاستمارات (ومنها الزيارات الإشرافية بأربع أوراق)'],['Excel إلى PDF','تقرير جديد','جدول منسق مع رأس وتذييل وترقيم صفحات وتكرار رؤوس الأعمدة؛ لا يحتفظ بتنسيق Excel الأصلي'],['Word إلى Excel','استخراج بيانات','جداول المستند، أو الحقول «العنوان : القيمة»'],['Excel إلى Word','مستند جديد','جدول في مستند Word من اليمين لليسار'],['PDF إلى Word','استخراج','النص والجداول دون تنسيق الصفحة الأصلي'],['Word إلى PDF','استخراج','نص المستند وجداوله في تقرير PDF، دون التنسيق الأصلي'],['الصور إلى نص أو جدول','OCR بالذكاء الاصطناعي','داخل Claude فقط؛ تُراجع النتيجة قبل الاعتماد'],['Excel ↔ CSV / JSON / TSV','تحويل بيانات','دون فقد بيانات؛ التنسيق والألوان لا تنتقل']];
+ const tpl=(st.fxtpl||[]);
+ return`<div class="sec-h"><h2>التحويلات المتاحة</h2></div><div class="card scroll"><table class="grid stack"><thead><tr><th>التحويل</th><th>النوع</th><th>ملاحظة</th></tr></thead><tbody>${C.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+ <p class="muted" style="font-size:13px">«استخراج البيانات» يعيد تنظيم المحتوى في جداول قابلة للتحرير والاستيراد، و«التقرير الجديد» ينتج ملفاً منسقاً جديداً؛ لا يدّعي المحول الحفاظ على التنسيق الأصلي للملف.</p>
+ <div class="sec-h"><h2>القوالب والبرامج المحفوظة</h2><label class="btn sm">+ نموذج من برنامج آخر<input type="file" id="fxtplfile" accept=".xlsx,.xls,.csv,.json,.tsv" hidden></label></div>
+ ${tpl.length?`<div class="card list">${tpl.map(t=>`<div class="item"><span class="t"><b>${esc(t.name)}</b><small>${t.custom?'برنامج مخصص · '+t.fields.length+' حقلاً':'قالب تنظيم · '+(t.cols||[]).length+' حقلاً'+(t.target&&fxT(t.target)?' → '+esc(fxT(t.target).t):'')}</small></span><span class="acts"><button data-fx="tpldel" data-v="${t.id}" aria-label="حذف">✕</button></span></div>`).join('')}</div>`:'<div class="card empty">لا قوالب بعد. نظّم ملفاً واحفظه كقالب، وسيقترحه المحول تلقائياً للملفات المشابهة.</div>'}`;
+}
+let fxPage=0,fxQ='';
+function fxEditor(){
+ const S=fxCur();if(!S)return'';const sel=S.cols.find(c=>c.k===FX.sel);
+ const C=S.cols.filter(c=>FX.mode==='full'?true:FX.mode==='short'?keyCols(S).includes(c):c.show);
+ let R=S.rows;if(fxQ){const q=NORM(fxQ);R=R.filter(r=>C.some(c=>NORM(r[c.k]).includes(q)))}
+ const PER=100,pages=Math.max(1,Math.ceil(R.length/PER));fxPage=Math.min(fxPage,pages-1);const V=R.slice(fxPage*PER,fxPage*PER+PER);
+ return`<div class="fxbar"><div class="seg2">${[['full','كامل'],['short','مختصر'],['custom','مخصص']].map(([k,l])=>`<button data-fx="mode" data-v="${k}" class="${FX.mode===k?'on':''}">${l}</button>`).join('')}</div>
+ <input id="fxq" type="search" placeholder="بحث وتصفية…" value="${esc(fxQ)}" class="btn" style="flex:1 1 160px;font-weight:400">
+ <button class="btn sm" data-fx="undo" ${FX.hist.length?'':'disabled'} title="تراجع">↶</button><button class="btn sm" data-fx="redo" ${FX.fut.length?'':'disabled'} title="إعادة">↷</button></div>
+ <div class="fxtools"><button class="btn sm" data-fx="addrow">+ صف</button><button class="btn sm" data-fx="addcol">+ عمود / محسوب</button><button class="btn sm" data-fx="delrows">حذف المحدد</button><button class="btn sm" data-fx="dedupe">إزالة التكرار</button><button class="btn sm" data-fx="replace">بحث واستبدال</button><button class="btn sm" data-fx="clean">تنظيف النصوص</button><button class="btn sm" data-fx="dates">توحيد التواريخ</button><button class="btn sm" data-fx="version">حفظ نسخة</button>${(FX.versions||[]).length?`<button class="btn sm" data-fx="versions">النسخ (${FX.versions.length})</button>`:''}</div>
+ ${sel?`<div class="card fxcol"><b>العمود: ${esc(sel.l)}</b><div class="fxtools"><button class="btn sm" data-fx="crename">إعادة تسمية</button><button class="btn sm" data-fx="csort" data-v="asc">ترتيب ↑</button><button class="btn sm" data-fx="csort" data-v="desc">ترتيب ↓</button><button class="btn sm" data-fx="cmove" data-v="-1">نقل يميناً</button><button class="btn sm" data-fx="cmove" data-v="1">نقل يساراً</button><button class="btn sm" data-fx="csplit">تقسيم</button><button class="btn sm" data-fx="cmerge">دمج مع التالي</button><button class="btn sm" data-fx="cset">تعيين قيمة</button><button class="btn sm" data-fx="cfill">تعبئة الفارغ</button><button class="btn sm" data-fx="cdropempty">حذف الصفوف الفارغة فيه</button><button class="btn sm" data-fx="chide">${sel.show?'إخفاء':'إظهار'}</button><button class="btn sm" data-fx="cdel" style="color:var(--bad)">حذف العمود</button>
+ <select data-fxi="ctype" class="btn sm" aria-label="نوع البيانات"><option value="text" ${sel.t==='text'?'selected':''}>نص</option><option value="number" ${sel.t==='number'?'selected':''}>رقم</option><option value="date" ${sel.t==='date'?'selected':''}>تاريخ</option></select><button class="btn sm" data-fx="csel">إلغاء التحديد</button></div></div>`:'<p class="muted" style="font-size:13px;margin:6px 0">اضغط عنوان عمود لأدوات العمود، واضغط أي خلية لتعديلها. يمكن لصق خلايا منسوخة من Excel.</p>'}
+ <div class="card scroll fxgrid"><table class="grid"><thead><tr><th><input type="checkbox" data-fxi="all" aria-label="تحديد الكل"></th><th>م</th>${C.map(c=>`<th data-fx="csel" data-v="${c.k}" class="${c.k===FX.sel?'fxsel':''} ${c.show?'':'fxhid'}" title="${c.t==='date'?'تاريخ':c.t==='number'?'رقم':'نص'}">${esc(c.l)}${c.show?'':' <small>(مخفي)</small>'}</th>`).join('')}</tr></thead>
+ <tbody>${V.map((r,i)=>`<tr data-r="${r._id}"><td><input type="checkbox" data-fxi="row" data-v="${r._id}" ${FX.rsel&&FX.rsel[r._id]?'checked':''}></td><td>${fxPage*PER+i+1}</td>${C.map(c=>`<td contenteditable="plaintext-only" data-k="${c.k}" class="${c.k===FX.sel?'fxsel':''}">${esc(r[c.k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ ${pages>1?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" data-fx="page" data-v="${fxPage-1}" ${fxPage?'':'disabled'}>السابق</button><span class="muted" style="align-self:center">${fxPage+1} / ${pages} · ${R.length} سجلاً</span><button class="btn sm" data-fx="page" data-v="${fxPage+1}" ${fxPage<pages-1?'':'disabled'}>التالي</button></div>`:`<p class="muted" style="font-size:13px">${R.length} سجلاً${fxQ?' مطابقاً للبحث':''}</p>`}
+ <div class="row" style="margin-top:12px"><button class="btn" data-fx="tplsave">حفظ كقالب</button></div>`;
+}
+function keyCols(S){const fill=c=>S.rows.filter(r=>String(r[c.k]??'').trim()).length;return[...S.cols].filter(c=>c.show).sort((a,b)=>fill(b)-fill(a)).slice(0,6)}
+function fxFields(){
+ const S=fxCur();return`<p class="muted" style="font-size:14px">الإخفاء لا يحذف البيانات: الحقل المخفي يبقى في الملف ويمكن إظهاره، و«التصدير» يحدد ما يخرج في الملف الناتج.</p>
+ <div class="card list">${S.cols.map((c,i)=>`<div class="item fxf"><span class="fxfi"><label class="ck"><input type="checkbox" data-fxi="fshow" data-v="${c.k}" ${c.show?'checked':''}> عرض</label><label class="ck"><input type="checkbox" data-fxi="fexp" data-v="${c.k}" ${c.exp?'checked':''}> تصدير</label></span><input class="btn" style="flex:1 1 140px;font-weight:400" data-fxi="fname" data-v="${c.k}" value="${esc(c.l)}" aria-label="اسم الحقل"><select class="btn sm" data-fxi="ftype" data-v="${c.k}" aria-label="النوع"><option value="text" ${c.t==='text'?'selected':''}>نص</option><option value="number" ${c.t==='number'?'selected':''}>رقم</option><option value="date" ${c.t==='date'?'selected':''}>تاريخ</option></select><span class="acts"><button data-fx="fup" data-v="${i}" aria-label="أعلى" ${i?'':'disabled'}>▲</button><button data-fx="fdown" data-v="${i}" aria-label="أسفل" ${i<S.cols.length-1?'':'disabled'}>▼</button></span></div>`).join('')}</div>`;
+}
+function fxTarget(){
+ const S=fxCur(),T=FX.target&&fxT(FX.target),opts=fxTargets();
+ let h=`<div class="card setg"><div><b>البرنامج المستهدف</b><select data-fxi="target"><option value="">— اختر —</option>${opts.map(t=>`<option value="${t.id}" ${FX.target===t.id?'selected':''}>${esc(t.t)}</option>`).join('')}</select></div>
+ <div class="row"><label class="btn sm">رفع نموذج من البرنامج (Excel، CSV، JSON)<input type="file" id="fxtplfile" accept=".xlsx,.xls,.csv,.json,.tsv" hidden></label></div>
+ <p class="muted" style="margin:0;font-size:13px">الربط المباشر عبر API غير متاح هنا: صدّر الملف الناتج واستورده في البرنامج، أو استورده مباشرة في سجل المعلم الأول.</p></div>`;
+ if(!T)return h;
+ const M=FX.map||{},sug=fxAutoMap(S,T);
+ h+=`<div class="sec-h"><h2>خريطة المطابقة</h2><button class="btn sm" data-fx="automap">مطابقة تلقائية</button></div>
+ <div class="card scroll"><table class="grid stack"><thead><tr><th>حقل البرنامج</th><th>من حقول الملف</th><th>الثقة</th><th>مثال</th></tr></thead><tbody>${T.fields.map((f,i)=>{const ck=M[f.k],s=sug[f.k]&&sug[f.k].c===ck?sug[f.k].s:ck?.75:0,[cl,cc]=ck?conf(s):['—',''];const ex=ck&&S.rows.find(r=>String(r[ck]??'').trim());return`<tr><td><b>${esc(f.l)}</b>${i===0||f.req?' <small style="color:var(--bad)">*</small>':''}</td><td><select data-fxi="map" data-v="${f.k}" class="btn sm" style="font-weight:400;max-width:220px"><option value="">— لا يوجد —</option>${S.cols.map(c=>`<option value="${c.k}" ${ck===c.k?'selected':''}>${esc(c.l)}</option>`).join('')}</select></td><td>${ck?`<span class="chip ${cc==='ok'?'on':''}">${cl}</span>`:''}</td><td><small>${ex?esc(String(ex[ck]).slice(0,40)):''}</small></td></tr>`}).join('')}</tbody></table></div>
+ <p class="muted" style="font-size:13px">لا يُعتمد الربط إلا بعد مراجعتك؛ الحقول ذات الثقة المنخفضة تحتاج تأكيداً.</p>
+ <div class="row"><button class="btn pri" data-fx="buildtarget">إنشاء ورقة «عرض البرنامج المستهدف»</button>${T.custom?'':`<button class="btn" data-fx="import">استيراد مباشر إلى السجل</button>`}</div>`;
+ return h;
+}
+function fxStats(){
+ const S=fxCur(),N=S.rows.length;if(!N)return'<div class="card empty">لا توجد سجلات.</div>';
+ return`<div class="kpis"><div><b>${N}</b>سجلاً</div><div><b>${S.cols.length}</b>حقلاً</div><div><b>${fxDup(S,S.cols)}</b>مكرراً</div><div><b>${Math.round(S.rows.reduce((n,r)=>n+S.cols.filter(c=>String(r[c.k]??'').trim()).length,0)/(N*S.cols.length||1)*100)}٪</b>اكتمال</div></div>
+ <div class="dgrid">${S.cols.map(c=>{const v=S.rows.map(r=>String(r[c.k]??'').trim()).filter(Boolean),u=new Set(v.map(NORM)).size;let extra='';
+  if(c.t==='number'){const n=v.map(x=>parseFloat(AR(x))).filter(x=>!isNaN(x));if(n.length){const s=n.reduce((a,b)=>a+b,0);extra=`<small>الأدنى ${Math.min(...n)} · الأعلى ${Math.max(...n)} · المتوسط ${(s/n.length).toFixed(2)}</small>`}}
+  else{const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,4);if(top.length&&top[0][1]>1)extra=`<div class="bars" style="padding:6px 0 0">${top.map(([k,n])=>bar(k.slice(0,24),n,v.length,n)).join('')}</div>`}
+  return`<div class="dcard"><b style="font-size:15px">${esc(c.l)}</b><span class="muted">${c.t==='date'?'تاريخ':c.t==='number'?'رقم':'نص'} · مكتمل ${Math.round(v.length/N*100)}٪ · ${u} قيمة مختلفة</span><div class="bar"><i style="width:${v.length/N*100}%"></i></div>${extra}</div>`}).join('')}</div>`;
+}
+function fxExportV(){
+ const S=fxCur(),m=st.meta;return`<div class="card setg"><div><b>تصدير البيانات</b><div class="row" style="margin-top:8px"><button class="btn" data-fx="exp" data-v="xlsx">Excel (كل الأوراق)</button><button class="btn" data-fx="exp" data-v="xlsx1">Excel (هذه الورقة)</button><button class="btn" data-fx="exp" data-v="csv">CSV</button><button class="btn" data-fx="exp" data-v="tsv">TSV</button><button class="btn" data-fx="exp" data-v="json">JSON</button><button class="btn" data-fx="exp" data-v="docx">Word</button></div><small class="muted">تُصدَّر الحقول المحددة «تصدير» فقط، بترتيبها الحالي.</small></div></div>
+ <div class="sec-h"><h2>تقرير PDF</h2></div>
+ <form class="card form" id="fxPdfForm"><label>عنوان التقرير<input name="title" value="${esc(S.name)}"></label><label>نص الرأس<input name="head" value="${esc(['سلطنة عُمان',m.ministry].filter(Boolean).join(' · '))}"></label>
+ <label>حجم الصفحة<select name="size"><option value="a4">A4</option><option value="a3">A3</option></select></label><label>الاتجاه<select name="orient"><option value="portrait" ${expCols(S).length>6?'':'selected'}>عمودي</option><option value="landscape" ${expCols(S).length>6?'selected':''}>أفقي</option></select></label>
+ <label>الهوامش (ملم)<input name="margin" type="number" value="10" min="4" max="30"></label><label>حجم الخط<select name="fs">${[9,10,11,12].map(n=>`<option ${n===10?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>صفوف في الصفحة (تتكرر رؤوس الأعمدة)<input name="per" type="number" value="${expCols(S).length>6?18:28}" min="5" max="80"></label><label>نص التذييل<input name="foot" value="${esc(st.lead.name?'إعداد: '+st.lead.name:'')}"></label>
+ <fieldset class="full"><legend>إضافات</legend><label class="ck"><input type="checkbox" name="school" checked> اسم المدرسة</label><label class="ck"><input type="checkbox" name="year" checked> العام الدراسي</label><label class="ck"><input type="checkbox" name="pnum" checked> أرقام الصفحات</label></fieldset></form>
+ <div class="row" style="margin:12px 0"><button class="btn" data-fx="pdfprev">معاينة</button><button class="btn pri" data-fx="pdf">حفظ PDF</button></div><div id="fxPrev"></div>`;
+}
+function pdfOpts(){const f=$('#fxPdfForm');const g=n=>f.elements[n];return{title:g('title').value,head:g('head').value,size:g('size').value,orient:g('orient').value,margin:Math.max(4,+g('margin').value||10),fs:+g('fs').value||10,per:Math.max(5,+g('per').value||25),foot:g('foot').value,school:g('school').checked,year:g('year').checked,pnum:g('pnum').checked}}
+let fxAiOps=null;
+function fxAI(){
+ const ex=['رتب البيانات حسب أسماء المعلمين','احذف الأعمدة الفارغة وغير الضرورية','افصل اسم المعلم عن رقم الملف','احتفظ فقط بزيارات معلمي الفيزياء','وحّد صيغة التواريخ وأزل التكرار','جهز البيانات للاستيراد في سجل المعلم الأول'];
+ return`<div class="card" style="padding:16px"><b>اكتب ما تريد فعله بالبيانات</b><p class="muted" style="font-size:13px;margin:4px 0 8px">${SAMPLE?'يقترح المساعد خطوات، وتراها قبل التطبيق، ويمكن التراجع عنها.':'المساعد يعمل داخل Claude فقط. هنا استخدم أدوات المحرر مباشرة، فهي تنفّذ الأوامر نفسها.'}</p>
+ <textarea id="fxCmd" class="aiout" style="min-height:90px" placeholder="مثال: اجعل كل زيارة إشرافية في صف مستقل واستخرج التوصيات"></textarea>
+ <div class="qt" style="margin:8px 0">${ex.map(x=>`<button class="btn sm" data-fx="aiex">${esc(x)}</button>`).join('')}</div>
+ <div class="row"><button class="btn pri" data-fx="aigo" ${SAMPLE?'':'disabled'}>اقتراح الخطوات</button></div><div id="fxAiOut" style="margin-top:12px">${fxAiOps?fxOpsHTML():''}</div></div>`;
+}
+function fxOpsHTML(){const S=fxCur();return`<b>الخطوات المقترحة</b>${fxAiOps.summary?`<p style="font-size:14px">${esc(fxAiOps.summary)}</p>`:''}<ol style="font-size:14px">${fxAiOps.ops.map(o=>`<li>${esc(OPN[o.op]||o.op)}: ${esc(Object.entries(o).filter(([k])=>k!=='op').map(([k,v])=>{const lab=x=>{const c=colBy(S,x);return c?c.l:x};return Array.isArray(v)?v.map(lab).join('، '):k==='col'||k==='cols'?lab(v):String(v)}).join(' · '))}</li>`).join('')}</ol>${fxAiOps.answer?`<p style="white-space:pre-wrap;font-size:14px">${esc(fxAiOps.answer)}</p>`:''}${fxAiOps.ops.length?'<div class="row"><button class="btn pri" data-fx="aiapply">تطبيق</button><button class="btn" data-fx="aicancel">إلغاء</button></div>':''}`}
+async function fxAiGo(){
+ const S=fxCur(),cmd=($('#fxCmd')||{}).value||'';if(!cmd.trim()||!SAMPLE)return;const out=$('#fxAiOut');out.textContent='جارٍ التفكير…';
+ const cols=S.cols.map(c=>({k:c.k,l:c.l,t:c.t,show:c.show})),sample=S.rows.slice(0,30).map(r=>Object.fromEntries(S.cols.map(c=>[c.k,String(r[c.k]??'').slice(0,80)])));
+ const targets=fxTargets().map(t=>({id:t.id,t:t.t}));
+ try{const r=await SAMPLE.json(`أنت مساعد لتنظيم البيانات داخل «سجل المعلم الأول» (سلطنة عُمان). نفّذ طلب المستخدم على جدول البيانات عبر خطوات من هذه القائمة فقط:
+sort{col,dir:"asc"|"desc"} · filter{col,contains|equals,not?} (يُبقي المطابق) · delete_cols{cols} · hide_cols{cols} · show_only{cols} · rename{col,to} · move{col,to:index} · split{col,sep,into:[أسماء]} · merge{cols,sep,to} · set{col,value,onlyEmpty?} · replace{col|"*",find,with} · dates{col?} · clean{col?} · dedupe{cols?} · drop_empty{col} · add_col{label,formula:"{اسم عمود} + {اسم عمود}"} · type{col,to} · target{target:id}
+col وcols مفاتيح الأعمدة (k). لا تخترع بيانات. إذا كان الطلب سؤالاً فأجب في answer.
+أعد JSON فقط: {"summary":"جملة","ops":[{"op":"..."}],"answer":""}
+الأعمدة: ${JSON.stringify(cols)}
+عينة (${S.rows.length} سجلاً إجمالاً): ${JSON.stringify(sample).slice(0,30000)}
+البرامج المستهدفة: ${JSON.stringify(targets).slice(0,6000)}
+الطلب: ${cmd}`,{cache:false});
+  fxAiOps={summary:r&&r.summary||'',ops:(r&&Array.isArray(r.ops)?r.ops:[]).filter(o=>o&&(OPS[o.op]||o.op==='target')),answer:r&&r.answer||''};out.innerHTML=fxOpsHTML();
+ }catch(e){out.textContent=e&&e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً.':'تعذّر تنفيذ الطلب، حاول بصياغة أخرى.'}
+}
+/* ----- input prompt helper ----- */
+function fxAsk(title,fields,fn){open(`<div class="h"><h3>${esc(title)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="fxAskF">${fields.map(([n,l,v,t])=>t==='select'?`<label class="full">${esc(l)}<select name="${n}">${v.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('')}</select></label>`:t==='check'?`<label class="ck full"><input type="checkbox" name="${n}" ${v?'checked':''}> ${esc(l)}</label>`:`<label class="full">${esc(l)}<input name="${n}" value="${esc(v||'')}"></label>`).join('')}</form><div class="f"><button class="btn pri" id="fxAskOk">تنفيذ</button><button class="btn" data-act="close">إلغاء</button></div>`);
+ $('#fxAskOk').onclick=()=>{const f=$('#fxAskF'),o={};fields.forEach(([n,,,t])=>o[n]=t==='check'?f.elements[n].checked:f.elements[n].value);close();fn(o)};const i=$('#fxAskF input,#fxAskF select');if(i)setTimeout(()=>i.focus(),60)}
+/* ----- loading files ----- */
+async function fxLoad(files){
+ const box=$('#fxdrop');if(box)box.classList.add('over');toast('جارٍ تحليل الملف…');
+ const S=[],notes=[];let kind='',text='',visitRecs=null,size=0,name='';
+ for(const f of files){try{const r=await fxParse(f);r.sheets.forEach(s=>{if(files.length>1)s.name=f.name.replace(/\.[^.]+$/,'').slice(0,20)+' · '+s.name;S.push(s)});notes.push(...r.notes);kind=kind?kind+' + '+r.kind:r.kind;if(r.visitRecs)visitRecs=(visitRecs||[]).concat(r.visitRecs);size+=f.size;name=name?name+' + '+f.name:f.name}
+  catch(e){notes.push(f.name+': '+(e.message==='old'?'صيغة Word أو PowerPoint القديمة (doc/ppt) لا تُقرأ هنا؛ احفظ الملف بصيغة docx أو pptx أو PDF.':e.message==='type'?'صيغة غير مدعومة.':ferr(e)))}}
+ if(box)box.classList.remove('over');
+ if(!S.length){toast(notes[0]||'لم أجد بيانات في الملف');return}
+ FX={name,size,kind,sheets:S,cur:0,hist:[],fut:[],mode:'custom',view:'edit',sel:null,notes,visitRecs,target:'',map:{},versions:[],rsel:{}};fxPage=0;fxQ='';fxAiOps=null;
+ const det=fxDetect(S[0]);if(det){FX.target=det.id;FX.map=Object.fromEntries(Object.entries(fxAutoMap(S[0],det)).map(([k,v])=>[k,v.c]))}
+ fxSav();render();
+}
+async function fxLoadTarget(file){
+ try{const n=file.name.toLowerCase();let fields=[];
+  if(n.endsWith('.json')){const j=JSON.parse(decodeText(await file.arrayBuffer()));if(Array.isArray(j)&&j.length&&typeof j[0]==='object')fields=Object.keys(j[0]).map(k=>({k,l:k}));else if(j&&Array.isArray(j.fields))fields=j.fields.map(f=>({k:String(f.name||f.key||f.label),l:String(f.label||f.name||f.key),t:/date|تاريخ/i.test(f.type||'')?'date':/num|int|float|رقم/i.test(f.type||'')?'number':'text',req:!!f.required}));else if(j&&j.properties)fields=Object.entries(j.properties).map(([k,v])=>({k,l:v.title||k,t:v.format==='date'?'date':/integer|number/.test(v.type)?'number':'text',req:(j.required||[]).includes(k)}))}
+  else{const r=await fxParse(file);const s=r.sheets[0];fields=s.cols.map(c=>({k:c.l,l:c.l,t:c.t}))}
+  if(!fields.length){toast('لم أجد أسماء حقول في النموذج');return}
+  st.fxtpl=st.fxtpl||[];const t={id:fxId(),custom:true,name:file.name.replace(/\.[^.]+$/,''),fields,t:Date.now()};st.fxtpl.push(t);save();
+  if(FX){FX.target='tpl:'+t.id;const T=fxT(FX.target);FX.map=Object.fromEntries(Object.entries(fxAutoMap(fxCur(),T)).map(([k,v])=>[k,v.c]));FX.view='target';fxSav()}
+  render();toast(`أُضيف البرنامج «${t.name}» بـ ${fields.length} حقلاً`);
+ }catch(e){toast('تعذّرت قراءة النموذج: '+ferr(e))}
+}
+idb.get('fx-session').then(x=>{if(x&&!FX){try{FX=JSON.parse(x);FX.hist=[];FX.fut=[];if((location.hash||'')==='#fx')render()}catch(e){}}}).catch(()=>{});
+/* ----- events ----- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-fx]');if(!b)return;const a=b.dataset.fx,v=b.dataset.v;const S=fxCur();
+ const sel=S&&S.cols.find(c=>c.k===FX.sel);
+ switch(a){
+  case 'new':FX=null;idb.del('fx-session').catch(()=>{});render();break;
+  case 'sheet':FX.cur=+v;FX.sel=null;fxPage=0;fxSav();render();break;
+  case 'view':FX.view=v;fxSav();render();break;
+  case 'mode':FX.mode=v;fxSav();render();break;
+  case 'undo':undo();break;case 'redo':redo();break;
+  case 'page':fxPage=+v;render();break;
+  case 'csel':FX.sel=v&&FX.sel!==v?v:null;render();break;
+  case 'addrow':snap();{const o={_id:fxId()};S.cols.forEach(c=>o[c.k]='');S.rows.unshift(o)}fxSav();render();break;
+  case 'addcol':fxAsk('عمود جديد أو محسوب',[['label','اسم العمود',''],['formula','المعادلة (اختياري): استخدم {اسم العمود}، مثل {الاسم} - {رقم الملف} أو {الدرجة1} + {الدرجة2}','']],o=>applyOps([{op:'add_col',...o}]));break;
+  case 'delrows':{const K=Object.keys(FX.rsel||{}).filter(k=>FX.rsel[k]);if(!K.length){toast('حدّد الصفوف أولاً');return}ask(`حذف ${K.length} صفاً؟`,()=>{snap();S.rows=S.rows.filter(r=>!FX.rsel[r._id]);FX.rsel={};fxSav();render()})}break;
+  case 'dedupe':{const n0=S.rows.length;applyOps([{op:'dedupe'}]);toast(`أُزيل ${n0-fxCur().rows.length} مكرراً`)}break;
+  case 'replace':fxAsk('بحث واستبدال',[['find','ابحث عن',''],['with','استبدل بـ',''],['col','في',[['*','كل الأعمدة'],...S.cols.map(c=>[c.k,c.l])],'select']],o=>applyOps([{op:'replace',...o}]));break;
+  case 'clean':applyOps([{op:'clean'}]);toast('نُظّفت النصوص: مسافات، تطويل، أرقام عربية');break;
+  case 'dates':applyOps([{op:'dates'}]);toast('وُحّدت التواريخ بصيغة YYYY-MM-DD');break;
+  case 'version':fxAsk('حفظ نسخة',[['n','اسم النسخة','نسخة '+((FX.versions||[]).length+1)]],o=>{FX.versions=FX.versions||[];FX.versions.push({n:o.n,t:Date.now(),sheets:JSON.parse(JSON.stringify(FX.sheets))});fxSav();render();toast('حُفظت النسخة')});break;
+  case 'versions':open(`<div class="h"><h3>النسخ المحفوظة</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="card list" style="margin:0 16px">${FX.versions.map((x,i)=>`<div class="item"><span class="t"><b>${esc(x.n)}</b><small>${new Date(x.t).toLocaleString('ar-OM')}</small></span><button class="btn sm" data-fx="vrestore" data-v="${i}">استعادة</button></div>`).join('')}</div>`);break;
+  case 'vrestore':snap();FX.sheets=JSON.parse(JSON.stringify(FX.versions[+v].sheets));FX.cur=Math.min(FX.cur,FX.sheets.length-1);close();fxSav();render();toast('استُعيدت النسخة');break;
+  case 'crename':fxAsk('إعادة تسمية العمود',[['to','الاسم الجديد',sel.l]],o=>applyOps([{op:'rename',col:sel.k,to:o.to}]));break;
+  case 'csort':applyOps([{op:'sort',col:sel.k,dir:v}]);break;
+  case 'cmove':applyOps([{op:'move',col:sel.k,to:S.cols.indexOf(sel)+(+v)}]);break;
+  case 'csplit':fxAsk('تقسيم العمود',[['sep','الفاصل (اتركه فارغاً لاكتشافه: - | / ، ,)',''],['into','أسماء الأعمدة الناتجة (مفصولة بفاصلة)','']],o=>applyOps([{op:'split',col:sel.k,sep:o.sep||null,into:o.into?o.into.split(/[,،]/).map(x=>x.trim()).filter(Boolean):null}]));break;
+  case 'cmerge':{const i=S.cols.indexOf(sel),nx=S.cols[i+1];if(!nx){toast('لا يوجد عمود تالٍ');return}fxAsk('دمج العمودين',[['sep','الفاصل',' '],['to','اسم العمود الناتج',sel.l+' '+nx.l]],o=>applyOps([{op:'merge',cols:[sel.k,nx.k],sep:o.sep,to:o.to}]))}break;
+  case 'cset':fxAsk('تعيين قيمة لكل الصفوف',[['value','القيمة',''],['onlyEmpty','الخلايا الفارغة فقط',true,'check']],o=>applyOps([{op:'set',col:sel.k,...o}]));break;
+  case 'cfill':fxAsk('تعبئة الخلايا الفارغة',[['value','القيمة','—']],o=>applyOps([{op:'set',col:sel.k,value:o.value,onlyEmpty:true}]));break;
+  case 'cdropempty':applyOps([{op:'drop_empty',col:sel.k}]);break;
+  case 'chide':snap();sel.show=!sel.show;fxSav();render();break;
+  case 'cdel':ask(`حذف العمود «${sel.l}» وبياناته؟ (للإبقاء على البيانات استخدم «إخفاء»)`,()=>{applyOps([{op:'delete_cols',cols:[sel.k]}]);FX.sel=null;render()});break;
+  case 'fup':case 'fdown':{snap();const i=+v,j=a==='fup'?i-1:i+1;[S.cols[i],S.cols[j]]=[S.cols[j],S.cols[i]];fxSav();render()}break;
+  case 'target':FX.target=v;FX.map=Object.fromEntries(Object.entries(fxAutoMap(S,fxT(v))).map(([k,x])=>[k,x.c]));FX.view='target';fxSav();render();break;
+  case 'automap':{const T=fxT(FX.target);FX.map=Object.fromEntries(Object.entries(fxAutoMap(S,T)).map(([k,x])=>[k,x.c]));fxSav();render()}break;
+  case 'buildtarget':{const B=fxBuildTarget();if(!B)return;const ns=mkSheet('للاستيراد · '+B.T.t.replace(/^.*?: /,''),B.T.fields.map(f=>f.l),B.rows.map(r=>B.T.fields.map(f=>r[f.k]??'')),'target');ns.cols.forEach((c,i)=>{c.tk=B.T.fields[i].k});const i=FX.sheets.findIndex(s=>s.src==='target');if(i>-1)FX.sheets[i]=ns;else FX.sheets.push(ns);FX.cur=i>-1?i:FX.sheets.length-1;FX.view='edit';FX.mode='full';fxSav();render();toast('أُنشئت ورقة البرنامج المستهدف: راجعها ثم صدّرها أو استوردها')}break;
+  case 'import':fxImport();break;
+  case 'exp':fxExport(v);break;
+  case 'pdfprev':{const p=$('#fxPrev');if(p){p.innerHTML=`<div style="overflow-x:auto">${fxReportHTML(pdfOpts())}</div>`}}break;
+  case 'pdf':fxPdf(pdfOpts());break;
+  case 'tplsave':fxAsk('حفظ كقالب',[['n','اسم القالب',(FX.name||'').replace(/\.[^.]+$/,'')]],o=>fxSaveTpl(o.n||'قالب'));break;
+  case 'tplapply':{const t=(st.fxtpl||[]).find(x=>x.id===v);if(t)fxApplyTpl(t)}break;
+  case 'tpldel':ask('حذف القالب؟',()=>{st.fxtpl=(st.fxtpl||[]).filter(x=>x.id!==v);save();render()});break;
+  case 'aiex':{const t=$('#fxCmd');if(t)t.value=b.textContent}break;
+  case 'aigo':fxAiGo();break;
+  case 'aiapply':if(fxAiOps){applyOps(fxAiOps.ops);fxAiOps=null;toast('طُبّقت الخطوات (يمكن التراجع)')}break;
+  case 'aicancel':fxAiOps=null;render();break;
+ }
+});
+document.addEventListener('input',e=>{
+ const t=e.target;if(!FX)return;const S=fxCur();
+ if(t.id==='fxq'){fxQ=t.value;fxPage=0;clearTimeout(t._t);t._t=setTimeout(()=>{const p=t.selectionStart;render();const q=$('#fxq');if(q){q.focus();try{q.setSelectionRange(p,p)}catch(x){}}},350);return}
+ if(t.matches&&t.matches('.fxgrid td[data-k]')){const tr=t.closest('tr'),r=S.rows.find(x=>x._id===tr.dataset.r);if(r){if(!t._snap){snap();t._snap=1}r[t.dataset.k]=t.textContent;fxSav()}return}
+ if(t.dataset&&t.dataset.fxi==='fname'){const c=S.cols.find(x=>x.k===t.dataset.v);if(c){c.l=t.value;fxSav()}}
+});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.id==='fxfile'&&t.files.length){const fl=[...t.files];t.value='';fxLoad(fl);return}
+ if(t.id==='fxtplfile'&&t.files[0]){const f=t.files[0];t.value='';fxLoadTarget(f);return}
+ if(!FX||!t.dataset||!t.dataset.fxi)return;const S=fxCur(),k=t.dataset.fxi,v=t.dataset.v;
+ if(k==='row'){FX.rsel=FX.rsel||{};FX.rsel[v]=t.checked}
+ else if(k==='all'){FX.rsel={};if(t.checked)S.rows.forEach(r=>FX.rsel[r._id]=true);render()}
+ else if(k==='fshow'||k==='fexp'){const c=S.cols.find(x=>x.k===v);if(c){c[k==='fshow'?'show':'exp']=t.checked;fxSav()}}
+ else if(k==='ftype'){const c=S.cols.find(x=>x.k===v);if(c){c.t=t.value;fxSav()}}
+ else if(k==='ctype'){applyOps([{op:'type',col:FX.sel,to:t.value}])}
+ else if(k==='target'){if(!t.value){FX.target='';render();return}FX.target=t.value;FX.map=Object.fromEntries(Object.entries(fxAutoMap(S,fxT(t.value))).map(([q,x])=>[q,x.c]));fxSav();render()}
+ else if(k==='map'){FX.map=FX.map||{};if(t.value)FX.map[v]=t.value;else delete FX.map[v];fxSav();render()}
+});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('.fxgrid td[data-k]'))t._snap=0});
+document.addEventListener('paste',e=>{
+ const t=e.target.closest&&e.target.closest('.fxgrid td[data-k]');if(!t||!FX)return;const txt=(e.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.trim()))return;
+ e.preventDefault();const S=fxCur(),C=S.cols.filter(c=>FX.mode==='full'?true:FX.mode==='short'?keyCols(S).includes(c):c.show);
+ const ci=C.findIndex(c=>c.k===t.dataset.k),ri=S.rows.findIndex(r=>r._id===t.closest('tr').dataset.r);if(ci<0||ri<0)return;snap();
+ txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').forEach((line,i)=>{let r=S.rows[ri+i];if(!r){r={_id:fxId()};S.cols.forEach(c=>r[c.k]='');S.rows.push(r)}line.split('\t').forEach((v,j)=>{const c=C[ci+j];if(c)r[c.k]=v.trim()})});fxSav();render();toast('لُصقت البيانات');
+});
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#fxdrop'))e.preventDefault()});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#fxdrop');if(!d)return;e.preventDefault();const fl=[...e.dataTransfer.files];if(fl.length)fxLoad(fl)});
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -2207,7 +2664,7 @@ function render(){
  const top=v.startsWith('s-')?'record':v==='new'||v==='report'?'home':/^(d-|t-|tp-|tlist)/.test(v)?'works':v;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));
  const app=$('#app');
- app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():vHome();
+ app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='fx'?vFX():vHome();
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
  if(v==='s-docs')fillGallery();
  syncUI();if(v==='settings')storMeter();if(v==='convert')cvAfter();
