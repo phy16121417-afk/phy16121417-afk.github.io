@@ -898,7 +898,7 @@ function vSettings(){
  <div><label class="ck"><input type="checkbox" data-meta="printWorks" ${m.printWorks!==false?'checked':''}> تضمين «أعمال المعلم الأول حسب المجالات» في السجل المطبوع وPDF</label></div>
  <p class="muted" style="margin:0;font-size:13px">المساعد الذكي وقراءة المرفقات بالذكاء الاصطناعي يعملان مباشرة داخل Claude. في التطبيق المثبّت تُقرأ الملفات النصية قراءة محلية (الحقول المكتوبة بصيغة «العنوان: القيمة»)، ويجهّز المساعد الطلب لتنسخه.</p>
  </div>`;
- return appear+updBox()+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
+ return appear+updBox()+aiBox()+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
  <form class="card form" id="metaForm">${F.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(m[k])}"></label>`).join('')}</form>
  ${vInstallSec()}<div class="sec-h"><h2>إدارة البيانات</h2></div>
  <div class="card" style="padding:16px;display:grid;gap:14px">
@@ -2010,7 +2010,7 @@ async function fillGallery(){
 
 /* ----- AI assistant ----- */
 let SAMPLE=null,aiTask='test',aiCtl=null,aiLast='';
-cap('sample').then(s=>{SAMPLE=s;if((location.hash||'')==='#ai')render()});
+cap('sample').then(s=>{CLAUDE_SAMPLE=s;SAMPLE=s||keySample();if(['#ai','#settings','#noor'].includes(location.hash||''))render()});
 const AIT={test:'إنشاء اختبار',enrich:'أسئلة إثرائية',remedial:'خطة علاجية',visit:'تقرير زيارة إشرافية',summary:'تلخيص نتائج التحليل',bulletin:'نشرة أو مطوية'};
 const P0='أنت مساعد تربوي خبير يساعد معلماً أول في مدرسة بسلطنة عُمان. اكتب بالعربية الفصحى بأسلوب مهني مختصر، منظّم بعناوين قصيرة وقوائم مرقّمة، دون جداول Markdown ودون رموز تنسيق مثل ** أو #، ودون مقدمة أو خاتمة عامة.';
 function aiPrompt(){
@@ -2214,9 +2214,11 @@ async function aiFill(files,auto){
   const spec=C.fields.map(([k,l,t,o])=>`- ${k}: ${l}${t==='date'?' (تاريخ بصيغة YYYY-MM-DD)':t==='number'?' (رقم فقط)':t==='select'?' (يجب أن تكون إحدى القيم: '+o.join(' | ')+')':t==='teacher'?(names?' (اسم معلم؛ استخدم الاسم كما في القائمة إن طابق: '+names+')':' (اسم معلم)'):t==='area'?' (نص الفقرة كما ورد تحت عنوانها في الملف)':t==='level'?' (مستوى البند: رقم من 1 إلى 5؛ 1 متميز، 2 جيد، 3 ملائم، 4 غير ملائم، 5 يحتاج إلى تدخل)':''}`).join('\n');
   const prompt=`أنت تقرأ ملفاً أرفقه معلم أول في مدرسة بسلطنة عُمان داخل نموذج «${C.title}» في سجله الإلكتروني. استخرج فقط البيانات المطلوبة للحقول التالية، وتجاهل كل ما عداها:\n${spec}\n\nالقواعد:\n- لا تخمّن ولا تخترع. احذف أي حقل لا تجد له قيمة صريحة في الملف.\n- التواريخ بصيغة YYYY-MM-DD (حوّل dd/mm/yyyy والتاريخ الهجري إلى ميلادي إن أمكن بدقة، وإلا فاحذفه).\n- الأرقام بالأرقام 0-9 دون رموز أو وحدات.\n- النصوص مختصرة كما وردت في الملف، دون شرح.\n- إذا احتوى الملف عدة سجلات من النوع نفسه (كجدول زيارات أو قائمة)، فأعدها كلها، كل سجل في عنصر.\n- استخدم مفاتيح الحقول المكتوبة قبل النقطتين فقط.\n\nأعد JSON فقط بهذا الشكل: {"records":[{"key":"value"}]}\nاليوم ${todayS()}${st.meta.year?'، والعام الدراسي '+st.meta.year:''}.${text.trim()?'\n\nمحتوى الملفات:\n'+text:''}${images.length?'\n\nالصور المرفقة صفحات من الملف أو صور له؛ اقرأ النص الظاهر فيها.':''}`;
   try{out=await SAMPLE.json(prompt,images.length?{images}:{});mode='ai'}
-  catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null}else if(e&&e.code!=='cancelled'){aifMsg(`<span style="color:var(--bad)">${e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً، حاول لاحقاً.':e.code==='image_rejected'?'تعذّر قراءة الصورة.':'تعذّرت القراءة بالذكاء الاصطناعي، حاول مرة أخرى.'}</span>`);if(btn)btn.disabled=false;return}}
+  catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null}else if(e&&e.code!=='cancelled'){aifMsg(`<span style="color:var(--bad)">${esc(aiErrMsg(e))}</span>`);if(btn)btn.disabled=false;return}}
  }
- if(!out){if(!text.trim()){aifMsg('<span style="color:var(--bad)">قراءة الصور والملفات الممسوحة تحتاج الذكاء الاصطناعي، وهو يعمل داخل Claude فقط.</span>');if(btn)btn.disabled=false;return}out=localExtract(text,C.fields);mode='local'}
+ if(!out){let ocr=false;if(!text.trim()&&images.length&&ocrOn()){try{text=await ocrImages(images,m=>aifMsg(ocrLbl(m)));ocr=true}catch(e){}}
+  if(!text.trim()){aifMsg('<span style="color:var(--bad)">لم أستطع قراءة نص الصورة. لقراءة الصور والملفات الممسوحة بدقة فعّل الذكاء الاصطناعي من «الإعدادات ← الذكاء الاصطناعي وقراءة الملفات» بإضافة مفتاح Gemini أو Claude.</span>');if(btn)btn.disabled=false;return}
+  out=localExtract(text,C.fields);mode=ocr?'ocr':'local'}
  const recs=(Array.isArray(out)?out:Array.isArray(out&&out.records)?out.records:[out]).filter(r=>r&&typeof r==='object');
  if(!$('#'+C.f.id)){if(btn)btn.disabled=false;return}
  const over=!!st.meta.aiOverwrite,prev={};let n=0;
@@ -2225,7 +2227,7 @@ async function aiFill(files,auto){
  if(C.kind==='lead')C.f.querySelectorAll('.filled').forEach(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
  const extra=C.kind==='lead'?[]:recs.slice(1).map(r=>{const o={};C.fields.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});return o}).filter(o=>Object.keys(o).length);
  AIF={C,prev,extra};
- const src=mode==='ai'?'بالذكاء الاصطناعي':bigLocal?'قراءة محلية للاستمارات (الملف كبير؛ قُرئ كاملاً)':SAMPLE?'قراءة محلية':'قراءة محلية (الذكاء الاصطناعي يعمل داخل Claude)';
+ const src=mode==='ai'?'بالذكاء الاصطناعي':mode==='ocr'?'بقراءة نص الصورة على الجهاز (راجع الحقول)':bigLocal?'قراءة محلية للاستمارات (الملف كبير؛ قُرئ كاملاً)':SAMPLE?'قراءة محلية':'قراءة محلية (الذكاء الاصطناعي يعمل داخل Claude)';
  aifMsg(`${n?`✓ عُبّئ ${n===1?'حقل واحد':n===2?'حقلان':n+(n<=10?' حقول':' حقلاً')} من الملف، وتُجوهلت بقية البيانات`:'لم أجد في الملف بيانات جديدة لهذا النموذج'} · <small>${esc(src)}</small>${errs.length?`<br><span style="color:var(--bad)">${esc(errs.join(' · '))}</span>`:''}${extra.length?`<br><button type="button" class="btn sm" data-act="aiextra" style="margin-top:6px">${extra.length===1?'إضافة سجل آخر وجدته في الملف':extra.length===2?'إضافة سجلين آخرين وجدتهما في الملف':`إضافة ${extra.length} سجلات أخرى وجدتها في الملف`}</button>`:''}${n?` <button type="button" class="btn sm" data-act="aiundo" style="margin-top:6px">تراجع</button>`:''}`);
  if(btn)btn.disabled=false;
 }
@@ -2385,12 +2387,12 @@ async function fxParse(file){
   R.sheets.push(mkSheet('الشرائح',['الشريحة','النص'],rows));R.text=rows.map(r=>r[1]).join('\n');R.kind='عرض PowerPoint';
  }else if(ext==='pdf'||/pdf/.test(t)){
   let lines=null;try{lines=await pdfLines(buf.slice(0))}catch(e){if(e.message!=='scan')throw e}
-  if(!lines){R.kind='PDF ممسوح ضوئياً';const imgs=await pdfImages(buf,4);try{R.sheets.push(...await aiTables(imgs,'',file.name));R.notes.push('استُخرجت البيانات من صور الصفحات بالذكاء الاصطناعي (أول 4 صفحات)؛ راجعها قبل الاعتماد.')}catch(e){R.notes.push(e.message==='noai'?'الملف صور ممسوحة: قراءتها (OCR) تعمل بالذكاء الاصطناعي داخل Claude فقط.':'تعذّرت قراءة الصور.')}}
+  if(!lines){R.kind='PDF ممسوح ضوئياً';const imgs=await pdfImages(buf,4);try{R.sheets.push(...await aiTables(imgs,'',file.name));R.notes.push('استُخرجت البيانات من صور الصفحات بالذكاء الاصطناعي (أول 4 صفحات)؛ راجعها قبل الاعتماد.')}catch(e){if(ocrOn()){try{R.text=await ocrImages(imgs);const k=genericKV(R.text);if(k)R.sheets.push(k);R.notes.push('قُرئ نص الصفحات الممسوحة على الجهاز (OCR)؛ راجعه، وللدقة الأعلى فعّل الذكاء الاصطناعي من الإعدادات.')}catch(e2){R.notes.push('تعذّرت قراءة الصفحات الممسوحة. فعّل الذكاء الاصطناعي من الإعدادات.')}}else R.notes.push('الملف صور ممسوحة: فعّل الذكاء الاصطناعي أو OCR من الإعدادات لقراءته.')}}
   else{R.text=lines.map(l=>l.map(c=>c.s).join(' | ')).join('\n');R.kind='PDF';
    if(isVisitsText(R.text)){const V=visitSheets(R.text);if(V){R.sheets.push(...V.sheets);R.visitRecs=V.recs;R.kind='PDF: استمارات زيارة إشرافية'}}
    if(!R.sheets.length){const s=pdfGenericTable(lines);if(s)R.sheets.push(s);const k=genericKV(R.text);if(k&&(!s||k.rows.length>=2))R.sheets.push(k)}}
  }else if(/^image\//.test(t)||/^(jpe?g|png|webp|gif|tiff?|bmp|heic|heif)$/.test(ext)){
-  R.kind='صورة';try{R.sheets.push(...await aiTables([await toJpeg(file)],'',file.name));R.notes.push('استُخرجت البيانات من الصورة بالذكاء الاصطناعي؛ راجعها قبل الاعتماد.')}catch(e){R.notes.push(e.message==='noai'?'قراءة الصور (OCR) تعمل بالذكاء الاصطناعي داخل Claude فقط.':'تعذّرت قراءة الصورة.')}
+  R.kind='صورة';try{R.sheets.push(...await aiTables([await toJpeg(file)],'',file.name));R.notes.push('استُخرجت البيانات من الصورة بالذكاء الاصطناعي؛ راجعها قبل الاعتماد.')}catch(e){if(ocrOn()){try{R.text=await ocrImages([await toJpeg(file)]);const k=genericKV(R.text);if(k)R.sheets.push(k);R.notes.push('قُرئ نص الصورة على الجهاز (OCR)؛ راجعه، وللدقة الأعلى فعّل الذكاء الاصطناعي من الإعدادات.')}catch(e2){R.notes.push('تعذّرت قراءة الصورة. فعّل الذكاء الاصطناعي من الإعدادات.')}}else R.notes.push('فعّل الذكاء الاصطناعي أو OCR من الإعدادات لقراءة الصور.')}
  }else if(['html','htm'].includes(ext)||/html/.test(t)){
   const d=new DOMParser().parseFromString(decodeText(buf),'text/html');[...d.querySelectorAll('table')].forEach((tb,i)=>{const s=toSheet('جدول '+(i+1),[...tb.rows].map(r=>[...r.cells].map(c=>c.textContent)));if(s)R.sheets.push(s)});R.text=d.body?d.body.innerText||d.body.textContent:'';R.kind='صفحة HTML';
  }else if(['txt','rtf','md','odt'].includes(ext)||/^text\//.test(t)){
@@ -3400,8 +3402,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-1';
+const APP_VER='2026.12.19-2';
 const CHANGES=[
+ ['2026.12.19-2','الذكاء الاصطناعي داخل البرنامج',['قراءة أي ملف بالذكاء الاصطناعي في التطبيق المثبّت عبر مفتاح Google Gemini أو Claude API من الإعدادات','قراءة نص الصور والملفات الممسوحة على الجهاز (OCR) دون مفتاح']],
  ['2026.12.19-1','فصل المعلمين',['مطابقة أدق للأسماء: لا يُخلط بين معلمَين يشتركان في اسم الأب أو في لقب «الأستاذ» (مثل فهد البلوشي ومحمد الحوسني)','لا تُدمج زيارتان لمعلمَين مختلفين حتى لو تطابق عنوان الدرس']],
  ['2026.12.18-8','دقة عدد الزيارات',['ربط كل استمارة زيارة إشرافية بمعلم واحد فقط (بالرقم الوظيفي ثم الاسم)، فلا تُحسب الزيارة لمعلمين متشابهين في الاسم','جدول عدد الاستمارات لكل معلم في تحليل الزيارات مع فتح كل استمارة من تاريخها']],
  ['2026.12.18-7','تنظيم السجل',['تنظيم أقسام السجل في 7 محاور تربوية متسلسلة من التخطيط إلى التوثيق، في العرض والطباعة','فهرس للسجل المطبوع، وروابط الأعمال المرتبطة بكل محور، وخيار العودة للترتيب الأصلي']],
@@ -3781,6 +3784,66 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.id==='nrdatin'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(!j.sjlNoor)throw 0;const N=NR();let n=0;['preps','tasks','fb'].forEach(k=>(j[k]||[]).forEach(x=>{if(x&&x.id&&!N[k].some(y=>y.id===x.id)){N[k].push(x);n++}}));save();nrRe();toast(`استُورد ${n} سجلاً`)}catch(er){toast('ملف بيانات غير صالح')}}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-nq]')){NRQ=t.value;const b=$('#nrB');if(b){b.innerHTML=nrBody();const i=b.querySelector('[data-nq]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}});
+
+/* ===== محرك الذكاء الاصطناعي داخل البرنامج (خارج Claude) ===== */
+const AIP0={prov:'gemini',key:'',model:'',ocr:'on'};
+const AIP=()=>{try{return{...AIP0,...JSON.parse(LS.get('sjl-ai')||'{}')}}catch(e){return{...AIP0}}};
+const AIM={gemini:['gemini-3.7-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],claude:['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5']};
+const AIPN={gemini:'Google Gemini',claude:'Claude API (Anthropic)',none:'بدون'};
+let CLAUDE_SAMPLE=null,aiTestMsg='';
+const blob64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
+function aiErr(code,msg){const e=new Error(msg||code);e.code=code;return e}
+const aiErrMsg=e=>({auth:'مفتاح الذكاء الاصطناعي غير صحيح أو منتهي. راجعه في الإعدادات.',rate_limited:'تجاوزت حد الاستخدام مؤقتاً، حاول بعد قليل.',model:'اسم النموذج غير متاح لهذا المفتاح. اختر نموذجاً آخر من الإعدادات.',network:'تعذّر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الإنترنت.',image_rejected:'تعذّر قراءة الصورة.'}[e&&e.code]||'تعذّرت القراءة بالذكاء الاصطناعي، حاول مرة أخرى.');
+async function keyCall(prompt,opts={}){
+ const c=AIP();if(!c.key||c.prov==='none')throw aiErr('not_granted');const imgs=opts.images||[];const model=(c.model||AIM[c.prov][0]).trim();
+ try{
+  if(c.prov==='claude'){
+   const content=[];for(const im of imgs)content.push({type:'image',source:{type:'base64',media_type:im.type||'image/jpeg',data:await blob64(im)}});content.push({type:'text',text:prompt});
+   const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:8000,messages:[{role:'user',content}]})});
+   const j=await res.json().catch(()=>({}));if(!res.ok)throw aiErr(res.status===401||res.status===403?'auth':res.status===429||res.status===529?'rate_limited':res.status===404?'model':'api',(j.error&&j.error.message)||String(res.status));
+   return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),truncated:j.stop_reason==='max_tokens'};
+  }
+  const parts=[{text:prompt}];for(const im of imgs)parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await blob64(im)}});
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',signal:opts.signal,headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:8192,...(opts.json?{responseMimeType:'application/json'}:{})}})});
+  const j=await res.json().catch(()=>({}));const em=(j.error&&j.error.message)||String(res.status);
+  if(!res.ok)throw aiErr(res.status===401||res.status===403||/API key/i.test(em)?'auth':res.status===429?'rate_limited':res.status===404?'model':'api',em);
+  const cand=(j.candidates||[])[0]||{};return{text:((cand.content||{}).parts||[]).map(p=>p.text||'').join(''),truncated:cand.finishReason==='MAX_TOKENS'};
+ }catch(e){if(e.name==='AbortError')throw aiErr('cancelled');if(e.code)throw e;throw aiErr('network',e.message)}
+}
+function keySample(){const c=AIP();if(!c.key||c.prov==='none')return null;
+ const f=async(prompt,opts={})=>{const r=await keyCall(prompt,opts);if(opts.onText)try{opts.onText({text:r.text})}catch(e){}return r};
+ f.json=async(prompt,opts={})=>{const r=await keyCall(prompt+'\n\nأعد JSON صالحاً فقط دون أي نص قبله أو بعده.',{...opts,json:true});const t=(r.text||'').replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'').trim();try{return JSON.parse(t)}catch(e){const m=t.match(/[\[{][\s\S]*[\]}]/);if(m)try{return JSON.parse(m[0])}catch(e2){}throw aiErr('api','الرد ليس JSON')}};
+ f.limits=async()=>({images:{maxCount:6}});f.byKey=true;return f}
+function aiRefresh(){if(!CLAUDE_SAMPLE)SAMPLE=keySample()}
+/* قراءة النص من الصور على الجهاز (OCR) — بلا مفتاح */
+async function ocrImages(imgs,onp){
+ if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+ const w=await Tesseract.createWorker(['ara','eng'],1,{logger:m=>{if(onp&&m&&m.status)try{onp(m)}catch(e){}}});
+ let out='';try{for(let i=0;i<imgs.length;i++){const{data}=await w.recognize(imgs[i]);out+=(i?'\n\n':'')+(data&&data.text||'')}}finally{try{await w.terminate()}catch(e){}}
+ return out.replace(/[ \t]+/g,' ').trim();
+}
+const ocrOn=()=>AIP().ocr!=='off';
+const ocrLbl=m=>/load|init/i.test(m.status)?'تنزيل قارئ النص واللغة العربية (أول مرة فقط)…':/recogn/i.test(m.status)?'قراءة النص من الصورة على جهازك… '+Math.round((m.progress||0)*100)+'٪':'جارٍ التجهيز…';
+function aiBox(){
+ const c=AIP(),inC=!!CLAUDE_SAMPLE,src=inC?'Claude (تلقائي داخل Claude)':SAMPLE&&SAMPLE.byKey?AIPN[c.prov]:'غير مفعّل';
+ return`<div class="sec-h"><h2>الذكاء الاصطناعي وقراءة الملفات</h2></div><div class="card setg" id="aiBox">
+ <div class="updh"><span class="updi">✨</span><div><b>الحالة: ${esc(src)}</b><small class="muted">يقرأ الذكاء الاصطناعي أي ملف (PDF، Word، Excel، صور، ملفات ممسوحة) ويعبّئ النماذج والتحليلات.</small></div></div>
+ ${inC?'<p class="muted" style="margin:0;font-size:14px">أنت تستخدم البرنامج داخل Claude، فالذكاء الاصطناعي يعمل تلقائياً دون إعداد. الإعدادات التالية تخص التطبيق المثبّت على الهاتف.</p>':''}
+ <div><b>مزوّد الذكاء الاصطناعي في التطبيق المثبّت</b><select data-aip="prov">${Object.entries(AIPN).map(([k,v])=>`<option value="${k}" ${c.prov===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ ${c.prov!=='none'?`<div><b>مفتاح الاستخدام (API Key)</b><div class="row" style="flex-wrap:nowrap"><input type="password" data-aip="key" dir="ltr" autocomplete="off" placeholder="${c.prov==='gemini'?'AIza…':'sk-ant-…'}" value="${esc(c.key)}" style="flex:1"><button class="btn sm" type="button" data-x="aishow" style="flex:none">إظهار</button></div>
+ <small class="muted" style="display:block;margin-top:6px;font-size:13px">${c.prov==='gemini'?'احصل على مفتاح من Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" dir="ltr">aistudio.google.com/apikey</a>':'احصل على مفتاح من منصة Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" dir="ltr">console.anthropic.com</a>'}</small></div>
+ <div><b>النموذج</b><select data-aip="model">${AIM[c.prov].map(m=>`<option ${(c.model||AIM[c.prov][0])===m?'selected':''}>${m}</option>`).join('')}</select></div>
+ <div class="row"><button class="btn pri" data-x="aitest" ${c.key?'':'disabled'}>اختبار الاتصال</button>${c.key?'<button class="btn" data-x="aiclr">حذف المفتاح</button>':''}<span id="aiTestMsg">${aiTestMsg}</span></div>`:''}
+ <div><b>قراءة الصور بدون مفتاح (OCR على الجهاز)</b><select data-aip="ocr"><option value="on" ${c.ocr!=='off'?'selected':''}>مفعّلة: عند عدم توفر الذكاء الاصطناعي يُقرأ نص الصور والملفات الممسوحة على جهازك</option><option value="off" ${c.ocr==='off'?'selected':''}>معطّلة</option></select><small class="muted" style="display:block;margin-top:6px;font-size:13px">تعمل بالإنترنت أول مرة لتنزيل قارئ اللغة العربية، ودقتها أقل من الذكاء الاصطناعي، فراجع ما تعبّئه.</small></div>
+ <p class="muted" style="margin:0;font-size:13px">🔒 المفتاح يُحفظ على هذا الجهاز فقط، ولا يدخل في النسخ الاحتياطية أو المزامنة. عند القراءة يُرسل الملف إلى المزوّد الذي اخترته فقط.</p></div>`;
+}
+const aiBoxRe=()=>setTimeout(()=>{const b=$('#aiBox');if(b&&b.isConnected)try{b.outerHTML=aiBox()}catch(e){}},0);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.aip)return;const c=AIP();c[t.dataset.aip]=t.value.trim();if(t.dataset.aip==='prov')c.model='';LS.set('sjl-ai',JSON.stringify(c));aiTestMsg='';aiRefresh();if(t.dataset.aip!=='key')aiBoxRe();else{aiBoxRe();toast(c.key?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح')}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
+ if(a==='aishow'){const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'إظهار':'إخفاء'}
+ else if(a==='aiclr'){const c=AIP();c.key='';LS.set('sjl-ai',JSON.stringify(c));aiRefresh();aiTestMsg='';aiBoxRe();toast('حُذف المفتاح')}
+ else if(a==='aitest'){const m=$('#aiTestMsg');m.textContent='جارٍ الاختبار…';try{const s=keySample();const r=await s('أجب بكلمة واحدة: نعم');aiTestMsg=`<b style="color:var(--ok)">✓ يعمل (${esc(AIP().model||AIM[AIP().prov][0])})</b>`;void r}catch(er){aiTestMsg=`<span style="color:var(--bad)">${esc(aiErrMsg(er))}${er.code==='api'||er.code==='model'?' — '+esc(String(er.message).slice(0,120)):''}</span>`}aiBoxRe()}
+});
 
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
