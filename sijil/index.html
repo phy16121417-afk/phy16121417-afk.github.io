@@ -121,6 +121,7 @@ body.ib-on main{padding-bottom:24px}
 <style>
 .rec-top{background:var(--brand);color:#fff;border-radius:22px;padding:20px}
 .rec-top .n{font-size:40px;font-weight:700;line-height:1}
+.vfl{margin:2px}
 .rgrp{margin-top:18px}.rgh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.rgh>div{flex:1;display:grid}.rgh small{color:var(--mut);font-size:12px}.rgh b{font-size:17px}.rgh span:not(.rgn):not(.chip){color:var(--mut);font-size:13px}
 .rgn{flex:none;width:36px;height:36px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
 .rgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rgl a{font-size:13px;text-decoration:none;color:var(--brand);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
@@ -2732,6 +2733,14 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 /* ================= ربط الأقسام ببيانات المعلم ================= */
 const mP=(n,v)=>!!(n&&v)&&String(v).split(/[،,;؛\n\/]+| - /).some(p=>p.trim()&&sameP(p,n));
 const tIdx=n=>(st.teachers||[]).findIndex(t=>t.name&&sameP(t.name,n));
+/* ربط كل استمارة زيارة بمعلم واحد فقط: برقم الملف أولاً ثم بالاسم المطابق ثم بأقرب اسم */
+function vOwner(v){const T=st.teachers||[];const f=String(v.file||fileOf(v.teacher)||'').trim();
+ if(f){const i=T.findIndex(t=>t.file&&String(t.file).trim()===f);if(i>-1)return i}
+ const nm=cleanName(v.teacher);if(!nm)return -1;const N=NORM(nm);let i=T.findIndex(t=>t.name&&NORM(cleanName(t.name))===N);if(i>-1)return i;
+ const a=NTOK(nm);let best=-1,bs=0;T.forEach((t,k)=>{if(!t.name)return;const b=NTOK(t.name),sc=a.filter(w=>b.includes(w)).length;if(sc>=Math.min(2,a.length,b.length)&&sc>bs){bs=sc;best=k}});return best}
+const vKey=v=>{const i=vOwner(v);return i>-1?'t'+i:'n:'+(NORM(cleanName(v.teacher))||'—')};
+const tIdxOf=n=>{const T=st.teachers||[];const i=T.findIndex(t=>t.name===n);return i>-1?i:tIdx(n)};
+function tVisits(n){const ti=tIdxOf(n);return st.visits.map((v,j)=>({...v,_j:j})).filter(v=>ti>-1?vOwner(v)===ti:mP(n,v.teacher))}
 function tcell(c,v){if(c[2]==='teacher'&&v){const i=tIdx(v);if(i>-1)return`<a class="tlink" href="#tp-${i}">${esc(v)}</a>`}return cell(c,v)}
 const byD=(a,b)=>(a.date||'').localeCompare(b.date||'');
 function vAvg(r,ks){const a=(ks||VITEMS.map((x,k)=>k)).map(k=>+r['e'+(k+1)]).filter(n=>n>=1&&n<=5);return a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN}
@@ -2741,7 +2750,7 @@ const perf=m=>isNaN(m)?0:Math.round((5-m)/4*100);
 const LVC=['#1f9d6b','#2bb3c0','#e0a526','#e07a26','#d64545'];
 const STU=[0,1,2,3],TCH=[5,6,7,8,9];
 function tData(n){
- const V=st.visits.map((v,j)=>({...v,_j:j})).filter(v=>mP(n,v.teacher)).sort(byD);
+ const V=tVisits(n).sort(byD);
  const EX=(st.exchange||[]).filter(e=>mP(n,e.visitor)||mP(n,e.host));
  const FO=(st.follow||[]).filter(f=>mP(n,f.teacher));
  const W=(st.works||[]).filter(w=>['teacher','members','team','by','owner','who'].some(k=>mP(n,w[k])));
@@ -2754,7 +2763,7 @@ const distBar=c=>{const n=c.reduce((a,b)=>a+b,0)||1;return`<span class="dist" ti
 const lvChip=m=>isNaN(m)?'<span class="chip">—</span>':`<span class="chip lv" style="--c:${LVC[Math.min(4,Math.max(0,Math.round(m)-1))]}">${esc(lvTxt(m))}</span>`;
 
 function vTList(){
- const T=st.teachers,cnt=n=>st.visits.filter(v=>mP(n,v.teacher)).length,mx=Math.max(1,...T.map(x=>cnt(x.name)));
+ const T=st.teachers,cnt=n=>tVisits(n).length,mx=Math.max(1,...T.map(x=>cnt(x.name)));
  return `<div class="sec-h"><div><a href="#works" class="muted" style="font-size:14px;text-decoration:none">→ المجالات</a><h2 style="margin-top:4px">سجل المعلمين</h2><small class="muted">${T.length} معلماً · ${st.visits.length} زيارة إشرافية</small></div><div class="row"><button class="btn sm" data-x="tsync">ربط الأسماء</button><a class="btn sm" href="#van">تحليل الزيارات</a></div></div>
  ${T.length?`<div class="card"><div style="padding:14px 16px 0"><b>عدد الزيارات لكل معلم</b></div><div class="bars">${T.map(x=>bar(x.name,cnt(x.name),mx,cnt(x.name))).join('')}</div></div>
  <div class="card list" style="margin-top:12px">${T.map((x,i)=>{const D=tData(x.name),R=D.V.filter(v=>v.recs),op=R.filter(v=>v.recStatus!=='نُفّذت').length,A=D.V.filter(v=>!isNaN(vAvg(v)));const last=A.length?vAvg(A[A.length-1]):NaN;return`<a class="item" href="#tp-${i}"><span class="ico">${ICON}</span><span class="t"><b>${esc(x.name)}</b><small>${D.V.length} زيارة · ${D.AC.length} إنجاز · ${R.length} توصية${op?` · ${op} لم تُغلق`:''}</small></span>${A.length?lvChip(last):''}</a>`}).join('')}</div>`:'<div class="card empty">أضف المعلمين أولاً من «بيانات المعلمين» أو استوردهم من البوابة.</div>'}`;
@@ -2797,14 +2806,14 @@ let VAF={t:'',y:'',ty:''},vanAI='';
 const QTH=[['التخطيط والإعداد',/تخطيط|خطه|اعداد|تحضير|اهداف/],['الإدارة الصفية',/اداره الصف|الاداره الصفيه|انضباط|اداره الوقت|توزيع الوقت|ضبط/],['استراتيجيات التدريس',/استراتيجي|طرائق|طريقه|تعلم نشط|تعاوني|مجموعات/],['التقويم والتغذية الراجعة',/تقويم|تغذيه راجعه|اسئله|اختبار|قياس/],['مهارات التفكير والتعلم',/تفكير|مهارات|حل المشكلات|ابداع|استقصاء/],['مراعاة الفروق الفردية',/فروق|ذوي|دمج|علاجي|اثرائي|متفاوت|مستويات/],['مصادر التعلم والتقنية',/مصادر|وسائل|وسيله|تقنيه|رقمي|مختبر|عرض|سبوره|منصه/],['تفاعل الطلبة ومشاركتهم',/تفاعل|مشاركه|دافعيه|انتباه|حماس/],['القيم والهوية',/قيم|هويه|سلوك|اخلاق/],['بيئة التعلم والسلامة',/سلامه|نظافه|امن|بيئه/],['ربط التعلم بالواقع',/واقع|حياه|ربط|تطبيقات/],['التحصيل والتقدم الدراسي',/تحصيل|تقدم|نتائج|مستوي الطلبه/]];
 const CAUSE=/بسبب|لعدم|نتيجه|لقله|ضعف|عدم|قله|غياب|قصور|محدوديه|لان |يعود/;
 const sents=t=>String(t||'').split(/\n|•|؛|\.(?=\s|$)|- /).map(s=>s.replace(/^[\s\-–•*\d.)]+/,'').trim()).filter(s=>s.length>8);
-function vanData(){let V=st.visits.map((v,j)=>({...v,_j:j}));if(VAF.t)V=V.filter(v=>mP(VAF.t,v.teacher));if(VAF.y)V=V.filter(v=>acYear(v.date)===VAF.y);if(VAF.ty)V=V.filter(v=>v.type===VAF.ty);return V.sort(byD)}
+function vanData(){let V=st.visits.map((v,j)=>({...v,_j:j}));if(VAF.t){const ti=tIdxOf(VAF.t);V=V.filter(v=>ti>-1?vOwner(v)===ti:mP(VAF.t,v.teacher))}if(VAF.y)V=V.filter(v=>acYear(v.date)===VAF.y);if(VAF.ty)V=V.filter(v=>v.type===VAF.ty);return V.sort(byD)}
 function vanCalc(){
  const V=vanData(),A=V.filter(v=>!isNaN(vAvg(v))),IS=itemStats(V),all=[0,0,0,0,0];IS.forEach(s=>s.c.forEach((x,i)=>all[i]+=x));const tot=all.reduce((a,b)=>a+b,0);
  const mAll=tot?all.reduce((s,x,i)=>s+x*(i+1),0)/tot:NaN;
- const names=[];V.forEach(v=>{if(v.teacher&&!names.some(n=>sameP(n,v.teacher)))names.push(v.teacher)});
- const T=st.teachers||[],cov=T.length?T.filter(t=>names.some(n=>sameP(n,t.name))).length:0;
+ const KG={};V.forEach(v=>{if(!String(v.teacher||'').trim()&&!v.file)return;const k=vKey(v);(KG[k]=KG[k]||[]).push(v)});const lab=k=>k[0]==='t'?st.teachers[+k.slice(1)].name:(cleanName(KG[k][0].teacher)||'غير محدد');
+ const names=Object.keys(KG).map(lab);const T=st.teachers||[],cov=Object.keys(KG).filter(k=>k[0]==='t').length;
  const grp=(f)=>{const g={};V.forEach(v=>{const k=f(v)||'غير محدد';(g[k]=g[k]||[]).push(v)});return g};
- const byM=grp(v=>(v.date||'').slice(0,7)),byT=grp(v=>v.type),byP={};names.forEach(n=>byP[n]=V.filter(v=>sameP(n,v.teacher)));
+ const byM=grp(v=>(v.date||'').slice(0,7)),byT=grp(v=>v.type),byP={};Object.keys(KG).sort((a,b)=>KG[b].length-KG[a].length).forEach(k=>byP[lab(k)]=KG[k]);
  const th=k=>QTH.map(([l,re])=>{const S=[];V.forEach(v=>sents(v[k]).forEach(s=>{if(re.test(NORM(s)))S.push(s)}));return{l,n:S.length,S}}).filter(x=>x.n).sort((a,b)=>b.n-a.n);
  const good=th('good'),dev=th('dev');
  const causes=[];V.forEach(v=>sents(v.dev).concat(sents(v.notes)).forEach(s=>{if(CAUSE.test(NORM(s))&&!causes.includes(s))causes.push(s)}));
@@ -2829,7 +2838,8 @@ function vanBody(P){
  h+=card(`${P?'<h4>توزيع مستويات الأداء في كل البنود</h4>':'<div class="pad0"><b>توزيع مستويات الأداء في كل البنود</b></div>'}${bars_(LV5.map((l,i)=>[l,pct(D.all[i],D.tot),`${D.all[i]} (${pct(D.all[i],D.tot)}٪)`]))}`);
  const mk=Object.keys(D.byM).sort();
  h+=`<div class="${P?'':'g2'}">`+card(`${P?'<h4>الزيارات حسب الشهر</h4>':'<div class="pad0"><b>الزيارات حسب الشهر</b></div>'}${bars_(mk.map(m=>[monL(m),D.byM[m].length,String(D.byM[m].length),Math.max(...mk.map(x=>D.byM[x].length))]))}`)+card(`${P?'<h4>الزيارات حسب النوع</h4>':'<div class="pad0"><b>الزيارات حسب النوع</b></div>'}${bars_(Object.entries(D.byT).map(([t,L])=>[t,L.length,String(L.length),V.length]))}`)+'</div>';
- if(!VAF.t)h+=card(`${P?'<h4>الزيارات ومتوسط الأداء لكل معلم</h4>':'<div class="pad0"><b>الزيارات ومتوسط الأداء لكل معلم</b></div>'}${bars_(Object.entries(D.byP).map(([n,L])=>{const m=avg(L.map(v=>vAvg(v)));return[n,L.length,`${L.length} زيارة · ${lvTxt(m)}`,Math.max(...Object.values(D.byP).map(x=>x.length))]}))}`);
+ if(!VAF.t||Object.keys(D.byP).length){const E=Object.entries(D.byP),noT=V.filter(v=>!String(v.teacher||'').trim()&&!v.file).length;
+  h+=card(`${P?'<h4>عدد استمارات الزيارة الإشرافية لكل معلم</h4>':'<div class="pad0"><b>عدد استمارات الزيارة الإشرافية لكل معلم</b><br><small class="muted">كل استمارة تُحسب مرة واحدة لمعلمها (بالرقم الوظيفي أو الاسم). اضغط التاريخ لفتح الاستمارة.</small></div>'}<div class="scroll"><table class="grid"><thead><tr><th>المعلم</th><th>عدد الاستمارات</th><th>الاستمارات</th><th>متوسط الأداء</th></tr></thead><tbody>${E.map(([n,L])=>{const S=[...L].sort(byD);return`<tr><td>${P?esc(n):tcell(['t','','teacher'],n)}</td><td class="c"><b>${L.length}</b></td><td>${S.map((v,k)=>P?esc((v.vno?'رقم '+v.vno+' · ':'')+(v.date||'')):`<button class="achip vfl" data-act="vform" data-i="${v._j}" title="${esc(v.lesson||'')}">📄 ${esc((v.vno?'#'+v.vno+' · ':'')+(v.date||'بدون تاريخ'))}</button>`).join(P?'، ':'')}</td><td>${esc(lvTxt(avg(L.map(v=>vAvg(v)))))}</td></tr>`}).join('')}<tr><th>المجموع</th><th class="c">${E.reduce((a,[n,L])=>a+L.length,0)}${noT?` <small>(+${noT} بلا اسم معلم)</small>`:''}</th><th colspan="2">${V.length} استمارة في التصفية الحالية</th></tr></tbody></table></div>`)}
  if(A.length)h+=P?`<h4>مستوى كل بند من بنود التقويم</h4><table><thead><tr><th>البند</th><th>المتوسط</th><th>التوزيع</th><th>عدد التقويمات</th></tr></thead><tbody>${IS.filter(s=>s.n).map(s=>`<tr><td>${s.k+1}. ${esc(s.t)}</td><td>${esc(lvTxt(s.m))}</td><td>${s.c.map((x,i)=>x?LV5[i]+' '+x:'').filter(Boolean).join('، ')}</td><td>${s.n}</td></tr>`).join('')}</tbody></table>`:card(`<div class="pad0"><b>مستوى كل بند من بنود التقويم</b></div><div class="irows">${IS.filter(s=>s.n).map(s=>`<div class="irow"><span class="it">${s.k+1}. ${esc(s.t)}</span><span class="iv">${lvChip(s.m)}${distBar(s.c)}<small class="muted">${s.n}</small></span></div>`).join('')}</div>${P?'':`<div class="lgd">${LV5.map((l,i)=>`<span><i style="background:${LVC[i]}"></i>${l}</span>`).join('')}</div>`}`);
  else h+=card('<p class="vnote muted">لا تحتوي الزيارات على تقويم البنود (1–5)، فلا يمكن حساب مستويات الأداء.</p>');
  /* 2. النوعي */
@@ -3388,8 +3398,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.18-7';
+const APP_VER='2026.12.18-8';
 const CHANGES=[
+ ['2026.12.18-8','دقة عدد الزيارات',['ربط كل استمارة زيارة إشرافية بمعلم واحد فقط (بالرقم الوظيفي ثم الاسم)، فلا تُحسب الزيارة لمعلمين متشابهين في الاسم','جدول عدد الاستمارات لكل معلم في تحليل الزيارات مع فتح كل استمارة من تاريخها']],
  ['2026.12.18-7','تنظيم السجل',['تنظيم أقسام السجل في 7 محاور تربوية متسلسلة من التخطيط إلى التوثيق، في العرض والطباعة','فهرس للسجل المطبوع، وروابط الأعمال المرتبطة بكل محور، وخيار العودة للترتيب الأصلي']],
  ['2026.12.18-6','منصة نور',['قسم «منصة نور»: لوحة تحكم، المعلمون، متابعة التحضير وتحليله وفق 10 معايير، التغذية الراجعة، المهام وتنبيهات التأخير، التقارير PDF وExcel، 8 قوالب','الاستيراد من ملفات نور والإدخال اليدوي، مع طبقة جاهزة للربط الرسمي مستقبلاً']],
  ['2026.12.18-5','تحديثات البرنامج',['قسم «تحديثات البرنامج» في الإعدادات: التحقق من التحديثات وتثبيتها وسجل ما الجديد','إصلاح التحديث العالق بإعادة التحميل الكامل دون المساس بالبيانات']],
@@ -3450,7 +3461,7 @@ const tStat=t=>tLate(t)?'متأخرة':t.status||'جديدة';
 function nrTeachers(){const L=[];const add=n=>{n=(n||'').trim();if(n&&!L.some(x=>sameP(x,n)))L.push(n)};(st.teachers||[]).forEach(t=>add(t.name));const N=NR();N.preps.forEach(p=>add(p.teacher));N.tasks.forEach(p=>add(p.teacher));N.fb.forEach(p=>add(p.teacher));return L}
 function nrAddTeachers(){if(st.meta.autoT==='off')return 0;const N=NR();let n=0;[...N.preps,...N.tasks,...N.fb].forEach(r=>{if(r._demo)return;const nm=cleanName(r.teacher);if(NTOK(nm).length<2||(st.lead.name&&sameP(nm,st.lead.name)))return;if(!(st.teachers||[]).some(t=>t.name&&sameP(t.name,nm))){st.teachers.push({name:nm});n++}});return n}
 function nrStats(name){
- const N=NR(),f=r=>!name||sameP(r.teacher||'',name);const P=N.preps.filter(f),T=N.tasks.filter(f),F=N.fb.filter(f),V=st.visits.filter(v=>!name||mP(name,v.teacher));
+ const N=NR(),f=r=>!name||sameP(r.teacher||'',name);const P=N.preps.filter(f),T=N.tasks.filter(f),F=N.fb.filter(f),V=name?tVisits(name):st.visits;
  const pc=P.filter(p=>p.status==='مكتمل').length,td=T.filter(t=>t.status==='منجزة').length,tl=T.filter(tLate).length;
  const R=[...F.filter(x=>x.recs).map(x=>x.recStatus==='نُفّذت'),...V.filter(v=>v.recs).map(v=>v.recStatus==='نُفّذت')];const ri=R.filter(Boolean).length;
  const parts=[P.length?pc/P.length:null,T.length?td/T.length:null,R.length?ri/R.length:null].filter(x=>x!=null);
