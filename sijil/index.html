@@ -365,7 +365,9 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .fxgrid td[contenteditable]{min-width:90px;max-width:320px;white-space:pre-wrap;outline:none}
 .fxgrid td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--acc);background:var(--card)}
 .fxf{flex-wrap:wrap}.fxfi{display:flex;gap:10px}
-.paper .fxp{margin-bottom:8px}.paper .fxp thead{display:table-header-group}
+.paper .fxp{margin-bottom:8px}
+.paper .pdph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paper .pdph figure{margin:0;border:1px solid #c9d6d9;border-radius:6px;overflow:hidden;page-break-inside:avoid;height:200px;display:flex;align-items:center;justify-content:center;background:#f6f9fa}.paper .pdph img{max-width:100%;max-height:100%;object-fit:contain}
+.pdrb{min-height:32px;white-space:nowrap}.pdrb.ok{border-color:var(--ok);color:var(--ok)}.paper .fxp thead{display:table-header-group}
 </style>
 <style>
 .irows{padding:8px 16px 4px}.irow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.irow:last-child{border:0}.irow .iv{display:flex;align-items:center;gap:10px}.irow .dist{flex:1}
@@ -794,6 +796,7 @@ function vSection(id){
  if(s.imp)h+=`<a class="btn" href="#import" data-imp="${s.imp}">استيراد من البوابة</a>`;
  if(id==='exchange')h+=`<button class="btn" data-act="autoex">توليد جدول تلقائي</button>`;
  if(id==='visits')h+=`<a class="btn" href="#van">📊 تحليل الزيارات</a>`;
+ if(id==='pd'&&st.pd.length)h+=`<button class="btn" data-x="pdall" data-v="pdf">تقارير التنفيذ PDF</button><button class="btn" data-x="pdall" data-v="print">🖨️ طباعة التقارير</button>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist">ملفات المعلمين</a>`;
  h+=`</div>`;
  if(s.cols&&!ATT.includes(id))h+=`<label class="drop vdrop" id="sdrop" data-s="${id}"><input type="file" id="sfile" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.csv,.pptx,.txt,image/*,application/pdf"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>يقرأ البرنامج الملف ويعبّئ النموذج بالبيانات المطلوبة فقط (PDF، Word، Excel، PowerPoint، صور)</small></label>`;
@@ -806,7 +809,7 @@ function vSection(id){
   h+=`<div class="card" style="margin-bottom:12px"><div style="padding:16px 16px 0"><b>نسبة النجاح حسب الشعبة</b></div><div class="bars">${rows.map(r=>{const p=Math.max(0,Math.min(100,parseFloat(r.pass)||0));return`<div class="r"><span>${esc(r.cls)} ${r.subject?'<small class="muted">'+esc(r.subject)+'</small>':''}</span><span class="tr"><i style="width:${p}%"></i></span><b>${p}٪</b></div>`}).join('')}</div></div>`;
  }
  if(!rows.length)return h+`<div class="card empty">لا توجد بيانات بعد. اضغط «إضافة»${s.imp?' أو استورد ملفاً من البوابة':''}.</div>`;
- h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${tcolsOf(s).map(c=>`<th>${esc(c[1])}</th>`).join('')}${id==='visits'?'<th>التقويم</th><th>جوانب الأداء والتوصيات</th>':''}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${tcolsOf(s).map(c=>`<td>${tcell(c,r[c[0]])}</td>`).join('')}${id==='visits'?`<td>${esc(evalSum(r))}</td><td>${vBlocks(r)}</td>`:''}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='visits'?`<button data-act="vform" data-i="${i}" aria-label="عرض الاستمارة" title="عرض الاستمارة">📄</button>`:''}${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+ h+=`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${tcolsOf(s).map(c=>`<th>${esc(c[1])}</th>`).join('')}${id==='visits'?'<th>التقويم</th><th>جوانب الأداء والتوصيات</th>':''}${ATT.includes(id)?'<th>المرفقات</th>':''}<th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${tcolsOf(s).map(c=>`<td>${tcell(c,r[c[0]])}</td>`).join('')}${id==='visits'?`<td>${esc(evalSum(r))}</td><td>${vBlocks(r)}</td>`:''}${ATT.includes(id)?`<td>${(r.att||[]).length?`<div class="atts">${(r.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}</div>`:''}</td>`:''}<td class="acts">${id==='visits'?`<button data-act="vform" data-i="${i}" aria-label="عرض الاستمارة" title="عرض الاستمارة">📄</button>`:''}${id==='teachers'?`<a href="#tp-${i}" class="btn sm" style="min-height:32px">السجل</a>`:''}${id==='pd'?`<button class="btn sm pdrb ${repFill(r)?'ok':''}" data-x="pdrep" data-i="${i}" title="تقرير تنفيذ البرنامج">📋 ${repFill(r)?'التقرير':'تقرير التنفيذ'}</button>`:''}<button data-act="edit" data-s="${id}" data-i="${i}" aria-label="تعديل">✎</button><button data-act="del" data-s="${id}" data-i="${i}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`;
  return h;
 }
 
@@ -3260,6 +3263,90 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 document.addEventListener('click',e=>{const b=e.target.closest('.tpb');if(b){e.preventDefault();const sp=b.parentElement,inp=b.closest('label').querySelector('input[data-tin]');inp.value=b.textContent;inp.dispatchEvent(new Event('input',{bubbles:true}));sp.innerHTML='';return}
  const x=e.target.closest('[data-x=tadd]');if(x){const t=st.teachers[+x.dataset.i];if(!t)return;const s=x.dataset.s;editRow(s,null,null,s==='docs'?{who:t.name}:s==='exchange'?{visitor:t.name}:{teacher:t.name});setTimeout(()=>{const f=$('#rowForm');if(f)tFileSync(f,'name')},0);return}
  const y=e.target.closest('[data-x=tsync]');if(y){const n=autoTeachers(true);if(n)save();render();toast(n?`أُضيف ${n} معلماً من الزيارات وارتبطت بياناتهم`:'كل الأسماء مرتبطة بملفات المعلمين')}});
+
+/* ===== تقرير تنفيذ برنامج الإنماء المهني ===== */
+const PDR=[['place','مكان التنفيذ'],['dur','المدة / عدد الحصص'],['n','عدد الحضور','number'],['sat','نسبة رضا المشاركين (٪)','number'],
+ ['goals','أهداف البرنامج','area'],['axes','محاور البرنامج ومحتواه','area'],['steps','إجراءات التنفيذ','area'],['strat','الاستراتيجيات والأساليب والوسائل المستخدمة','area'],
+ ['att','كشف الحضور (اسم في كل سطر)','area'],['strong','نقاط القوة','area'],['chal','التحديات وطرق معالجتها','area'],['impact','الأثر المتوقع وآلية المتابعة','area'],['recs','التوصيات','area']];
+const PDPRE={
+ 'مشغل تربوي':{steps:'1. تحديد الاحتياج التدريبي من نتائج الزيارات الإشرافية\n2. إعداد المادة التدريبية والأنشطة\n3. الإعلان عن المشغل وتحديد الموعد والفئة المستهدفة\n4. تنفيذ المشغل وفق الخطة الزمنية\n5. تقويم المشغل بأداة قياس رضا المشاركين\n6. متابعة انتقال أثر التدريب داخل الصف',strat:'العرض التقديمي، التعلم التعاوني، العصف الذهني، النمذجة، ورش العمل التطبيقية، أوراق العمل'},
+ 'درس تطبيقي':{steps:'1. اختيار الدرس والمهارة المستهدفة\n2. التخطيط المشترك للدرس مع المعلمين\n3. لقاء قبلي لتوضيح أهداف الملاحظة وأداتها\n4. تنفيذ الدرس بحضور المعلمين\n5. جلسة نقاش بعدية لتحليل الممارسات\n6. الاتفاق على تطبيق الممارسات في الصفوف ومتابعتها',strat:'التعلم النشط، الأسئلة الصفية المتدرجة، التعلم التعاوني، التقويم التكويني، توظيف التقنية'},
+ 'نشرة تربوية':{steps:'1. تحديد موضوع النشرة وفق احتياج المعلمين\n2. جمع المادة العلمية من مصادر موثوقة\n3. إعداد النشرة وتصميمها\n4. توزيعها على المعلمين ورقياً أو إلكترونياً\n5. مناقشة محتواها في اجتماع القسم\n6. متابعة توظيف ما ورد فيها',strat:'القراءة الموجهة، النقاش في اجتماع القسم، المنصات الإلكترونية'},
+ 'قراءة موجّهة':{steps:'1. اختيار المادة القرائية المناسبة\n2. توزيعها على المعلمين مع أسئلة موجهة\n3. لقاء نقاشي لتبادل الأفكار\n4. استخلاص الممارسات القابلة للتطبيق\n5. متابعة التطبيق في الصفوف',strat:'القراءة الموجهة، الحوار والمناقشة، خرائط المفاهيم'},
+ 'ورشة تدريبية':{steps:'1. تحديد الاحتياج وأهداف الورشة\n2. إعداد الأنشطة التطبيقية والمواد\n3. تنفيذ الورشة في مجموعات عمل\n4. عرض منتجات المجموعات ومناقشتها\n5. تقويم الورشة ومتابعة الأثر',strat:'العمل في مجموعات، التطبيق العملي، العرض والمناقشة، أوراق العمل'},
+ 'حلقة نقاشية':{steps:'1. تحديد قضية الحلقة النقاشية\n2. إعداد ورقة عمل ومحاور للنقاش\n3. إدارة الحوار وتوزيع الأدوار\n4. تلخيص المخرجات والاتفاقات\n5. متابعة تنفيذ ما اتُّفق عليه',strat:'الحوار والمناقشة، العصف الذهني، دراسة الحالة'}};
+const repFill=r=>{const p=r.rep||{};return PDR.filter(([k])=>String(p[k]||'').trim()).length};
+let pdRepURLs=[];
+async function pdPhotos(r){pdRepURLs.forEach(u=>URL.revokeObjectURL(u));pdRepURLs=[];const out=[];for(const a of (r.att||[])){if(!isImg(a))continue;try{const x=await idb.get('att:'+a.id);if(x&&x.blob){const u=URL.createObjectURL(x.blob);pdRepURLs.push(u);out.push({u,n:a.name})}}catch(e){}}return out}
+function pdReport(r,ph){
+ const p=r.rep||{},m=st.meta,T=v=>v?esc(v):'<span class="none">—</span>',B=(t,v)=>String(v||'').trim()?`<h3>${t}</h3><div class="vb" style="white-space:pre-line">${esc(v)}</div>`:'';
+ const names=String(p.att||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ return `<div class="pdr">${printHead('تقرير تنفيذ برنامج إنماء مهني')}
+ <table><tbody><tr><th style="width:22%">عنوان البرنامج</th><td colspan="3"><b>${T(r.title)}</b></td></tr>
+ <tr><th>نوع البرنامج</th><td>${T(r.kind)}</td><th style="width:22%">التاريخ</th><td>${T(r.date)}</td></tr>
+ <tr><th>المنفّذ</th><td>${T(r.by)}</td><th>الفئة المستهدفة</th><td>${T(r.target)}</td></tr>
+ <tr><th>مكان التنفيذ</th><td>${T(p.place)}</td><th>المدة</th><td>${T(p.dur)}</td></tr>
+ <tr><th>عدد الحضور</th><td>${T(p.n||(names.length?String(names.length):''))}</td><th>نسبة رضا المشاركين</th><td>${p.sat?esc(p.sat)+'٪':'<span class="none">—</span>'}</td></tr>
+ ${m.subject||m.field?`<tr><th>المجال / المادة</th><td colspan="3">${esc([m.field,m.subject].filter(Boolean).join(' / '))}</td></tr>`:''}</tbody></table>
+ ${B('أهداف البرنامج',p.goals)}${B('محاور البرنامج ومحتواه',p.axes)}${B('إجراءات التنفيذ',p.steps)}${B('الاستراتيجيات والأساليب والوسائل',p.strat)}
+ ${p.strong||p.chal||p.sat?`<h3>تقويم البرنامج</h3><table><tbody>${p.sat?`<tr><th style="width:22%">رضا المشاركين</th><td><div style="height:12px;background:#e5eef0;border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(100,+p.sat||0))}%;background:#0e5363"></div></div> ${esc(p.sat)}٪</td></tr>`:''}${p.strong?`<tr><th>نقاط القوة</th><td style="white-space:pre-line">${esc(p.strong)}</td></tr>`:''}${p.chal?`<tr><th>التحديات ومعالجتها</th><td style="white-space:pre-line">${esc(p.chal)}</td></tr>`:''}</tbody></table>`:''}
+ ${B('الأثر المتوقع وآلية المتابعة',p.impact)}${B('التوصيات',p.recs)}
+ ${names.length?`<h3>كشف الحضور</h3><table><thead><tr><th style="width:8%">م</th><th>الاسم</th><th style="width:30%">التوقيع</th></tr></thead><tbody>${names.map((n,i)=>`<tr><td class="c">${i+1}</td><td>${esc(n)}</td><td></td></tr>`).join('')}</tbody></table>`:''}
+ ${ph&&ph.length?`<h3>التوثيق بالصور</h3><div class="pdph">${ph.map(x=>`<figure><img src="${x.u}" alt=""></figure>`).join('')}</div>`:''}
+ ${printSig()}</div>`;
+}
+function pdEdit(i){
+ const r=st.pd[i];if(!r)return;const p=r.rep||{};FA={keep:[...(r.att||[])],add:[],drop:[]};
+ const f=([k,l,t])=>t==='area'?`<label class="full">${esc(l)}<textarea name="${k}" rows="${k==='att'?5:3}">${esc(p[k]||'')}</textarea>${k==='att'&&st.teachers.length?'<button type="button" class="btn sm" data-x="pdallt" style="margin-top:6px;justify-self:start">إضافة كل المعلمين</button>':''}</label>`:`<label>${esc(l)}<input name="${k}" ${t==='number'?'type="number" inputmode="numeric" min="0"':''} value="${esc(p[k]||'')}"></label>`;
+ open(`<div class="h"><h3>تقرير تنفيذ: ${esc(r.title||r.kind||'برنامج')}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
+ <form class="form" id="pdForm" data-i="${i}"><div class="full muted" style="font-size:13px">${esc([r.kind,r.date,r.by&&('المنفّذ: '+r.by),r.target&&('الفئة: '+r.target)].filter(Boolean).join(' · '))}</div>
+ <div class="full row">${PDPRE[r.kind]?'<button type="button" class="btn sm" data-x="pdpre">تعبئة الإجراءات والاستراتيجيات النموذجية</button>':''}${SAMPLE?'<button type="button" class="btn sm" data-x="pdai">✨ مسودة بالذكاء الاصطناعي</button>':''}</div>
+ ${PDR.map(f).join('')}
+ <div class="full"><b style="font-size:14px;color:var(--mut)">التوثيق: صور التنفيذ والشهادات والملفات</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,.pdf,.docx,.pptx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>
+ </form><div class="f"><button class="btn pri" data-x="pdsave" data-v="view">حفظ وعرض التقرير</button><button class="btn" data-x="pdsave">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);attList();
+}
+async function pdSave(btn,view){
+ const f=$('#pdForm');if(!f)return;const i=+f.dataset.i,r=st.pd[i];if(!r)return;const p={};PDR.forEach(([k])=>{const v=(f.elements[k].value||'').trim();if(v)p[k]=v});
+ btn.disabled=true;const att=await storeAtts();r.rep=p;if(att.length)r.att=att;else delete r.att;save();close();toast('حُفظ التقرير');render();if(view)pdView(i);
+}
+async function pdView(i){
+ const r=st.pd[i];if(!r)return;const ph=await pdPhotos(r);
+ open(`<div class="h"><h3>تقرير تنفيذ البرنامج</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 12px;overflow-x:auto"><article class="paper" dir="rtl" style="min-width:600px;--ps:${+st.meta.pSize||11}px">${pdReport(r,ph)}</article></div>
+ <div class="f" style="margin-top:12px"><button class="btn pri" data-x="pdpdf" data-i="${i}">حفظ PDF</button><button class="btn" data-x="pdprint" data-i="${i}">🖨️ طباعة</button><button class="btn" data-x="pdedit" data-i="${i}">تعديل</button></div>`);
+}
+function pdPrintHTML(body){
+ const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
+ const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير تنفيذ</title><style>body{margin:0;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#111}${cssOf()}.paper{box-shadow:none;max-width:none;margin:0;padding:0}@page{size:A4;margin:12mm}.pdr{page-break-after:always}.pdr:last-child{page-break-after:auto}</style></head><body><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px">${body}</article></body></html>`);d.close();
+ const go=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('تعذّرت الطباعة؛ استخدم «حفظ PDF»')}setTimeout(()=>fr.remove(),60000)};
+ const imgs=[...d.images];Promise.all(imgs.map(im=>im.complete?1:new Promise(ok=>{im.onload=im.onerror=ok}))).then(()=>setTimeout(go,300));
+}
+async function pdAll(kind){
+ const L=st.pd.map((r,i)=>[r,i]).filter(([r])=>repFill(r));if(!L.length){toast('لا توجد تقارير تنفيذ بعد. اضغط «📋 تقرير» بجانب أي برنامج');return}
+ let body='';for(const [r] of L)body+=pdReport(r,await pdPhotos(r));
+ if(kind==='print')pdPrintHTML(body);else doPdf(body.replace(/<div class="pdr">/g,(x,o)=>o?'<div class="pdr" style="page-break-before:always">':x),'تقارير تنفيذ برامج الإنماء المهني.pdf');
+}
+async function pdAI(btn){
+ const f=$('#pdForm');if(!f||!SAMPLE)return;const r=st.pd[+f.dataset.i];btn.disabled=true;btn.textContent='جارٍ الكتابة…';
+ const keys=['goals','axes','steps','strat','strong','chal','impact','recs'];
+ const prompt=`أنت معلم أول خبير في سلطنة عُمان. اكتب مسودة تقرير تنفيذ لبرنامج إنماء مهني بالعربية الفصحى، موجزة وعملية.
+البرنامج: ${r.title||''} | النوع: ${r.kind||''} | الفئة المستهدفة: ${r.target||''} | المادة: ${st.meta.subject||''}
+${f.elements.axes.value?'المحاور المكتوبة: '+f.elements.axes.value:''}
+أعد JSON فقط بالمفاتيح: ${keys.join(', ')}، وكل قيمة نص قصير بنقاط مرقمة مفصولة بسطر جديد (3 إلى 5 نقاط). لا تذكر أرقاماً أو أسماء أو نتائج غير معطاة.`;
+ try{const res=await SAMPLE(prompt,{cache:false});const m=(res.text||'').match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):{};let n=0;keys.forEach(k=>{if(j[k]&&!f.elements[k].value.trim()){f.elements[k].value=String(j[k]).trim();n++}});toast(n?`كُتبت ${n} حقول، راجعها قبل الحفظ`:'الحقول مكتوبة مسبقاً')}
+ catch(e){toast('تعذّرت الكتابة الآن')}btn.disabled=false;btn.textContent='✨ مسودة بالذكاء الاصطناعي';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,i=+b.dataset.i;
+ if(a==='pdrep'){const r=st.pd[i];if(!r)return;repFill(r)?pdView(i):pdEdit(i)}
+ else if(a==='pdedit')pdEdit(i);
+ else if(a==='pdsave')pdSave(b,b.dataset.v==='view');
+ else if(a==='pdpdf'){const r=st.pd[i];pdPhotos(r).then(ph=>doPdf(pdReport(r,ph),('تقرير تنفيذ '+(r.title||r.kind||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,60)+'.pdf'))}
+ else if(a==='pdprint'){const r=st.pd[i];pdPhotos(r).then(ph=>pdPrintHTML(pdReport(r,ph)))}
+ else if(a==='pdall')pdAll(b.dataset.v);
+ else if(a==='pdpre'){const f=$('#pdForm'),p=PDPRE[st.pd[+f.dataset.i].kind];if(!p)return;['steps','strat'].forEach(k=>{if(!f.elements[k].value.trim())f.elements[k].value=p[k]});toast('عُبّئت؛ عدّلها بما يناسب')}
+ else if(a==='pdai')pdAI(b);
+ else if(a==='pdallt'){const t=$('#pdForm').elements.att;const cur=t.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);st.teachers.forEach(x=>{if(x.name&&!cur.some(c=>sameP(c,x.name)))cur.push(x.name)});t.value=cur.join('\n');const n=$('#pdForm').elements.n;if(n&&!n.value)n.value=cur.length}
+});
 
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
