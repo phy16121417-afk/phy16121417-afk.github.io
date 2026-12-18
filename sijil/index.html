@@ -734,8 +734,10 @@ const PHOTO_OK=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u|
 function yearsSince(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');if(!m)return null;const a=new Date(+m[1],+m[2]-1,+m[3]),n=new Date();let y=n.getFullYear()-a.getFullYear();if(n<new Date(n.getFullYear(),a.getMonth(),a.getDate()))y--;return y>=0?y:null}
 const yrTxt=n=>n==null?'':n===0?'أقل من سنة':n===1?'سنة واحدة':n===2?'سنتان':n<=10?n+' سنوات':n+' سنة';
 /* مطابقة مرنة للأسماء: يكفي اشتراك كلمتين (أو كلمة واحدة إن كان الاسم المكتوب كلمة واحدة) */
-const NTOK=s=>NORM(s).split(' ').filter(w=>w.length>2&&!/^(بن|بنت|ابن)$/.test(w)).map(w=>w.replace(/^ال/,''));
-const sameP=(a,b)=>{const x=NTOK(a),y=NTOK(b);if(!x.length||!y.length)return false;return x.filter(w=>y.includes(w)).length>=Math.min(2,x.length,y.length)};
+const NSTOP=/^(بن|بنت|ابن|ابنه|استاذ|استاذه|الاستاذ|الاستاذه|معلم|معلمه|المعلم|المعلمه|السيد|السيده|الشيخ|الدكتور|الدكتوره|د|ا|م|ق|اخصائي|اخصائيه)$/;
+const NTOK=s=>NORM(String(s||'').replace(/[\d٠-٩]+/g,' ').replace(/[.\-–_|/\\()]+/g,' ')).replace(/عبد\s+ال/g,'عبدال').split(' ').filter(w=>w&&!NSTOP.test(w)).map(w=>w.replace(/^ال(?=..)/,'')).filter(w=>w.length>1&&!NSTOP.test(w));
+/* نفس الشخص: الاسم الأول متطابق، وكل أجزاء الاسم الأقصر موجودة بالترتيب في الأطول (مثل: يعرب الزعابي = يعرب بن راشد الزعابي) */
+const sameP=(a,b)=>{let x=NTOK(a),y=NTOK(b);if(!x.length||!y.length||x[0]!==y[0])return false;if(x.length>y.length)[x,y]=[y,x];if(x.length===1)return y.length===1;let j=0;for(const w of y)if(w===x[j])j++;return j===x.length};
 /* إنجازات المعلم الأول: كل ما وُثّق عدا إنجازات الطلبة والاستبيانات، ولا يُستبعد إلا ما نُسب صراحةً لمعلم آخر في القائمة */
 function leadAch(){const nm=(st.lead.name||'').trim();const others=(st.teachers||[]).map(t=>t.name).filter(n=>n&&(!nm||!sameP(n,nm)));return(st.docs||[]).filter(d=>d.kind!=='إنجاز طالب'&&d.kind!=='استبيان'&&(!d.who||!nm||sameP(d.who,nm)||!others.some(o=>sameP(d.who,o)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
 /* المشاغل والدروس: سجل الإنماء المهني + الورش والنشرات والقراءة الموجهة والحلقات المضافة من أعمال المعلم الأول */
@@ -2240,8 +2242,8 @@ const autoFill=files=>{if(st.meta.aiFill!==false&&files&&files.length)setTimeout
 /* ---------- دمج الزيارات المتشابهة (نفس المعلم ونفس عنوان الدرس) ---------- */
 const LTOK=s=>NORM(s).replace(/[^\p{L}\p{N} ]/gu,' ').split(' ').filter(w=>w.length>1).map(w=>w.replace(/^ال/,''));
 function sameLesson(a,b){const x=LTOK(a),y=LTOK(b);if(!x.length||!y.length)return false;if(x.join(' ')===y.join(' '))return true;const c=x.filter(w=>y.includes(w)).length;return c/Math.max(x.length,y.length)>=.8}
-function sameTeacher(a,b){return !a||!b||NORM(a)===NORM(b)||sameP(a,b)}
-const sameVisit=(a,b)=>sameLesson(a.lesson,b.lesson)&&sameTeacher(a.teacher,b.teacher);
+function sameTeacher(a,b){a=String(a||'').trim();b=String(b||'').trim();if(!a&&!b)return true;if(!a||!b)return false;return NORM(a)===NORM(b)||sameP(a,b)}
+const sameVisit=(a,b)=>{const fa=String(a.file||fileOf(a.teacher)||'').trim(),fb=String(b.file||fileOf(b.teacher)||'').trim();if(fa&&fb&&fa!==fb)return false;return sameLesson(a.lesson,b.lesson)&&sameTeacher(a.teacher,b.teacher)};
 function mergeVisit(a,b){
  const o={...a};
  for(const[k,l,t]of SM.visits.cols){const x=o[k],y=b[k];if(y==null||String(y).trim()==='')continue;if(x==null||String(x).trim()===''){o[k]=y;continue}
@@ -2737,7 +2739,7 @@ const tIdx=n=>(st.teachers||[]).findIndex(t=>t.name&&sameP(t.name,n));
 function vOwner(v){const T=st.teachers||[];const f=String(v.file||fileOf(v.teacher)||'').trim();
  if(f){const i=T.findIndex(t=>t.file&&String(t.file).trim()===f);if(i>-1)return i}
  const nm=cleanName(v.teacher);if(!nm)return -1;const N=NORM(nm);let i=T.findIndex(t=>t.name&&NORM(cleanName(t.name))===N);if(i>-1)return i;
- const a=NTOK(nm);let best=-1,bs=0;T.forEach((t,k)=>{if(!t.name)return;const b=NTOK(t.name),sc=a.filter(w=>b.includes(w)).length;if(sc>=Math.min(2,a.length,b.length)&&sc>bs){bs=sc;best=k}});return best}
+ const a=NTOK(nm);let best=-1,bs=0;T.forEach((t,k)=>{if(!t.name||!sameP(t.name,nm))return;if(f&&t.file&&String(t.file).trim()!==f)return;const b=NTOK(t.name),sc=a.filter(w=>b.includes(w)).length;if(sc>bs){bs=sc;best=k}});return best}
 const vKey=v=>{const i=vOwner(v);return i>-1?'t'+i:'n:'+(NORM(cleanName(v.teacher))||'—')};
 const tIdxOf=n=>{const T=st.teachers||[];const i=T.findIndex(t=>t.name===n);return i>-1?i:tIdx(n)};
 function tVisits(n){const ti=tIdxOf(n);return st.visits.map((v,j)=>({...v,_j:j})).filter(v=>ti>-1?vOwner(v)===ti:mP(n,v.teacher))}
@@ -3398,8 +3400,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.18-8';
+const APP_VER='2026.12.19-1';
 const CHANGES=[
+ ['2026.12.19-1','فصل المعلمين',['مطابقة أدق للأسماء: لا يُخلط بين معلمَين يشتركان في اسم الأب أو في لقب «الأستاذ» (مثل فهد البلوشي ومحمد الحوسني)','لا تُدمج زيارتان لمعلمَين مختلفين حتى لو تطابق عنوان الدرس']],
  ['2026.12.18-8','دقة عدد الزيارات',['ربط كل استمارة زيارة إشرافية بمعلم واحد فقط (بالرقم الوظيفي ثم الاسم)، فلا تُحسب الزيارة لمعلمين متشابهين في الاسم','جدول عدد الاستمارات لكل معلم في تحليل الزيارات مع فتح كل استمارة من تاريخها']],
  ['2026.12.18-7','تنظيم السجل',['تنظيم أقسام السجل في 7 محاور تربوية متسلسلة من التخطيط إلى التوثيق، في العرض والطباعة','فهرس للسجل المطبوع، وروابط الأعمال المرتبطة بكل محور، وخيار العودة للترتيب الأصلي']],
  ['2026.12.18-6','منصة نور',['قسم «منصة نور»: لوحة تحكم، المعلمون، متابعة التحضير وتحليله وفق 10 معايير، التغذية الراجعة، المهام وتنبيهات التأخير، التقارير PDF وExcel، 8 قوالب','الاستيراد من ملفات نور والإدخال اليدوي، مع طبقة جاهزة للربط الرسمي مستقبلاً']],
