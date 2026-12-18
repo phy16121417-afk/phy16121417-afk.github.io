@@ -2033,18 +2033,19 @@ function vAI(){
  const F={subj:f('subj','المادة',st.meta.subject),cls:f('cls','الصف'),topic:f('topic','الموضوع / الوحدة'),count:f('count','العدد','10','number'),level:`<label>مستوى الصعوبة<select name="level"><option>سهل</option><option selected>متوسط</option><option>متقدم</option></select></label>`,
   visit:`<label class="full">الزيارة<select name="visit">${st.visits.length?st.visits.map((v,i)=>`<option value="${i}">${esc([v.teacher,v.date,v.lesson].filter(Boolean).join(' · '))}</option>`).join(''):'<option value="">لا توجد زيارات</option>'}</select></label>`,
   notes:`<label class="full">${aiTask==='remedial'?'نقاط الضعف':'ملاحظات إضافية'}<textarea name="notes"></textarea></label>`};
- return `<div class="sec-h"><div><h2>المساعد الذكي</h2><small class="muted">${SAMPLE?'يعمل مباشرة داخل Claude من حسابك':'خارج Claude: انسخ الطلب والصقه في Claude أو أي مساعد، ثم الصق الرد هنا لحفظه'}</small></div></div>
+ return `<div class="sec-h"><div><h2>المساعد الذكي</h2><small class="muted">${CLAUDE_SAMPLE?'✨ يعمل مباشرة داخل Claude من حسابك':SAMPLE?'✨ يعمل بالذكاء الاصطناعي داخل البرنامج ('+esc(AIPN[AIP().prov]||'')+')':'لتشغيله داخل البرنامج أضف مفتاح الذكاء الاصطناعي أدناه مرة واحدة'}</small></div></div>
+ ${SAMPLE?'':aiBox()}
  <div class="seg2" style="margin-bottom:12px">${Object.entries(AIT).map(([k,l])=>`<button data-act="aitask" data-k="${k}" class="${aiTask===k?'on':''}">${l}</button>`).join('')}</div>
  <form class="card form" id="aiForm">${need.map(k=>F[k]).join('')}</form>
  <div class="row" style="margin:12px 0">${SAMPLE?'<button class="btn pri" data-act="aigo" id="aiGo">إنشاء</button><button class="btn" data-act="aistop" id="aiStop" hidden>إيقاف</button>':'<button class="btn pri" data-act="aicopy">نسخ الطلب</button>'}</div>
  <div class="card" style="padding:16px"><b style="display:block;margin-bottom:8px">${SAMPLE?'النتيجة':'الصق الرد هنا'}</b><textarea id="aiOut" class="aiout" placeholder="${SAMPLE?'ستظهر النتيجة هنا…':'الصق رد المساعد هنا لتحفظه في المكتبة'}">${esc(aiLast)}</textarea>
- <div class="row" style="margin-top:10px"><button class="btn" data-act="aicopyout">نسخ النتيجة</button><button class="btn" data-act="aisave">حفظ في مكتبة الموارد</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">راجع ما يكتبه المساعد قبل اعتماده؛ قد يخطئ.</p></div>`;
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="aicopyout">نسخ النتيجة</button><button class="btn" data-act="aisave">حفظ في مكتبة الموارد</button></div><p class="muted" style="font-size:13px;margin:8px 0 0">راجع ما يكتبه المساعد قبل اعتماده؛ قد يخطئ.${SAMPLE&&!CLAUDE_SAMPLE?' · <a href="#settings">إعدادات الذكاء الاصطناعي</a>':''}</p></div>`;
 }
 async function aiGo(){
  if(!SAMPLE)return;const out=$('#aiOut'),go=$('#aiGo'),stp=$('#aiStop');aiCtl=new AbortController();
  out.value='جارٍ التفكير…';go.disabled=true;stp.hidden=false;
  try{const r=await SAMPLE(aiPrompt(),{signal:aiCtl.signal,cache:false,onText:({text})=>{out.value=text}});aiLast=r.text;out.value=r.text;if(r.truncated)toast('النتيجة طويلة وقُطعت؛ اطلب عدداً أقل')}
- catch(e){out.value=e&&e.text||'';if(e&&e.code!=='cancelled')toast(e.code==='not_granted'||e.code==='sampling_disabled'?'لم يُسمح باستخدام Claude هنا':e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً، حاول لاحقاً':'تعذّر الإنشاء، حاول مرة أخرى');if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null;render()}}
+ catch(e){out.value=e&&e.text||'';if(e&&e.code!=='cancelled')toast(e.code==='not_granted'||e.code==='sampling_disabled'?(CLAUDE_SAMPLE?'لم يُسمح باستخدام Claude هنا':'أضف مفتاح الذكاء الاصطناعي من الإعدادات'):aiErrMsg(e));if(e&&(e.code==='not_granted'||e.code==='sampling_disabled')){SAMPLE=null;render()}}
  go.disabled=false;stp.hidden=true;
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('تم النسخ')}catch(e){open(`<div class="h"><h3>انسخ النص</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px"><textarea style="width:100%;min-height:220px;font-size:15px" readonly>${esc(t)}</textarea></div>`);const ta=$('#sheet textarea');ta.focus();ta.select()}}
@@ -3409,8 +3410,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-3';
+const APP_VER='2026.12.19-4';
 const CHANGES=[
+ ['2026.12.19-4','المساعد الذكي',['المساعد الذكي يعمل داخل البرنامج المثبّت بمفتاح Gemini أو Claude، ويُضاف المفتاح من صفحة المساعد نفسها','يبقى يعمل تلقائياً داخل Claude']],
  ['2026.12.19-3','محول الملفات والذكاء الاصطناعي',['محول الملفات مرتبط بكل الأقسام: يقرأ أي ملف بالذكاء الاصطناعي ويستخرج كل سجلاته إلى القسم المختار (السجل، الأعمال، منصة نور)','زر «📥 قراءة ملف بالذكاء الاصطناعي» في كل قسم','إصلاح التراجع والإعادة في محرر المحول']],
  ['2026.12.19-2','الذكاء الاصطناعي داخل البرنامج',['قراءة أي ملف بالذكاء الاصطناعي في التطبيق المثبّت عبر مفتاح Google Gemini أو Claude API من الإعدادات','قراءة نص الصور والملفات الممسوحة على الجهاز (OCR) دون مفتاح']],
  ['2026.12.19-1','فصل المعلمين',['مطابقة أدق للأسماء: لا يُخلط بين معلمَين يشتركان في اسم الأب أو في لقب «الأستاذ» (مثل فهد البلوشي ومحمد الحوسني)','لا تُدمج زيارتان لمعلمَين مختلفين حتى لو تطابق عنوان الدرس']],
@@ -3846,10 +3848,10 @@ function aiBox(){
  <p class="muted" style="margin:0;font-size:13px">🔒 المفتاح يُحفظ على هذا الجهاز فقط، ولا يدخل في النسخ الاحتياطية أو المزامنة. عند القراءة يُرسل الملف إلى المزوّد الذي اخترته فقط.</p></div>`;
 }
 const aiBoxRe=()=>setTimeout(()=>{const b=$('#aiBox');if(b&&b.isConnected)try{b.outerHTML=aiBox()}catch(e){}},0);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.aip)return;const c=AIP();c[t.dataset.aip]=t.value.trim();if(t.dataset.aip==='prov')c.model='';LS.set('sjl-ai',JSON.stringify(c));aiTestMsg='';aiRefresh();if(t.dataset.aip!=='key')aiBoxRe();else{aiBoxRe();toast(c.key?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.aip)return;const c=AIP();c[t.dataset.aip]=t.value.trim();if(t.dataset.aip==='prov')c.model='';LS.set('sjl-ai',JSON.stringify(c));aiTestMsg='';aiRefresh();if(location.hash==='#ai'&&t.dataset.aip==='key'&&SAMPLE){render();toast('حُفظ المفتاح؛ المساعد جاهز');return}if(t.dataset.aip!=='key')aiBoxRe();else{aiBoxRe();toast(c.key?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
  if(a==='aishow'){const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'إظهار':'إخفاء'}
- else if(a==='aiclr'){const c=AIP();c.key='';LS.set('sjl-ai',JSON.stringify(c));aiRefresh();aiTestMsg='';aiBoxRe();toast('حُذف المفتاح')}
+ else if(a==='aiclr'){const c=AIP();c.key='';LS.set('sjl-ai',JSON.stringify(c));aiRefresh();aiTestMsg='';if(location.hash==='#ai')render();else aiBoxRe();toast('حُذف المفتاح')}
  else if(a==='aitest'){const m=$('#aiTestMsg');m.textContent='جارٍ الاختبار…';try{const s=keySample();const r=await s('أجب بكلمة واحدة: نعم');aiTestMsg=`<b style="color:var(--ok)">✓ يعمل (${esc(AIP().model||AIM[AIP().prov][0])})</b>`;void r}catch(er){aiTestMsg=`<span style="color:var(--bad)">${esc(aiErrMsg(er))}${er.code==='api'||er.code==='model'?' — '+esc(String(er.message).slice(0,120)):''}</span>`}aiBoxRe()}
 });
 
