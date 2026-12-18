@@ -69,7 +69,7 @@ nav.tabs a.on{background:#ffffff1f;color:#fff;font-weight:600}
 <span id="sync" class="sy" role="status"></span><button type="button" class="mtog" id="mtog" data-act="mtog" aria-label="الوضع النهاري/الليلي">🌙</button>
 </div></header>
 <nav class="tabs"><div class="wrap" id="tabs">
-<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#fx" data-v="fx">محول الملفات</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a><a href="#ach" data-v="ach">🏆 منجزات المعلم الأول</a>
+<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#fx" data-v="fx">محول الملفات</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a><a href="#noor" data-v="noor">منصة نور</a><a href="#ach" data-v="ach">🏆 منجزات المعلم الأول</a>
 </div></nav>
 <div class="net" id="net" role="status">لا يوجد اتصال بالإنترنت، يعمل التطبيق بآخر نسخة محفوظة</div>
 
@@ -368,6 +368,15 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .paper .fxp{margin-bottom:8px}
 .paper .pdph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paper .pdph figure{margin:0;border:1px solid #c9d6d9;border-radius:6px;overflow:hidden;page-break-inside:avoid;height:200px;display:flex;align-items:center;justify-content:center;background:#f6f9fa}.paper .pdph img{max-width:100%;max-height:100%;object-fit:contain}
 .pdrb{min-height:32px;white-space:nowrap}
+.nrconn{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}.nrconn>span:nth-child(2){flex:1;display:grid}.nrconn small{color:var(--mut);font-size:12px}.nrconn .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--warn)}.nrconn.on .dot{background:var(--ok)}
+.nrtabs{flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}.nrtabs button{flex:none}.nrtabs .bdg{background:var(--bad);color:#fff;border-radius:99px;padding:0 6px;font-size:11px}
+.nrk{grid-template-columns:repeat(4,minmax(0,1fr))}.nrk button{font:inherit;cursor:pointer}.nrk .bad b{color:var(--bad)}
+.nralert{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));margin-top:12px;padding-top:12px}.nralert>b{padding:0 16px;color:var(--bad)}
+.chip.ps0,.chip.ts2,.chip.fs2{background:light-dark(#dcf5e9,#123a2a);color:light-dark(#137a4f,#7fe0b2)}.chip.ps1,.chip.ts1,.chip.fs1{background:light-dark(#e0f2fe,#0c2a3d);color:light-dark(#0369a1,#7dd3fc)}.chip.ps2,.chip.ts0,.chip.fs0{background:light-dark(#fef3c7,#33270b);color:light-dark(#92400e,#fcd34d)}.chip.ps3,.chip.ts3{background:light-dark(#fde2e2,#3e1717);color:light-dark(#a32020,#f19a9a)}
+.nrtask.late{background:color-mix(in srgb,var(--bad) 6%,transparent)}.pbar{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.pbar i{display:block;height:100%;background:var(--brand)}
+.nrcrit{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.nrcrit input{grid-column:1/-1}
+.nrinfo p{margin:8px 0}.nrinfo ol{margin:0 0 12px;padding-inline-start:20px;display:grid;gap:6px}
+@media(max-width:520px){.nrk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .updh{display:flex;gap:12px;align-items:center}.updh>div{display:grid}.updi{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:22px;font-weight:700}
 .chlog details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}.chlog summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor:pointer;font-weight:600}.chlog summary small{color:var(--mut);font-weight:400}.chlog ul{margin:0 0 10px;padding-inline-start:20px;font-size:14px;display:grid;gap:4px}.pdrb.ok{border-color:var(--ok);color:var(--ok)}.paper .fxp thead{display:table-header-group}
 </style>
@@ -471,7 +480,7 @@ const SM=Object.fromEntries(SEC.map(s=>[s.id,s]));
 const ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg>';
 const KEY='lead-teacher-record-v1';
 
-function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],fxtpl:[],ach:{social:[],vs:{},sl:{},extra:[]},lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
+function blank(){const o={meta:{ministry:'وزارة التعليم',school:'',field:'',subject:'',year:'',passMark:50,maxMark:100,title:'سجل المعلم الأول',principal:'',logo:'',hide:[],pOrient:'portrait',pSize:11,hideDom:[],alertDays:14,term:'الأول',defStatus:'منجز',noor:'',printWorks:true,aiFill:true,aiOverwrite:false},works:[],library:[],fxtpl:[],ach:{social:[],vs:{},sl:{},extra:[]},nr:{preps:[],fb:[],tasks:[],cfg:{},tpl:{}},lead:{},_u:{},_ts:0};SEC.forEach(s=>{if(s.cols)o[s.id]=[]});return o}
 function migVisit(v){
  if(!v||typeof v!=='object')return v;v={...v};
  if(v.date){const t=String(v.date).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();let m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(t);if(m)v.date=`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;else if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t))v.date=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
@@ -483,7 +492,7 @@ function migVisit(v){
  }
  return v;
 }
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{}}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
 
 function demoData(){
  const o=blank();
@@ -521,7 +530,7 @@ let st,demo=false,ref=null,dbReady=false,saveT=null,syncState='local',pushing=fa
 try{const raw=LS.get(KEY);if(raw)st=fix(JSON.parse(raw))}catch(e){}
 if(!st&&window.__SEED){try{st=fix(window.__SEED);LS.set(KEY,JSON.stringify(st))}catch(e){}}
 if(!st){st=blank()}
-const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach'];
+const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach','nr'];
 const SNAME=k=>k==='meta'?'بيانات المدرسة':(SM[k]?SM[k].t:k);
 let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]))};snapAll();
 let pend=new Set((LS.get('sjl-pend')||'').split(',').filter(Boolean));
@@ -3352,8 +3361,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.18-5';
+const APP_VER='2026.12.18-6';
 const CHANGES=[
+ ['2026.12.18-6','منصة نور',['قسم «منصة نور»: لوحة تحكم، المعلمون، متابعة التحضير وتحليله وفق 10 معايير، التغذية الراجعة، المهام وتنبيهات التأخير، التقارير PDF وExcel، 8 قوالب','الاستيراد من ملفات نور والإدخال اليدوي، مع طبقة جاهزة للربط الرسمي مستقبلاً']],
  ['2026.12.18-5','تحديثات البرنامج',['قسم «تحديثات البرنامج» في الإعدادات: التحقق من التحديثات وتثبيتها وسجل ما الجديد','إصلاح التحديث العالق بإعادة التحميل الكامل دون المساس بالبيانات']],
  ['2026.12.18-4','الإنماء المهني',['تقرير تنفيذ لكل برنامج مع كشف الحضور والتوثيق بالصور','طباعة وحفظ PDF لتقرير واحد أو لكل التقارير']],
  ['2026.12.18-3','المظهر وربط المعلمين',['الوضع النهاري والليلي وحسب الوقت، وزر تبديل سريع','قوالب تصميم جاهزة و16 لوناً للواجهة','إضافة المعلمين وربطهم تلقائياً من الزيارات واختيار الاسم بلمسة']],
@@ -3396,6 +3406,340 @@ async function updNow(btn){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
  if(a==='updchk')updCheck();else if(a==='updnow')updNow(b);else if(a==='updfix')ask('إعادة تحميل البرنامج كاملاً من الإنترنت؟ بياناتك لن تتأثر.',updHard)});
 
+/* ================= منصة نور · مساعد المعلم الأول الذكي ================= */
+const NR=()=>{const n=st.nr=st.nr&&typeof st.nr==='object'?st.nr:{};['preps','fb','tasks'].forEach(k=>n[k]=Array.isArray(n[k])?n[k]:[]);n.cfg=n.cfg&&typeof n.cfg==='object'?n.cfg:{};n.tpl=n.tpl&&typeof n.tpl==='object'?n.tpl:{};return n};
+const NOOR_URL=()=>safeLink(st.meta.noor)||'https://lms.moe.gov.om/';
+const nid=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const PST=['مكتمل','قيد المراجعة','غير مكتمل','لم يُعدّ'];
+const TST=['جديدة','قيد التنفيذ','منجزة'];
+const TTYPES=['إعداد اختبار','إعداد خطة علاجية','إعداد خطة إثرائية','تنفيذ ورشة','إعداد نشاط علمي','تحليل نتائج الطلبة','إعداد تقرير','تنفيذ مشروع علمي','أخرى'];
+const FST=['مسودة','معتمدة','مُرسلة'];
+const PCRIT=['وضوح نواتج التعلم','دقة المحتوى العلمي','مناسبة استراتيجيات التدريس','مراعاة الفروق الفردية','توظيف الوسائل التعليمية','تنوع أدوات التقويم','مناسبة الأنشطة التعليمية','مراعاة الزمن','الربط بالحياة اليومية','توظيف التطبيقات العملية للفيزياء'];
+const PLV=['','ضعيف','مقبول','جيد','متميز'];
+let NRV='dash',NRT='',NRQ='';
+const tLate=t=>t.status!=='منجزة'&&t.due&&t.due<todayS();
+const tStat=t=>tLate(t)?'متأخرة':t.status||'جديدة';
+function nrTeachers(){const L=[];const add=n=>{n=(n||'').trim();if(n&&!L.some(x=>sameP(x,n)))L.push(n)};(st.teachers||[]).forEach(t=>add(t.name));const N=NR();N.preps.forEach(p=>add(p.teacher));N.tasks.forEach(p=>add(p.teacher));N.fb.forEach(p=>add(p.teacher));return L}
+function nrAddTeachers(){if(st.meta.autoT==='off')return 0;const N=NR();let n=0;[...N.preps,...N.tasks,...N.fb].forEach(r=>{if(r._demo)return;const nm=cleanName(r.teacher);if(NTOK(nm).length<2||(st.lead.name&&sameP(nm,st.lead.name)))return;if(!(st.teachers||[]).some(t=>t.name&&sameP(t.name,nm))){st.teachers.push({name:nm});n++}});return n}
+function nrStats(name){
+ const N=NR(),f=r=>!name||sameP(r.teacher||'',name);const P=N.preps.filter(f),T=N.tasks.filter(f),F=N.fb.filter(f),V=st.visits.filter(v=>!name||mP(name,v.teacher));
+ const pc=P.filter(p=>p.status==='مكتمل').length,td=T.filter(t=>t.status==='منجزة').length,tl=T.filter(tLate).length;
+ const R=[...F.filter(x=>x.recs).map(x=>x.recStatus==='نُفّذت'),...V.filter(v=>v.recs).map(v=>v.recStatus==='نُفّذت')];const ri=R.filter(Boolean).length;
+ const parts=[P.length?pc/P.length:null,T.length?td/T.length:null,R.length?ri/R.length:null].filter(x=>x!=null);
+ return{P,T,F,V,pc,pi:P.length-pc,td,tl,R:R.length,ri,pct:parts.length?Math.round(parts.reduce((a,b)=>a+b,0)/parts.length*100):0,ach:(st.docs||[]).filter(d=>name&&mP(name,d.who)).length};
+}
+
+/* ----- الواجهة ----- */
+function vNoor(){
+ const N=NR(),c=N.cfg,subj=st.meta.subject||'الفيزياء';
+ const tabs=[['dash','لوحة التحكم'],['teachers','المعلمون'],['prep','متابعة التحضير'],['fb','التغذية الراجعة'],['tasks','المهام'],['visits','الزيارات الصفية'],['reports','التقارير'],['tpl','القوالب'],['link','الربط والأمان']];
+ const late=N.tasks.filter(tLate).length;
+ return `<div class="sec-h"><div><h2>منصة نور</h2><small class="muted">مساعد المعلم الأول الذكي | ${esc(subj)}</small></div><a class="btn sm" href="${esc(NOOR_URL())}" target="_blank" rel="noopener">فتح منصة نور ↗</a></div>
+ <div class="nrconn ${c.api&&c.consent?'on':''}"><span class="dot"></span><span><b>${c.api&&c.consent?'جاهز للربط الرسمي عند تفعيله من الوزارة':'الربط: استيراد ملفات نور + إدخال يدوي'}</b><small>${c.lastImp?'آخر استيراد: '+esc(c.lastImp):'لا توجد واجهة ربط رسمية معلنة لمنصة نور حالياً؛ لا يُطلب منك أي كلمة مرور'}</small></span><button class="btn sm" data-n="view" data-v="link">التفاصيل</button></div>
+ <div class="seg2 nrtabs" role="tablist">${tabs.map(([k,l])=>`<button data-n="view" data-v="${k}" class="${NRV===k?'on':''}" role="tab" aria-selected="${NRV===k}">${l}${k==='tasks'&&late?` <span class="bdg">${late}</span>`:''}</button>`).join('')}</div>
+ <div id="nrB">${nrBody()}</div>`;
+}
+function nrBody(){return({dash:nrDash,teachers:nrTeach,prep:nrPrep,fb:nrFb,tasks:nrTasks,visits:nrVisits,reports:nrReports,tpl:nrTpl,link:nrLink}[NRV]||nrDash)()}
+function nrEmpty(){return`<div class="card empty" style="display:grid;gap:10px;justify-items:center"><span>لا توجد بيانات من منصة نور بعد.</span><div class="row" style="justify-content:center"><label class="btn pri">استيراد ملف من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label><button class="btn" data-n="demo">تجربة ببيانات وهمية</button></div><small class="muted">صدّر التقرير من منصة نور (Excel أو PDF) ثم ارفعه هنا، أو أضف البيانات يدوياً.</small></div>`}
+function nrDash(){
+ const N=NR(),S=nrStats(),T=nrTeachers();if(!N.preps.length&&!N.tasks.length&&!N.fb.length)return nrEmpty()+nrKpis(S,T);
+ const lateL=N.tasks.filter(tLate);
+ return nrKpis(S,T)+`
+ ${lateL.length?`<div class="card nralert"><b>⚠️ مهام متأخرة (${lateL.length})</b>${lateL.slice(0,6).map(t=>`<div class="item"><span class="t"><b>${esc(t.type||'مهمة')}: ${esc(t.desc||'')}</b><small>${esc(t.teacher||'')} · الموعد ${esc(t.due)}</small></span><button class="btn sm" data-n="tedit" data-k="${t.id}">متابعة</button></div>`).join('')}</div>`:''}
+ <div class="g2"><div class="card"><div class="pad0"><b>حالة التحضير لكل معلم</b></div><div class="bars">${T.map(n=>{const s=nrStats(n);return s.P.length?bar(n,s.pc,s.P.length,`${s.pc}/${s.P.length}`):''}).join('')||'<p class="vnote muted">لا تحضيرات.</p>'}</div></div>
+ <div class="card"><div class="pad0"><b>حالة المهام</b></div><div class="bars">${['جديدة','قيد التنفيذ','منجزة','متأخرة'].map(s=>{const n=N.tasks.filter(t=>tStat(t)===s).length;return bar(s,n,Math.max(1,N.tasks.length),String(n))}).join('')}</div></div></div>
+ <div class="card" style="margin-top:12px"><div class="pad0"><b>نسبة الإنجاز لكل معلم</b><small class="muted"> (التحضير + المهام + تنفيذ التوصيات)</small></div><div class="bars">${T.map(n=>{const s=nrStats(n);return(s.P.length||s.T.length||s.R)?bar(n,s.pct,100,s.pct+'٪'):''}).join('')}</div></div>`;
+}
+function nrKpis(S,T){return`<div class="kpis nrk"><div><b>${T.length}</b>معلماً</div><button data-n="view" data-v="prep"><b>${S.pc}</b>تحضيراً مكتملاً</button><button data-n="view" data-v="prep"><b>${S.pi}</b>غير مكتمل</button><button data-n="view" data-v="tasks"><b>${S.td}</b>مهمة منجزة</button><button data-n="view" data-v="tasks" class="${S.tl?'bad':''}"><b>${S.tl}</b>مهمة متأخرة</button><a href="#s-visits"><b>${st.visits.length}</b>زيارة صفية</a><button data-n="view" data-v="fb"><b>${NR().fb.length}</b>تغذية راجعة</button><div><b>${S.pct}٪</b>الإنجاز العام</div></div>`}
+function nrTeach(){
+ const T=nrTeachers().filter(n=>!NRQ||NORM(n).includes(NORM(NRQ)));
+ return`<div class="card fbar"><label class="full">بحث<input data-nq value="${esc(NRQ)}" placeholder="اسم المعلم…"></label></div>
+ ${T.length?`<div class="card list">${T.map(n=>{const s=nrStats(n),i=tIdx(n),t=st.teachers[i]||{},cl=[...new Set(s.P.map(p=>[p.cls,p.fasl].filter(Boolean).join('/')).filter(Boolean))];return`<div class="item" style="align-items:flex-start"><span class="ico">${ICON}</span><span class="t"><b>${esc(n)}</b><small>${esc([st.meta.subject,t.grades&&('الصفوف: '+t.grades),cl.length&&('الشعب: '+cl.join('، ')),t.periods&&(t.periods+' حصة')].filter(Boolean).join(' · '))}</small><small>تحضير ${s.pc}/${s.P.length} · مهام ${s.td}/${s.T.length}${s.tl?` · <b style="color:var(--bad)">${s.tl} متأخرة</b>`:''} · زيارات ${s.V.length} · تغذية راجعة ${s.F.length} · توصيات منفّذة ${s.ri}/${s.R} · إنجازات ${s.ach}</small><span class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-n="tprep" data-v="${esc(n)}">التحضير</button><button class="btn sm" data-n="taddtask" data-v="${esc(n)}">+ مهمة</button><button class="btn sm" data-n="faddfor" data-v="${esc(n)}">+ تغذية راجعة</button>${i>-1?`<a class="btn sm" href="#tp-${i}">الملف الشامل</a>`:''}</span></span><span class="chip">${s.pct}٪</span></div>`}).join('')}</div>`:'<div class="card empty">لا يوجد معلمون بعد. أضفهم من «بيانات المعلمين» أو استورد ملفاً من نور.</div>'}`;
+}
+const tSel=(attr,val,all)=>`<select ${attr}>${all?`<option value="">${all}</option>`:''}${nrTeachers().map(n=>`<option ${val&&sameP(val,n)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+function nrPrep(){
+ const N=NR(),P=N.preps.filter(p=>!NRT||sameP(p.teacher||'',NRT)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="padd">+ تحضير</button><label class="btn">استيراد من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label></div></div>
+ ${P.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>الدرس</th><th>المعلم</th><th>التاريخ</th><th>الصف/الشعبة</th><th>الحالة</th><th>المراجعة</th><th>التحليل</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.lesson||'')}</b>${p.notes?`<br><small class="muted">${esc(p.notes.slice(0,90))}</small>`:''}</td><td>${tcell(['t','','teacher'],p.teacher)}</td><td>${esc(p.date||'')}</td><td>${esc([p.cls,p.fasl].filter(Boolean).join('/'))}</td><td><span class="chip ps${PST.indexOf(p.status)}">${esc(p.status||'—')}</span></td><td>${esc(p.review||'')}</td><td>${p.ai?`<button class="btn sm" data-n="pshow" data-k="${p.id}">${p.ai.mode==='ai'?'✨':'📝'} ${esc(p.ai.overall||'عرض')}</button>`:`<button class="btn sm" data-n="pan" data-k="${p.id}">🔍 تحليل</button>`}</td><td class="acts"><button data-n="pedit" data-k="${p.id}" aria-label="تعديل">✎</button><button data-n="pdel" data-k="${p.id}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:nrEmpty()}`;
+}
+function nrPForm(p){
+ p=p||{id:'',teacher:NRT,date:todayS(),status:'غير مكتمل'};FA={keep:[...(p.att||[])],add:[],drop:[]};fillTL();
+ open(`<div class="h"><h3>${p.id?'تعديل':'إضافة'} تحضير</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="nrPF" data-k="${p.id||''}">
+ ${fld(['teacher','المعلم','teacher'],p.teacher)}${fld(['lesson','عنوان الدرس'],p.lesson)}${fld(['date','تاريخ الدرس','date'],p.date)}${fld(['cls','الصف'],p.cls)}${fld(['fasl','الشعبة'],p.fasl)}${fld(['status','حالة التحضير','select',PST],p.status)}${fld(['review','تاريخ المراجعة','date'],p.review)}
+ <label class="full">محتوى التحضير (الأهداف/النواتج، الأنشطة، الاستراتيجيات، التقويم…)<textarea name="content" rows="8" placeholder="الصق محتوى التحضير من منصة نور أو ارفع ملفه أدناه">${esc(p.content||'')}</textarea></label>
+ ${fld(['notes','ملاحظات المعلم الأول','area'],p.notes)}
+ <div class="full"><b style="font-size:14px;color:var(--mut)">ملف التحضير (PDF / Word / صورة) — يُقرأ نصه تلقائياً</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept=".pdf,.docx,.pptx,image/*">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>
+ </form><div class="f"><button class="btn pri" data-n="psave">حفظ</button><button class="btn" data-n="psave" data-v="an">حفظ وتحليل</button><button class="btn" data-act="close">إلغاء</button></div>`);attList();
+}
+async function nrPSave(an){
+ const f=$('#nrPF');if(!f)return;const N=NR(),o={};['teacher','lesson','date','cls','fasl','status','review','content','notes'].forEach(k=>o[k]=(f.elements[k].value||'').trim());
+ if(!o.teacher&&!o.lesson){toast('أدخل المعلم وعنوان الدرس');return}
+ const newF=[...FA.add];if(!o.content&&newF.length){toast('جارٍ قراءة ملف التحضير…');for(const file of newF){try{const r=await fxParse(file);if(r&&r.text)o.content=(o.content+'\n'+r.text).trim()}catch(e){}}}
+ const att=await storeAtts();if(att.length)o.att=att;
+ const k=f.dataset.k;let p;if(k){p=N.preps.find(x=>x.id===k);if(p){const ch=p.content!==o.content;Object.assign(p,o);if(ch)delete p.ai}}else{p={id:nid(),src:'manual',...o};N.preps.push(p)}
+ nrAddTeachers();save();close();nrRe();toast('تم الحفظ');if(an&&p)nrAnalyze(p.id);
+}
+const nrRe=()=>{const b=$('#nrB');if(b&&location.hash==='#noor')b.innerHTML=nrBody();else render()};
+
+/* ----- تحليل التحضير ----- */
+async function nrAnalyze(id){
+ const p=NR().preps.find(x=>x.id===id);if(!p)return;
+ if(!SAMPLE||!(p.content||'').trim()){nrManual(p,!SAMPLE?'':'لا يوجد محتوى تحضير مكتوب ليحلله الذكاء الاصطناعي. أضف المحتوى أو قيّم يدوياً:');return}
+ open(`<div class="h"><h3>تحليل التحضير بالذكاء الاصطناعي</h3></div><div style="padding:0 16px 16px"><p>جارٍ تحليل «${esc(p.lesson||'')}» وفق 10 معايير…</p><div class="bar"><i style="width:60%"></i></div></div>`);
+ const prompt=`أنت معلم أول خبير في مادة ${st.meta.subject||'الفيزياء'} بسلطنة عُمان. حلّل تحضير الدرس الآتي تحليلاً تربوياً موضوعياً.
+الدرس: ${p.lesson||''} | الصف: ${[p.cls,p.fasl].filter(Boolean).join('/')} | المعلم: ${p.teacher||''}
+المعايير (قيّم كل معيار من 1 إلى 4: 1 ضعيف، 2 مقبول، 3 جيد، 4 متميز):
+${PCRIT.map((c,i)=>(i+1)+'. '+c).join('\n')}
+قواعد صارمة: استند فقط إلى نص التحضير المعطى. إذا لم يرد في النص ما يدل على معيار فاجعل score = 0 واكتب evidence: "لم يرد في التحضير". لا تختلق أي معلومة.
+أعد JSON فقط بالشكل:
+{"scores":[{"i":1,"score":3,"evidence":"اقتباس أو وصف قصير من التحضير"}],"strengths":["..."],"opps":["..."],"sugg":["..."],"feedback":"فقرة تغذية راجعة تربوية احترافية موجهة للمعلم"}
+نص التحضير:
+"""${String(p.content).slice(0,14000)}"""`;
+ try{const r=await SAMPLE(prompt,{cache:false});const m=(r.text||'').match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);
+  const sc=PCRIT.map((c,i)=>{const x=(j.scores||[]).find(s=>+s.i===i+1)||{};return{s:Math.max(0,Math.min(4,+x.score||0)),e:String(x.evidence||'')}});
+  p.ai={mode:'ai',at:todayS(),sc,strengths:(j.strengths||[]).map(String),opps:(j.opps||[]).map(String),sugg:(j.sugg||[]).map(String),feedback:String(j.feedback||'')};p.ai.overall=nrOverall(sc);
+  if(!p.review)p.review=todayS();save();close();nrRe();nrShow(id);
+ }catch(e){close();toast(e&&e.code==='rate_limited'?'تجاوزت حد الاستخدام مؤقتاً':'تعذّر التحليل الآن، يمكنك التقييم يدوياً');nrManual(p,'')}
+}
+function nrOverall(sc){const a=sc.filter(x=>x.s>0);if(!a.length)return'';const m=a.reduce((s,x)=>s+x.s,0)/a.length;return PLV[Math.round(m)]+' ('+m.toFixed(1)+'/4)'}
+function nrManual(p,msg){
+ const a=p.ai&&p.ai.mode==='manual'?p.ai:{sc:PCRIT.map(()=>({s:0,e:''}))};
+ open(`<div class="h"><h3>تقييم التحضير وفق المعايير</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="nrMF" data-k="${p.id}">
+ <p class="full muted" style="margin:0">${msg?esc(msg):SAMPLE?'':'التحليل الآلي بالذكاء الاصطناعي متاح داخل Claude. هنا تقيّم المعايير بنفسك، ويُستخرج منها تلقائياً نقاط القوة وفرص التحسين.'}</p>
+ ${PCRIT.map((c,i)=>`<label class="full nrcrit"><span>${i+1}. ${esc(c)}</span><select name="s${i}"><option value="0">لم يرد</option>${[1,2,3,4].map(v=>`<option value="${v}" ${a.sc[i]&&a.sc[i].s===v?'selected':''}>${v} - ${PLV[v]}</option>`).join('')}</select><input name="e${i}" placeholder="الدليل من التحضير (اختياري)" value="${esc(a.sc[i]?a.sc[i].e:'')}"></label>`).join('')}
+ ${fld(['sugg','مقترحات تطويرية','area'],(a.sugg||[]).join('\n'))}</form><div class="f"><button class="btn pri" data-n="msave">حفظ التقييم</button><button class="btn" data-act="close">إلغاء</button></div>`);
+}
+function nrMSave(){
+ const f=$('#nrMF');const p=NR().preps.find(x=>x.id===f.dataset.k);if(!p)return;
+ const sc=PCRIT.map((c,i)=>({s:+f.elements['s'+i].value||0,e:f.elements['e'+i].value.trim()}));
+ p.ai={mode:'manual',at:todayS(),sc,strengths:PCRIT.map((c,i)=>sc[i].s>=3?c+(sc[i].e?': '+sc[i].e:''):'').filter(Boolean),opps:PCRIT.map((c,i)=>sc[i].s>0&&sc[i].s<=2?c+(sc[i].e?': '+sc[i].e:''):'').filter(Boolean),sugg:f.elements.sugg.value.split(/\n+/).map(x=>x.trim()).filter(Boolean),feedback:''};
+ p.ai.overall=nrOverall(sc);if(!p.review)p.review=todayS();save();close();nrRe();nrShow(p.id);
+}
+function nrAnHTML(p){const a=p.ai;const L=(t,x)=>x&&x.length?`<h3>${t}</h3><ul>${x.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
+ return`${printHead('تحليل تحضير درس')}<table><tbody><tr><th>المعلم</th><td>${esc(p.teacher||'')}</td><th>الدرس</th><td>${esc(p.lesson||'')}</td></tr><tr><th>الصف/الشعبة</th><td>${esc([p.cls,p.fasl].filter(Boolean).join('/'))}</td><th>تاريخ الدرس</th><td>${esc(p.date||'')}</td></tr><tr><th>التقدير العام</th><td>${esc(a.overall||'—')}</td><th>طريقة التحليل</th><td>${a.mode==='ai'?'ذكاء اصطناعي (يُراجع من المعلم الأول)':'تقييم المعلم الأول'} · ${esc(a.at||'')}</td></tr></tbody></table>
+ <h3>المعايير</h3><table><thead><tr><th>م</th><th>المعيار</th><th>التقدير</th><th>الدليل من التحضير</th></tr></thead><tbody>${PCRIT.map((c,i)=>`<tr><td class="c">${i+1}</td><td>${esc(c)}</td><td>${a.sc[i]&&a.sc[i].s?a.sc[i].s+' - '+PLV[a.sc[i].s]:'لم يرد'}</td><td>${esc(a.sc[i]?a.sc[i].e:'')}</td></tr>`).join('')}</tbody></table>
+ ${L('نقاط القوة',a.strengths)}${L('فرص التحسين',a.opps)}${L('مقترحات تطويرية',a.sugg)}${a.feedback?`<h3>التغذية الراجعة التربوية</h3><div class="vb" style="white-space:pre-line">${esc(a.feedback)}</div>`:''}${printSig()}`}
+function nrShow(id){const p=NR().preps.find(x=>x.id===id);if(!p||!p.ai)return;
+ open(`<div class="h"><h3>تحليل التحضير</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 12px;overflow-x:auto"><article class="paper" dir="rtl" style="min-width:560px;--ps:${+st.meta.pSize||11}px">${nrAnHTML(p)}</article></div>
+ <div class="f" style="margin-top:12px"><button class="btn pri" data-n="p2fb" data-k="${id}">إنشاء تغذية راجعة منه</button><button class="btn" data-n="anpdf" data-k="${id}">PDF</button><button class="btn" data-n="anprint" data-k="${id}">🖨️ طباعة</button>${SAMPLE&&p.content?`<button class="btn" data-n="pan2" data-k="${id}">إعادة التحليل</button>`:''}<button class="btn" data-n="pman" data-k="${id}">تقييم يدوي</button></div>`)}
+
+/* ----- التغذية الراجعة ----- */
+function nrFb(){
+ const N=NR(),F=N.fb.filter(x=>!NRT||sameP(x.teacher||'',NRT)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="fadd">+ تغذية راجعة</button></div></div>
+ <p class="muted" style="font-size:13px;margin:0 0 10px">لا تُرسل أي تغذية راجعة إلا بعد اعتمادك لها وضغطك زر الإرسال بنفسك.</p>
+ ${F.length?`<div class="card">${F.map(x=>`<div class="item" style="align-items:flex-start"><span class="t"><b>${esc(x.lesson||x.domain||'تغذية راجعة')}</b><small>${esc([x.teacher,x.date,x.domain].filter(Boolean).join(' · '))}${x.followDate?' · المتابعة '+esc(x.followDate):''}</small>${x.recs?`<small>التوصيات: ${esc(x.recs.slice(0,120))}</small>`:''}<span class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-n="fview" data-k="${x.id}">عرض وطباعة</button><button class="btn sm" data-n="fedit" data-k="${x.id}">تعديل</button>${x.recs?`<select class="btn sm" data-nrec="${x.id}" aria-label="تنفيذ التوصيات">${RST.map(s=>`<option ${(x.recStatus||'لم تُنفّذ')===s?'selected':''}>${s}</option>`).join('')}</select>`:''}</span></span><span class="chip fs${FST.indexOf(x.status||'مسودة')}">${esc(x.status||'مسودة')}</span></div>`).join('')}</div>`:'<div class="card empty">لا توجد تغذية راجعة بعد.</div>'}`;
+}
+function nrFForm(x){
+ x=x||{id:'',teacher:NRT,date:todayS(),status:'مسودة',domain:st.meta.subject||'الفيزياء'};fillTL();
+ const lessons=NR().preps.filter(p=>p.teacher&&x.teacher&&sameP(p.teacher,x.teacher)).map(p=>p.lesson).filter(Boolean);
+ open(`<div class="h"><h3>${x.id?'تعديل':'إضافة'} تغذية راجعة</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="nrFF" data-k="${x.id||''}" data-p="${esc(x.prep||'')}">
+ ${fld(['teacher','اسم المعلم','teacher'],x.teacher)}${fld(['date','التاريخ','date'],x.date)}<label>موضوع الدرس<input name="lesson" list="nrls" value="${esc(x.lesson||'')}"><datalist id="nrls">${lessons.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></label>${fld(['domain','المجال'],x.domain)}
+ <div class="full row">${SAMPLE?'<button type="button" class="btn sm pri" data-n="fai">✨ توليد تغذية راجعة بالذكاء الاصطناعي</button>':''}<button type="button" class="btn sm" data-n="floc">تعبئة من التحليل والزيارات المسجّلة</button><small class="muted" id="fmsg"></small></div>
+ ${fld(['strengths','نقاط القوة','area'],x.strengths)}${fld(['dev','جوانب التطوير','area'],x.dev)}${fld(['recs','التوصيات','area'],x.recs)}${fld(['actions','الإجراءات المقترحة','area'],x.actions)}${fld(['followDate','تاريخ المتابعة','date'],x.followDate)}${fld(['status','الحالة','select',['مسودة','معتمدة']],x.status==='مُرسلة'?'معتمدة':x.status)}
+ </form><div class="f"><button class="btn pri" data-n="fsave" data-v="view">حفظ وعرض</button><button class="btn" data-n="fsave">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
+}
+function nrFSrc(f){const tn=f.elements.teacher.value,ls=f.elements.lesson.value;const N=NR();const p=N.preps.filter(p=>p.ai&&tn&&sameP(p.teacher||'',tn)).sort((a,b)=>(ls&&b.lesson===ls)-(ls&&a.lesson===ls)||(b.date||'').localeCompare(a.date||''))[0];const v=st.visits.filter(v=>tn&&mP(tn,v.teacher)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return{p,v}}
+function nrFLocal(){const f=$('#nrFF');const{p,v}=nrFSrc(f);const m=$('#fmsg');if(!p&&!v){m.textContent='لا يوجد تحليل تحضير أو زيارة مسجّلة لهذا المعلم';return}
+ const put=(k,val)=>{if(val&&!f.elements[k].value.trim())f.elements[k].value=val};
+ if(p){put('lesson',p.lesson);put('strengths',p.ai.strengths.join('\n'));put('dev',p.ai.opps.join('\n'));put('recs',p.ai.sugg.join('\n'))}
+ if(v){put('strengths',v.good);put('dev',v.dev);put('recs',v.recs);put('actions',v.support)}
+ m.textContent='عُبّئت من '+[p&&'تحليل التحضير',v&&'آخر زيارة'].filter(Boolean).join(' و')}
+async function nrFAI(btn){
+ const f=$('#nrFF');const{p,v}=nrFSrc(f);const m=$('#fmsg');if(!p&&!v&&!f.elements.lesson.value){m.textContent='اختر المعلم والدرس أولاً، أو حلّل تحضيره';return}
+ btn.disabled=true;m.textContent='جارٍ الكتابة…';
+ const prompt=`أنت معلم أول ${st.meta.subject||'فيزياء'} بسلطنة عُمان. اكتب تغذية راجعة تربوية احترافية ولطيفة موجهة للمعلم ${f.elements.teacher.value||''} عن درس «${f.elements.lesson.value||(p&&p.lesson)||''}».
+استند فقط إلى البيانات الآتية ولا تختلق أي معلومة:
+${p?`تحليل التحضير: نقاط القوة: ${p.ai.strengths.join('؛ ')} | فرص التحسين: ${p.ai.opps.join('؛ ')} | مقترحات: ${p.ai.sugg.join('؛ ')}`:''}
+${v?`آخر زيارة (${v.date||''}): الإجادة: ${v.good||''} | التطوير: ${v.dev||''} | التوصيات: ${v.recs||''}`:''}
+${f.elements.strengths.value?'ملاحظات المعلم الأول: '+f.elements.strengths.value+' '+f.elements.dev.value:''}
+أعد JSON فقط: {"strengths":"نقاط مرقمة","dev":"نقاط مرقمة","recs":"نقاط مرقمة","actions":"إجراءات عملية محددة مرقمة"}`;
+ try{const r=await SAMPLE(prompt,{cache:false});const j=JSON.parse((r.text||'').match(/\{[\s\S]*\}/)[0]);['strengths','dev','recs','actions'].forEach(k=>{if(j[k])f.elements[k].value=String(j[k]).trim()});m.textContent='كُتبت المسودة، راجعها وعدّلها قبل الاعتماد'}
+ catch(e){m.textContent='تعذّر التوليد الآن'}btn.disabled=false;
+}
+function nrFSave(view){
+ const f=$('#nrFF');const N=NR(),o={};['teacher','date','lesson','domain','strengths','dev','recs','actions','followDate','status'].forEach(k=>o[k]=(f.elements[k].value||'').trim());
+ if(!o.teacher){toast('اختر المعلم');return}const k=f.dataset.k;let x;
+ if(k){x=N.fb.find(y=>y.id===k);if(x){const was=x.status;Object.assign(x,o);if(was==='مُرسلة'&&o.status==='معتمدة')x.status='مُرسلة'}}else{x={id:nid(),prep:f.dataset.p||'',...o};N.fb.push(x)}
+ nrAddTeachers();save();close();nrRe();toast('تم الحفظ');if(view&&x)nrFView(x.id);
+}
+function nrFHTML(x){const B=(t,v)=>`<h3>${t}</h3><div class="vb" style="white-space:pre-line">${v?esc(v):'<span class="none">—</span>'}</div>`;
+ return`${printHead('تغذية راجعة')}<table><tbody><tr><th>اسم المعلم</th><td>${esc(x.teacher||'')}</td><th>التاريخ</th><td>${esc(x.date||'')}</td></tr><tr><th>موضوع الدرس</th><td>${esc(x.lesson||'')}</td><th>المجال</th><td>${esc(x.domain||'')}</td></tr></tbody></table>
+ ${B('نقاط القوة',x.strengths)}${B('جوانب التطوير',x.dev)}${B('التوصيات',x.recs)}${B('الإجراءات المقترحة',x.actions)}<table><tbody><tr><th>تاريخ المتابعة</th><td>${esc(x.followDate||'')}</td><th>تنفيذ التوصيات</th><td>${esc(x.recStatus||'لم تُنفّذ')}</td></tr></tbody></table>${printSig()}`}
+const fbText=x=>`تغذية راجعة — ${x.lesson||''}\nالمعلم/ة: ${x.teacher||''} · التاريخ: ${x.date||''}\n\nنقاط القوة:\n${x.strengths||'—'}\n\nجوانب التطوير:\n${x.dev||'—'}\n\nالتوصيات:\n${x.recs||'—'}\n\nالإجراءات المقترحة:\n${x.actions||'—'}\n${x.followDate?'\nتاريخ المتابعة: '+x.followDate:''}\n\nالمعلم الأول: ${st.lead.name||''}`;
+function nrFView(id){const x=NR().fb.find(y=>y.id===id);if(!x)return;const ok=x.status!=='مسودة';
+ open(`<div class="h"><h3>التغذية الراجعة</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 12px;overflow-x:auto"><article class="paper" dir="rtl" style="min-width:560px;--ps:${+st.meta.pSize||11}px">${nrFHTML(x)}</article></div>
+ <div class="f" style="margin-top:12px;flex-wrap:wrap"><button class="btn" data-n="fpdf" data-k="${id}">PDF</button><button class="btn" data-n="fprint" data-k="${id}">🖨️ طباعة</button><button class="btn" data-n="fedit" data-k="${id}">تعديل</button>
+ ${ok?`<button class="btn pri" data-n="fsend" data-v="share" data-k="${id}">مشاركة…</button><button class="btn" data-n="fsend" data-v="mail" data-k="${id}">بريد</button><button class="btn" data-n="fsend" data-v="wa" data-k="${id}">واتساب</button><button class="btn" data-n="fsend" data-v="copy" data-k="${id}">نسخ النص</button>`:'<button class="btn pri" data-n="fapprove" data-k="'+id+'">اعتماد للإرسال</button>'}</div>
+ ${x.sentAt?`<p class="muted" style="margin:0 16px 12px;font-size:13px">أُرسلت ${esc(x.sentAt)} ${x.via?'عبر '+esc(x.via):''}</p>`:''}`)}
+function nrSend(id,how){const x=NR().fb.find(y=>y.id===id);if(!x||x.status==='مسودة')return;const t=fbText(x),sub='تغذية راجعة: '+(x.lesson||'');
+ const mark=v=>{x.status='مُرسلة';x.sentAt=todayS();x.via=v;save();nrRe()};
+ ask(`إرسال التغذية الراجعة إلى ${x.teacher||'المعلم'}؟ ستُفتح وسيلة الإرسال وتضغط «إرسال» فيها بنفسك.`,async()=>{
+  if(how==='share'){if(navigator.share){try{await navigator.share({title:sub,text:t});mark('المشاركة')}catch(e){}}else{toast('المشاركة غير مدعومة هنا، استخدم البريد أو النسخ')}}
+  else if(how==='mail'){location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(t);mark('البريد')}
+  else if(how==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');mark('واتساب')}
+  else if(how==='copy'){try{await navigator.clipboard.writeText(t);toast('نُسخ النص، الصقه في الوسيلة المعتمدة');mark('نسخ يدوي')}catch(e){toast('تعذّر النسخ')}}
+ })}
+
+/* ----- المهام ----- */
+function nrTasks(){
+ const N=NR(),T=N.tasks.filter(t=>!NRT||sameP(t.teacher||'',NRT)).sort((a,b)=>tLate(b)-tLate(a)||(a.due||'').localeCompare(b.due||''));
+ return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="tadd">+ تكليف بمهمة</button></div></div>
+ ${T.length?`<div class="card">${T.map(t=>{const s=tStat(t);return`<div class="item nrtask ${s==='متأخرة'?'late':''}" style="align-items:flex-start"><span class="t"><b>${esc(t.type||'مهمة')}${t.desc?': '+esc(t.desc.slice(0,80)):''}</b><small>${esc(t.teacher||'')} · كُلّف ${esc(t.assigned||'')} · الموعد ${esc(t.due||'—')}</small><span class="pbar"><i style="width:${+t.pct||0}%"></i></span><small>${+t.pct||0}٪${t.notes?' · '+esc(t.notes.slice(0,80)):''}${(t.att||[]).length?' · 📎 '+t.att.length:''}</small></span><span style="display:grid;gap:6px;justify-items:end"><span class="chip ts${['جديدة','قيد التنفيذ','منجزة','متأخرة'].indexOf(s)}">${s}</span><button class="btn sm" data-n="tedit" data-k="${t.id}">تحديث</button></span></div>`}).join('')}</div>`:'<div class="card empty">لا مهام بعد. كلّف معلماً بمهمة من «+ تكليف بمهمة».</div>'}`;
+}
+function nrTForm(t){
+ t=t||{id:'',teacher:NRT,assigned:todayS(),status:'جديدة',pct:0};FA={keep:[...(t.att||[])],add:[],drop:[]};fillTL();
+ open(`<div class="h"><h3>${t.id?'تحديث':'تكليف بـ'} مهمة</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="nrTF" data-k="${t.id||''}">
+ ${fld(['teacher','المعلم المسؤول','teacher'],t.teacher)}${fld(['type','نوع المهمة','select',TTYPES],t.type)}${fld(['desc','وصف المهمة','area'],t.desc)}${fld(['assigned','تاريخ التكليف','date'],t.assigned)}${fld(['due','موعد الإنجاز','date'],t.due)}${fld(['status','حالة التنفيذ','select',TST],t.status)}
+ <label>نسبة الإنجاز <output id="tpo">${+t.pct||0}٪</output><input type="range" name="pct" min="0" max="100" step="5" value="${+t.pct||0}" oninput="this.previousElementSibling.textContent=this.value+'٪'"></label>
+ ${fld(['notes','الملاحظات','area'],t.notes)}
+ <div class="full"><b style="font-size:14px;color:var(--mut)">المرفقات</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple>اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>
+ </form><div class="f"><button class="btn pri" data-n="tsave">حفظ</button>${t.id?`<button class="btn" data-n="tdel" data-k="${t.id}">حذف</button>`:''}<button class="btn" data-act="close">إلغاء</button></div>`);attList();
+}
+async function nrTSave(){
+ const f=$('#nrTF');const N=NR(),o={};['teacher','type','desc','assigned','due','status','notes'].forEach(k=>o[k]=(f.elements[k].value||'').trim());o.pct=+f.elements.pct.value||0;
+ if(o.status==='منجزة')o.pct=100;else if(o.pct===100)o.status='منجزة';if(!o.teacher){toast('اختر المعلم المسؤول');return}
+ const att=await storeAtts();if(att.length)o.att=att;const k=f.dataset.k;
+ if(k){const t=N.tasks.find(x=>x.id===k);if(t){if(!att.length)delete t.att;Object.assign(t,o)}}else N.tasks.push({id:nid(),...o});
+ nrAddTeachers();save();close();nrRe();toast('تم الحفظ');
+}
+
+/* ----- الزيارات والتقارير ----- */
+function nrVisits(){const V=st.visits.filter(v=>!NRT||mP(NRT,v.teacher));
+ return`<div class="card pad"><p style="margin:0 0 10px">الزيارات الصفية تُسجَّل في قسم «الزيارات الإشرافية» باستمارة الوزارة (13 بنداً وجوانب الإجادة والتطوير والتوصيات)، وتظهر هنا ضمن مؤشرات منصة نور وتقاريرها.</p>
+ <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div><b>${V.length}</b>زيارة</div><div><b>${V.filter(v=>v.recs).length}</b>بتوصيات</div><div><b>${V.filter(v=>v.recStatus==='نُفّذت').length}</b>توصيات منفّذة</div></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-act="add" data-s="visits">+ زيارة صفية</button><a class="btn" href="#s-visits">سجل الزيارات</a><a class="btn" href="#van">تحليل الزيارات</a></div>
+ <small class="muted" style="display:block;margin-top:10px">مجالات النموذج المقترح (التخطيط، التمكن من المادة، الاستراتيجيات، إدارة الصف، توظيف المختبر، التقويم، تفاعل الطلبة، نواتج التعلم) مغطاة ضمن بنود الاستمارة الوزارية، ويُدوَّن توظيف المختبر في جوانب الإجادة أو التطوير.</small></div>`}
+function nrRepRows(){return nrTeachers().map(n=>{const s=nrStats(n);return{n,s,prep:s.P.length?Math.round(s.pc/s.P.length*100):null,task:s.T.length?Math.round(s.td/s.T.length*100):null,rec:s.R?Math.round(s.ri/s.R*100):null}})}
+function nrReports(){const R=nrRepRows(),pc=v=>v==null?'—':v+'٪';
+ return`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-n="rpdf">التقرير الشامل PDF</button><button class="btn" data-n="rxlsx">Excel</button><button class="btn" data-n="rprint">🖨️ طباعة</button></div>
+ ${R.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>المعلم</th><th>انتظام التحضير</th><th>إنجاز المهام</th><th>متأخرة</th><th>الزيارات</th><th>تنفيذ التوصيات</th><th>الإنجازات</th><th>الإنجاز العام</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td>${tcell(['t','','teacher'],r.n)}</td><td>${pc(r.prep)} <small class="muted">(${r.s.pc}/${r.s.P.length})</small></td><td>${pc(r.task)} <small class="muted">(${r.s.td}/${r.s.T.length})</small></td><td>${r.s.tl||'—'}</td><td>${r.s.V.length}</td><td>${pc(r.rec)}</td><td>${r.s.ach}</td><td><b>${r.s.pct}٪</b></td><td><button class="btn sm" data-n="r1" data-v="${esc(r.n)}">تقرير</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا بيانات بعد.</div>'}`}
+function nrRepHTML(one){const R=nrRepRows().filter(r=>!one||sameP(r.n,one)),pc=v=>v==null?'—':v+'٪',S=nrStats(one||'');
+ let h=printHead(one?'تقرير متابعة المعلم/ة: '+one:'التقرير الشامل للمعلم الأول — منصة نور');
+ h+=`<table><tbody><tr><th>التحضيرات المكتملة</th><td>${S.pc} من ${S.P.length}</td><th>المهام المنجزة</th><td>${S.td} من ${S.T.length} (متأخرة ${S.tl})</td></tr><tr><th>الزيارات الصفية</th><td>${S.V.length}</td><th>التغذية الراجعة</th><td>${S.F.length}</td></tr><tr><th>تنفيذ التوصيات</th><td>${S.ri} من ${S.R}</td><th>نسبة الإنجاز العامة</th><td><b>${S.pct}٪</b></td></tr></tbody></table>`;
+ if(!one)h+=`<h3>ملخص المعلمين</h3><table><thead><tr><th>المعلم</th><th>انتظام التحضير</th><th>إنجاز المهام</th><th>الزيارات</th><th>تنفيذ التوصيات</th><th>الإنجازات</th><th>الإنجاز العام</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.n)}</td><td>${pc(r.prep)}</td><td>${pc(r.task)}</td><td>${r.s.V.length}</td><td>${pc(r.rec)}</td><td>${r.s.ach}</td><td>${r.s.pct}٪</td></tr>`).join('')}</tbody></table>`;
+ if(S.P.length)h+=`<h3>متابعة التحضير</h3><table><thead><tr>${one?'':'<th>المعلم</th>'}<th>الدرس</th><th>التاريخ</th><th>الصف</th><th>الحالة</th><th>التقدير</th><th>ملاحظات</th></tr></thead><tbody>${S.P.map(p=>`<tr>${one?'':`<td>${esc(p.teacher||'')}</td>`}<td>${esc(p.lesson||'')}</td><td>${esc(p.date||'')}</td><td>${esc([p.cls,p.fasl].filter(Boolean).join('/'))}</td><td>${esc(p.status||'')}</td><td>${esc(p.ai?p.ai.overall||'':'')}</td><td>${esc(p.notes||'')}</td></tr>`).join('')}</tbody></table>`;
+ if(S.T.length)h+=`<h3>المهام</h3><table><thead><tr>${one?'':'<th>المعلم</th>'}<th>المهمة</th><th>التكليف</th><th>الموعد</th><th>الحالة</th><th>الإنجاز</th></tr></thead><tbody>${S.T.map(t=>`<tr>${one?'':`<td>${esc(t.teacher||'')}</td>`}<td>${esc((t.type||'')+(t.desc?': '+t.desc:''))}</td><td>${esc(t.assigned||'')}</td><td>${esc(t.due||'')}</td><td>${tStat(t)}</td><td>${+t.pct||0}٪</td></tr>`).join('')}</tbody></table>`;
+ if(S.F.length)h+=`<h3>التغذية الراجعة والتوصيات</h3><table><thead><tr>${one?'':'<th>المعلم</th>'}<th>التاريخ</th><th>الدرس</th><th>التوصيات</th><th>التنفيذ</th></tr></thead><tbody>${S.F.map(x=>`<tr>${one?'':`<td>${esc(x.teacher||'')}</td>`}<td>${esc(x.date||'')}</td><td>${esc(x.lesson||'')}</td><td style="white-space:pre-line">${esc(x.recs||'')}</td><td>${esc(x.recStatus||'لم تُنفّذ')}</td></tr>`).join('')}</tbody></table>`;
+ return h+printSig()}
+async function nrXlsx(){try{await needXLSX();const N=NR(),wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};const add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+ add('المعلمون',[['المعلم','التحضير المكتمل','إجمالي التحضير','المهام المنجزة','إجمالي المهام','المتأخرة','الزيارات','التوصيات المنفذة','إجمالي التوصيات','الإنجازات','الإنجاز العام ٪'],...nrRepRows().map(r=>[r.n,r.s.pc,r.s.P.length,r.s.td,r.s.T.length,r.s.tl,r.s.V.length,r.s.ri,r.s.R,r.s.ach,r.s.pct])]);
+ add('التحضير',[['المعلم','الدرس','التاريخ','الصف','الشعبة','الحالة','تاريخ المراجعة','التقدير','ملاحظات'],...N.preps.map(p=>[p.teacher,p.lesson,p.date,p.cls,p.fasl,p.status,p.review,p.ai?p.ai.overall:'',p.notes])]);
+ add('المهام',[['المعلم','النوع','الوصف','التكليف','الموعد','الحالة','الإنجاز ٪','ملاحظات'],...N.tasks.map(t=>[t.teacher,t.type,t.desc,t.assigned,t.due,tStat(t),+t.pct||0,t.notes])]);
+ add('التغذية الراجعة',[['المعلم','التاريخ','الدرس','المجال','نقاط القوة','جوانب التطوير','التوصيات','الإجراءات','المتابعة','الحالة','التنفيذ'],...N.fb.map(x=>[x.teacher,x.date,x.lesson,x.domain,x.strengths,x.dev,x.recs,x.actions,x.followDate,x.status,x.recStatus||'لم تُنفّذ'])]);
+ await dl('تقرير منصة نور.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){toast('تعذّر إنشاء Excel')}}
+
+/* ----- القوالب ----- */
+const NTPL0={prep:['نموذج متابعة التحضير',['اسم المعلم','الدرس','الصف/الشعبة','تاريخ الدرس','حالة التحضير','وضوح نواتج التعلم','الاستراتيجيات','التقويم','ملاحظات المعلم الأول','تاريخ المراجعة']],fb:['نموذج التغذية الراجعة',['اسم المعلم','التاريخ','موضوع الدرس','المجال','نقاط القوة','جوانب التطوير','التوصيات','الإجراءات المقترحة','تاريخ المتابعة']],visit:['نموذج الزيارة الصفية',['اسم المعلم','التاريخ','الصف','الدرس','التخطيط للدرس','التمكن من المادة','استراتيجيات التدريس','إدارة الصف','توظيف المختبر','التقويم','تفاعل الطلبة','نواتج التعلم','الملاحظات']],task:['نموذج متابعة المهام',['المعلم المسؤول','المهمة','تاريخ التكليف','موعد الإنجاز','حالة التنفيذ','نسبة الإنجاز','الملاحظات']],plan:['نموذج خطة التحسين',['المعلم','مجال التحسين','الهدف','الإجراءات','المسؤول','الإطار الزمني','مؤشرات النجاح','المتابعة']],meet:['نموذج اجتماع',['رقم الاجتماع','التاريخ','الحضور','جدول الأعمال','المناقشات','القرارات','المسؤول عن التنفيذ','موعد المتابعة']],work:['نموذج ورشة تدريبية',['عنوان الورشة','المنفذ','التاريخ','الفئة المستهدفة','الأهداف','المحاور','الأنشطة','التقويم','التوصيات']],rec:['نموذج متابعة التوصيات',['المعلم','التوصية','مصدرها','تاريخها','الإجراء المتخذ','حالة التنفيذ','تاريخ المتابعة','الأدلة']]};
+const ntpl=k=>{const o=NR().tpl[k];const d=NTPL0[k];return o&&Array.isArray(o.f)?[o.t||d[0],o.f]:d};
+function nrTpl(){return`<div class="row" style="margin-bottom:12px"><button class="btn" data-n="texp">تصدير القوالب</button><label class="btn">استيراد قوالب<input type="file" id="nrtplin" accept=".json" hidden></label><button class="btn" data-n="dexp">تصدير بيانات نور (نسخة احتياطية)</button><label class="btn">استيراد بيانات نور<input type="file" id="nrdatin" accept=".json" hidden></label></div>
+ <div class="card list">${Object.keys(NTPL0).map(k=>{const[t,f]=ntpl(k);return`<div class="item"><span class="ico">📄</span><span class="t"><b>${esc(t)}</b><small>${f.length} حقلاً${NR().tpl[k]?' · معدّل':''}</small></span><button class="btn sm" data-n="tplp" data-k="${k}">🖨️ طباعة</button><button class="btn sm" data-n="tple" data-k="${k}">تعديل</button></div>`}).join('')}</div>`}
+const tplHTML=k=>{const[t,f]=ntpl(k);return printHead(t)+`<table><tbody>${f.map(x=>`<tr><th style="width:30%">${esc(x)}</th><td style="height:${/ملاحظ|توصي|نقاط|جوانب|إجراء|محاور|أهداف|قرارات|مناقشات|جدول|أنشطة|أدلة|الإجراءات/.test(x)?70:30}px"></td></tr>`).join('')}</tbody></table>`+printSig()};
+function nrTplEdit(k){const[t,f]=ntpl(k);open(`<div class="h"><h3>تعديل القالب</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="nrTplF" data-k="${k}"><label class="full">اسم القالب<input name="t" value="${esc(t)}"></label><label class="full">الحقول (حقل في كل سطر)<textarea name="f" rows="12">${esc(f.join('\n'))}</textarea></label></form><div class="f"><button class="btn pri" data-n="tpls">حفظ</button>${NR().tpl[k]?'<button class="btn" data-n="tplr">استعادة الأصل</button>':''}<button class="btn" data-act="close">إلغاء</button></div>`)}
+
+/* ----- الربط والأمان + الاستيراد ----- */
+function nrLink(){const c=NR().cfg;
+ return`<div class="card pad nrinfo"><b>حالة الربط مع منصة نور</b>
+ <p>بحثتُ عن وسيلة تكامل رسمية: لا توجد واجهة برمجية (API) معلنة لمنصة نور تسمح للتطبيقات الخارجية بقراءة بيانات المعلمين. لذلك يعمل الربط الآن بطريقة آمنة ومعتمدة:</p>
+ <ol><li><b>افتح منصة نور</b> بحسابك كالمعتاد (لا يطلب البرنامج كلمة المرور ولا يتجاوز تسجيل الدخول).</li><li><b>صدّر</b> تقارير المعلمين أو التحضير أو المهام بصيغة Excel أو PDF.</li><li><b>ارفع الملف هنا</b> فيتعرّف البرنامج على المعلمين والتحضيرات والمهام ويضيفها، ويمكنك الإدخال اليدوي أيضاً.</li></ol>
+ <div class="row"><a class="btn" href="${esc(NOOR_URL())}" target="_blank" rel="noopener">1. فتح منصة نور ↗</a><label class="btn pri">3. استيراد ملف من نور<input type="file" id="nrfile" multiple accept=".xlsx,.xls,.csv,.pdf,.docx" hidden></label><a class="btn" href="#fx">محول الملفات الذكي</a></div></div>
+ <div class="card pad nrinfo" style="margin-top:12px"><b>التكامل الرسمي مستقبلاً</b><p>البرنامج مصمَّم بطبقة ربط مستقلة، فعند اعتماد الوزارة لواجهة تكامل رسمية تُضاف دون إعادة بناء البرنامج، وتُستورد البيانات إلى الأقسام نفسها.</p>
+ <label class="ck"><input type="checkbox" data-ncfg="consent" ${c.consent?'checked':''}> حصلتُ على موافقة الجهة المختصة لربط بيانات منصة نور بهذا البرنامج</label>
+ <div class="fbar" style="padding:8px 0 0"><label class="full">عنوان واجهة التكامل الرسمية (يُزوَّد من الوزارة)<input data-ncfg="api" dir="ltr" placeholder="https://" value="${esc(c.api||'')}" ${c.consent?'':'disabled'}></label></div>
+ <button class="btn" data-n="apitest" ${c.consent&&c.api?'':'disabled'}>اختبار الاتصال</button><small class="muted" style="display:block;margin-top:6px">لا يُرسل البرنامج أي بيانات لأي جهة، ولا يُفعَّل الاتصال إلا بعد الموافقة وإدخال عنوان رسمي.</small></div>
+ <div class="card" style="margin-top:12px"><div class="pad0"><b>ما يعمل فعلياً وما يحتاج إلى خادم أو تكامل</b></div><div class="scroll"><table class="grid"><tbody>
+ <tr><td>لوحة التحكم، المعلمون، متابعة التحضير، المهام وتنبيهات التأخير، التغذية الراجعة، التقارير PDF وExcel، القوالب</td><td><span class="chip ps0">يعمل الآن</span></td></tr>
+ <tr><td>الاستيراد من ملفات نور (Excel/CSV/PDF/Word) والإدخال اليدوي</td><td><span class="chip ps0">يعمل الآن</span></td></tr>
+ <tr><td>تحليل التحضير وتوليد التغذية الراجعة بالذكاء الاصطناعي</td><td><span class="chip ps1">داخل Claude</span> وخارجه تقييم يدوي بالمعايير نفسها</td></tr>
+ <tr><td>الإرسال عبر البريد أو واتساب أو المشاركة</td><td><span class="chip ps0">يعمل</span> بعد اعتمادك وضغطك زر الإرسال</td></tr>
+ <tr><td>حفظ البيانات: على جهازك، مع نسخة احتياطية مشفّرة من الإعدادات، ومزامنة داخل Claude</td><td><span class="chip ps0">يعمل الآن</span></td></tr>
+ <tr><td>تسجيل دخول متعدد المستخدمين وصلاحيات وتخزين سحابي مركزي وسجل تعديلات للفريق</td><td><span class="chip ps2">يحتاج خادماً وقاعدة بيانات</span></td></tr>
+ <tr><td>السحب المباشر من حساب منصة نور</td><td><span class="chip ps3">يحتاج واجهة رسمية وموافقة الوزارة</span></td></tr></tbody></table></div></div>
+ <div class="card pad" style="margin-top:12px"><b>بيانات تجريبية</b><p class="muted" style="margin:6px 0">لاستكشاف القسم ببيانات وهمية غير حقيقية، ثم حذفها بلمسة دون المساس ببياناتك.</p><div class="row"><button class="btn" data-n="demo">تحميل بيانات تجريبية</button><button class="btn" data-n="undemo">حذف البيانات التجريبية</button></div></div>`}
+const NSYN={teacher:/اسم المعلم|المعلم|المعلمة|اسم الموظف|teacher/i,lesson:/عنوان الدرس|الدرس|الموضوع|lesson/i,date:/تاريخ الدرس|التاريخ|date/i,cls:/^الصف|الصف الدراسي|grade/i,fasl:/الشعبة|الفصل|section/i,status:/حالة التحضير|الحالة|status/i,content:/محتوى|التحضير$|النواتج|الأهداف/,review:/تاريخ المراجعة/,type:/نوع المهمة/,desc:/وصف المهمة|المهمة|task/i,due:/موعد الإنجاز|تاريخ الاستحقاق|الموعد|due/i,pct:/نسبة الإنجاز|الإنجاز|%/,file:/رقم الملف|الرقم المدني/,grades:/الصفوف/,periods:/الحصص|النصاب/};
+const normSt=v=>{v=String(v||'');return/مكتمل|معتمد|منجز|تم/.test(v)&&!/غير/.test(v)?'مكتمل':/مراجع/.test(v)?'قيد المراجعة':/لم/.test(v)?'لم يُعدّ':v?'غير مكتمل':''};
+async function nrImport(files){
+ const N=NR();let np=0,nt=0,nT=0,skip=0;toast('جارٍ قراءة ملفات نور…');
+ for(const file of files){let R;try{R=await fxParse(file)}catch(e){toast(ferr(e));continue}
+  for(const sh of R.sheets||[]){const map={};sh.cols.forEach(c=>{for(const[k,re]of Object.entries(NSYN))if(!map[k]&&re.test(c.l||'')){map[k]=c.k;break}});if(!map.teacher)continue;
+   const g=(r,k)=>map[k]?String(r[map[k]]??'').trim():'';
+   for(const r of sh.rows){const tn=cleanName(g(r,'teacher'));if(!tn)continue;
+    if(map.desc||map.due){const t={id:nid(),teacher:tn,type:TTYPES.find(x=>g(r,'type').includes(x.replace('إعداد ','')))||g(r,'type')||'أخرى',desc:g(r,'desc'),assigned:normDate(g(r,'date'))||'',due:normDate(g(r,'due'))||g(r,'due'),pct:parseFloat(g(r,'pct'))||0,status:'',src:'import'};t.status=t.pct>=100||/منجز/.test(JSON.stringify(r))?'منجزة':t.pct>0?'قيد التنفيذ':'جديدة';
+     if(N.tasks.some(x=>sameP(x.teacher,t.teacher)&&x.desc===t.desc&&x.due===t.due)){skip++;continue}N.tasks.push(t);nT++}
+    else if(map.lesson){const p={id:nid(),teacher:tn,lesson:g(r,'lesson'),date:normDate(g(r,'date'))||g(r,'date'),cls:g(r,'cls'),fasl:g(r,'fasl'),status:normSt(g(r,'status'))||'غير مكتمل',content:g(r,'content'),review:normDate(g(r,'review'))||'',src:'import'};
+     if(N.preps.some(x=>sameP(x.teacher,p.teacher)&&x.lesson===p.lesson&&x.date===p.date)){skip++;continue}N.preps.push(p);np++}
+    else{let t=(st.teachers||[]).find(x=>x.name&&sameP(x.name,tn));if(!t){t={name:tn};st.teachers.push(t);nt++}['file','grades','periods'].forEach(k=>{const v=g(r,k);if(v&&!t[k])t[k]=v})}}}
+  if(!np&&!nT&&R.text&&/تحضير|نواتج التعلم|الأهداف/.test(R.text)){const p={id:nid(),teacher:NRT||'',lesson:(R.text.match(/(?:عنوان الدرس|الدرس)\s*[:：]\s*([^\n]{3,60})/)||[])[1]||file.name.replace(/\.[^.]+$/,''),date:todayS(),status:'قيد المراجعة',content:R.text.slice(0,30000),src:'import'};N.preps.push(p);np++}}
+ nt+=nrAddTeachers();N.cfg.lastImp=new Date().toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});save();nrRe();
+ toast(np||nT||nt?`استُورد: ${np} تحضيراً، ${nT} مهمة، ${nt} معلماً${skip?` · تُخطّي ${skip} مكرراً`:''}`:'لم يُتعرّف على بيانات معلمين أو تحضير أو مهام في الملف. جرّب «محول الملفات الذكي»');
+}
+function nrDemo(){
+ const N=NR(),d=n=>{const x=new Date();x.setDate(x.getDate()+n);return ymd(x)};const T=['أحمد بن سالم التجريبي','مريم بنت خالد التجريبية','سعيد بن علي التجريبي'];
+ const P=[[0,'قوانين نيوتن للحركة',-6,'العاشر','2','مكتمل','نواتج التعلم: أن يفسر الطالب القانون الأول لنيوتن ويطبق القانون الثاني (ق=ك×ت).\nالاستراتيجيات: التعلم التعاوني والاستقصاء بتجربة العربة على المستوى الأفقي.\nالتقويم: أسئلة شفوية وورقة عمل ومسألة ختامية.\nالربط بالحياة: حزام الأمان في السيارة.'],[0,'الشغل والطاقة',-2,'العاشر','2','قيد المراجعة','الأهداف: يعرّف الشغل ويحسبه.\nالأنشطة: عرض تقديمي ثم حل أمثلة.'],[1,'الدوائر الكهربائية',-4,'الحادي عشر','1','مكتمل','نواتج التعلم: يصمم الطالب دائرة توالٍ وتوازٍ ويقيس التيار.\nالاستراتيجيات: العمل المخبري في مجموعات، محطات تعلم.\nالفروق الفردية: بطاقات مساندة وإثرائية.\nالتقويم: قائمة رصد أداء مخبري وتذكرة خروج.\nالزمن: 5 تهيئة، 25 مختبر، 10 مناقشة، 5 تقويم.'],[1,'المقاومة وقانون أوم',3,'الحادي عشر','1','غير مكتمل',''],[2,'الحركة الدائرية',-1,'الثاني عشر','3','لم يُعدّ','']];
+ P.forEach(([i,l,dd,c,f,s,ct])=>N.preps.push({id:nid(),teacher:T[i],lesson:l,date:d(dd),cls:c,fasl:f,status:s,content:ct,_demo:1,src:'demo'}));
+ [[0,'إعداد اختبار','اختبار قصير في وحدة الحركة',-10,-2,'قيد التنفيذ',60],[1,'تنفيذ ورشة','ورشة السلامة في المختبر',-8,5,'قيد التنفيذ',40],[2,'إعداد خطة علاجية','خطة للطلبة دون مستوى التمكن',-12,-3,'جديدة',0],[0,'تحليل نتائج الطلبة','تحليل نتائج اختبار منتصف الفصل',-20,-6,'منجزة',100]].forEach(([i,ty,ds,a,du,s,p])=>N.tasks.push({id:nid(),teacher:T[i],type:ty,desc:ds,assigned:d(a),due:d(du),status:s,pct:p,_demo:1}));
+ N.fb.push({id:nid(),teacher:T[1],date:d(-3),lesson:'الدوائر الكهربائية',domain:st.meta.subject||'الفيزياء',strengths:'1. توظيف المختبر بفاعلية\n2. تنويع أدوات التقويم',dev:'1. إدارة زمن النشاط المخبري',recs:'1. استخدام مؤقت مرئي للأنشطة',actions:'1. زيارة تبادلية لحصة زميل متميز في إدارة الوقت',followDate:d(10),status:'معتمدة',recStatus:'قيد التنفيذ',_demo:1});
+ save();nrRe();toast('حُمّلت بيانات تجريبية وهمية (يمكن حذفها من «الربط والأمان»)');
+}
+function nrUndemo(){const N=NR();['preps','tasks','fb'].forEach(k=>N[k]=N[k].filter(x=>!x._demo));save();nrRe();toast('حُذفت البيانات التجريبية')}
+
+/* ----- الأحداث ----- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-n]');if(!b||!b.closest('#app,#sheet'))return;const a=b.dataset.n,k=b.dataset.k,v=b.dataset.v,N=NR();
+ const P=()=>N.preps.find(x=>x.id===k),F=()=>N.fb.find(x=>x.id===k);
+ if(a==='view'){NRV=v;render()}
+ else if(a==='tprep'){NRT=v;NRV='prep';render()}
+ else if(a==='taddtask'){NRT=v;nrTForm()}
+ else if(a==='faddfor'){NRT=v;nrFForm()}
+ else if(a==='padd')nrPForm();
+ else if(a==='pedit')nrPForm(P());
+ else if(a==='pdel')ask('حذف هذا التحضير؟',()=>{N.preps=N.preps.filter(x=>x.id!==k);save();nrRe()});
+ else if(a==='psave')nrPSave(v==='an');
+ else if(a==='pan'||a==='pan2'){close();nrAnalyze(k)}
+ else if(a==='pman'){close();nrManual(P(),'')}
+ else if(a==='msave')nrMSave();
+ else if(a==='pshow')nrShow(k);
+ else if(a==='anpdf'){const p=P();doPdf(nrAnHTML(p),('تحليل تحضير '+(p.lesson||'')).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf')}
+ else if(a==='anprint')pdPrintHTML(nrAnHTML(P()));
+ else if(a==='p2fb'){const p=P();close();nrFForm({id:'',prep:p.id,teacher:p.teacher,date:todayS(),lesson:p.lesson,domain:st.meta.subject||'الفيزياء',strengths:p.ai.strengths.join('\n'),dev:p.ai.opps.join('\n'),recs:p.ai.sugg.join('\n'),actions:'',status:'مسودة'})}
+ else if(a==='fadd')nrFForm();
+ else if(a==='fedit'){close();nrFForm(F())}
+ else if(a==='floc')nrFLocal();
+ else if(a==='fai')nrFAI(b);
+ else if(a==='fsave')nrFSave(v==='view');
+ else if(a==='fview')nrFView(k);
+ else if(a==='fapprove'){const x=F();x.status='معتمدة';save();nrRe();nrFView(k)}
+ else if(a==='fpdf'){const x=F();doPdf(nrFHTML(x),('تغذية راجعة '+(x.teacher||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,50)+'.pdf')}
+ else if(a==='fprint')pdPrintHTML(nrFHTML(F()));
+ else if(a==='fsend')nrSend(k,v);
+ else if(a==='tadd')nrTForm();
+ else if(a==='tedit')nrTForm(N.tasks.find(x=>x.id===k));
+ else if(a==='tsave')nrTSave();
+ else if(a==='tdel')ask('حذف هذه المهمة؟',()=>{N.tasks=N.tasks.filter(x=>x.id!==k);save();close();nrRe()});
+ else if(a==='rpdf')doPdf(nrRepHTML(''),'التقرير الشامل - منصة نور.pdf');
+ else if(a==='rprint')pdPrintHTML(nrRepHTML(''));
+ else if(a==='rxlsx')nrXlsx();
+ else if(a==='r1')doPdf(nrRepHTML(v),('تقرير متابعة '+v).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf');
+ else if(a==='tplp')doPdf(tplHTML(k),ntpl(k)[0]+'.pdf');
+ else if(a==='tple')nrTplEdit(k);
+ else if(a==='tpls'){const f=$('#nrTplF');N.tpl[f.dataset.k]={t:f.elements.t.value.trim(),f:f.elements.f.value.split(/\n+/).map(x=>x.trim()).filter(Boolean)};save();close();nrRe();toast('حُفظ القالب')}
+ else if(a==='tplr'){delete N.tpl[$('#nrTplF').dataset.k];save();close();nrRe()}
+ else if(a==='texp'){const o={};Object.keys(NTPL0).forEach(x=>{const[t,f]=ntpl(x);o[x]={t,f}});dl('قوالب منصة نور.json',JSON.stringify({sjlNoorTpl:1,tpl:o},null,1))}
+ else if(a==='dexp')dl('بيانات منصة نور.json',JSON.stringify({sjlNoor:1,preps:N.preps,tasks:N.tasks,fb:N.fb},null,1));
+ else if(a==='demo')nrDemo();
+ else if(a==='undemo')nrUndemo();
+ else if(a==='apitest')toast('لم تُعلن الوزارة واجهة تكامل رسمية بعد؛ سيُفعَّل الاختبار عند توفرها');
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.matches('[data-nt]')){NRT=t.value;nrRe()}
+ else if(t.dataset.nrec){const x=NR().fb.find(y=>y.id===t.dataset.nrec);if(x){x.recStatus=t.value;save()}}
+ else if(t.dataset.ncfg){const c=NR().cfg;c[t.dataset.ncfg]=t.type==='checkbox'?t.checked:t.value.trim();if(t.dataset.ncfg==='api'&&c.api&&!safeLink(c.api)){toast('أدخل عنواناً يبدأ بـ https://');c.api=''}save();if(t.type==='checkbox')nrRe()}
+ else if(t.id==='nrfile'&&t.files.length){await nrImport([...t.files]);t.value=''}
+ else if(t.id==='nrtplin'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(!j.sjlNoorTpl)throw 0;Object.entries(j.tpl||{}).forEach(([k,o])=>{if(NTPL0[k]&&o&&Array.isArray(o.f))NR().tpl[k]={t:String(o.t||''),f:o.f.map(String)}});save();nrRe();toast('استُوردت القوالب')}catch(er){toast('ملف قوالب غير صالح')}}
+ else if(t.id==='nrdatin'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(!j.sjlNoor)throw 0;const N=NR();let n=0;['preps','tasks','fb'].forEach(k=>(j[k]||[]).forEach(x=>{if(x&&x.id&&!N[k].some(y=>y.id===x.id)){N[k].push(x);n++}}));save();nrRe();toast(`استُورد ${n} سجلاً`)}catch(er){toast('ملف بيانات غير صالح')}}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-nq]')){NRQ=t.value;const b=$('#nrB');if(b){b.innerHTML=nrBody();const i=b.querySelector('[data-nq]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}}});
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -3435,7 +3779,7 @@ function render(){
  const top=v==='van'||v.startsWith('van-')?'reports':v.startsWith('s-')?'record':v==='new'||v==='report'?'home':/^(d-|t-|tp-|tlist)/.test(v)?'works':v;
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));
  const app=$('#app');
- app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='fx'?vFX():v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
+ app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='fx'?vFX():v==='noor'?vNoor():v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
  if(v==='s-docs')fillGallery();
  syncUI();if(v==='settings')storMeter();if(v==='convert')cvAfter();if(v!=='ach')vidStop();else achAfter();
