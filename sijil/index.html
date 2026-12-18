@@ -367,7 +367,9 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .fxf{flex-wrap:wrap}.fxfi{display:flex;gap:10px}
 .paper .fxp{margin-bottom:8px}
 .paper .pdph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.paper .pdph figure{margin:0;border:1px solid #c9d6d9;border-radius:6px;overflow:hidden;page-break-inside:avoid;height:200px;display:flex;align-items:center;justify-content:center;background:#f6f9fa}.paper .pdph img{max-width:100%;max-height:100%;object-fit:contain}
-.pdrb{min-height:32px;white-space:nowrap}.pdrb.ok{border-color:var(--ok);color:var(--ok)}.paper .fxp thead{display:table-header-group}
+.pdrb{min-height:32px;white-space:nowrap}
+.updh{display:flex;gap:12px;align-items:center}.updh>div{display:grid}.updi{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:22px;font-weight:700}
+.chlog details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}.chlog summary{display:flex;justify-content:space-between;gap:8px;padding:10px 0;cursor:pointer;font-weight:600}.chlog summary small{color:var(--mut);font-weight:400}.chlog ul{margin:0 0 10px;padding-inline-start:20px;font-size:14px;display:grid;gap:4px}.pdrb.ok{border-color:var(--ok);color:var(--ok)}.paper .fxp thead{display:table-header-group}
 </style>
 <style>
 .irows{padding:8px 16px 4px}.irow{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.irow:last-child{border:0}.irow .iv{display:flex;align-items:center;gap:10px}.irow .dist{flex:1}
@@ -861,7 +863,7 @@ function vSettings(){
  <div><label class="ck"><input type="checkbox" data-meta="printWorks" ${m.printWorks!==false?'checked':''}> تضمين «أعمال المعلم الأول حسب المجالات» في السجل المطبوع وPDF</label></div>
  <p class="muted" style="margin:0;font-size:13px">المساعد الذكي وقراءة المرفقات بالذكاء الاصطناعي يعملان مباشرة داخل Claude. في التطبيق المثبّت تُقرأ الملفات النصية قراءة محلية (الحقول المكتوبة بصيغة «العنوان: القيمة»)، ويجهّز المساعد الطلب لتنسخه.</p>
  </div>`;
- return appear+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
+ return appear+updBox()+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
  <form class="card form" id="metaForm">${F.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(m[k])}"></label>`).join('')}</form>
  ${vInstallSec()}<div class="sec-h"><h2>إدارة البيانات</h2></div>
  <div class="card" style="padding:16px;display:grid;gap:14px">
@@ -3348,6 +3350,52 @@ document.addEventListener('click',e=>{
  else if(a==='pdallt'){const t=$('#pdForm').elements.att;const cur=t.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);st.teachers.forEach(x=>{if(x.name&&!cur.some(c=>sameP(c,x.name)))cur.push(x.name)});t.value=cur.join('\n');const n=$('#pdForm').elements.n;if(n&&!n.value)n.value=cur.length}
 });
 
+
+/* ===== تحديثات البرنامج ===== */
+const APP_VER='2026.12.18-5';
+const CHANGES=[
+ ['2026.12.18-5','تحديثات البرنامج',['قسم «تحديثات البرنامج» في الإعدادات: التحقق من التحديثات وتثبيتها وسجل ما الجديد','إصلاح التحديث العالق بإعادة التحميل الكامل دون المساس بالبيانات']],
+ ['2026.12.18-4','الإنماء المهني',['تقرير تنفيذ لكل برنامج مع كشف الحضور والتوثيق بالصور','طباعة وحفظ PDF لتقرير واحد أو لكل التقارير']],
+ ['2026.12.18-3','المظهر وربط المعلمين',['الوضع النهاري والليلي وحسب الوقت، وزر تبديل سريع','قوالب تصميم جاهزة و16 لوناً للواجهة','إضافة المعلمين وربطهم تلقائياً من الزيارات واختيار الاسم بلمسة']],
+ ['2026.12.18-2','التحليل والمنجزات',['تحليل الزيارات الإشرافية: كمي ونوعي وأثر','جولات التعلم ومجتمعات التعلم المهنية بقوالب جاهزة','منجزات المعلم الأول وصانع فيديو الإبداع والتميّز','ملف شامل لكل معلم']],
+ ['2026.12.18-1','محول الملفات الذكي',['تحويل PDF وWord وExcel والصور إلى بيانات منظمة وتصديرها بصيغ متعددة']]];
+let updState={s:'',v:''};
+const canSW=()=>'serviceWorker' in navigator&&!IN_FRAME&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+function updBox(){
+ const last=+(LS.get('sjl-updchk')||0),st_=updState;
+ const msg=st_.s==='chk'?'<span class="muted">جارٍ التحقق…</span>':st_.s==='new'?`<b style="color:var(--ok)">يتوفر تحديث جديد <bdi dir="ltr">${esc(st_.v)}</bdi></b>`:st_.s==='ok'?'<b style="color:var(--ok)">✓ أنت تستخدم آخر نسخة</b>':st_.s==='off'?'<span style="color:var(--warn)">لا يوجد اتصال بالإنترنت الآن</span>':st_.s==='err'?'<span style="color:var(--warn)">تعذّر التحقق الآن</span>':'';
+ return `<div class="sec-h"><h2>تحديثات البرنامج</h2></div><div class="card setg" id="updBox">
+ <div class="updh"><span class="updi">⟳</span><div><b>الإصدار الحالي: <span dir="ltr">${APP_VER}</span></b><small class="muted">${last?'آخر تحقق: '+new Date(last).toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'لم يُتحقق بعد'}</small></div></div>
+ ${IN_FRAME?'<p class="muted" style="margin:0;font-size:14px">هذه النسخة داخل Claude تُحدَّث تلقائياً عند كل فتح. التطبيق المثبّت على الهاتف يتحقق من التحديثات من هنا.</p>':`<div class="row"><button class="btn pri" data-x="updchk">التحقق من التحديثات</button>${st_.s==='new'?'<button class="btn pri" data-x="updnow">تثبيت التحديث الآن</button>':''}</div>${msg?`<div>${msg}</div>`:''}
+ <p class="muted" style="margin:0;font-size:13px">يتحقق التطبيق تلقائياً عند فتحه وكل 30 دقيقة، ويُثبّت التحديث دون حذف أي بيانات.</p>
+ <div><b>إذا لم يظهر التحديث</b><button class="btn" data-x="updfix">إعادة تحميل كاملة للبرنامج</button><small class="muted" style="display:block;margin-top:6px;font-size:13px">تحذف الملفات المؤقتة للبرنامج فقط وتعيد تحميله من الإنترنت. بياناتك وسجلاتك ومرفقاتك تبقى كما هي.</small></div>`}
+ <div><b>ما الجديد</b><div class="chlog">${CHANGES.map(([v,t,L],k)=>`<details ${k?'':'open'}><summary><span>${esc(t)}</span><small dir="ltr">${v}</small></summary><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}</div></div>
+ </div>`;
+}
+const updRefresh=()=>{const b=$('#updBox');if(b)b.outerHTML=updBox()};
+async function updCheck(quiet){
+ if(!navigator.onLine){updState={s:'off'};updRefresh();return}
+ updState={s:'chk'};updRefresh();
+ try{const t=await (await fetch('sw.js?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/VERSION\s*=\s*['"]([^'"]+)/);LS.set('sjl-updchk',String(Date.now()));
+  if(m&&m[1]!==APP_VER&&m[1]>APP_VER){updState={s:'new',v:m[1]};if(quiet)toast('يتوفر تحديث جديد للبرنامج من الإعدادات')}else updState={s:'ok'};
+  if(canSW()){const r=await navigator.serviceWorker.getRegistration();if(r)r.update().catch(()=>{})}
+ }catch(e){updState={s:'err'}}
+ updRefresh();
+}
+async function updHard(){
+ try{if(canSW()){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(r=>r.unregister()))}
+  if(window.caches){const K=await caches.keys();await Promise.all(K.filter(k=>/^sjl-/.test(k)).map(k=>caches.delete(k)))}}catch(e){}
+ try{sessionStorage.setItem('upd','1')}catch(e){}
+ location.replace(location.pathname+'?u='+Date.now()+location.hash);
+}
+async function updNow(btn){
+ btn.disabled=true;btn.textContent='جارٍ التحديث…';
+ try{if(canSW()){const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();const w=r.waiting||r.installing;if(w){w.postMessage('skipWaiting');setTimeout(updHard,4000);return}}}}catch(e){}
+ updHard();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
+ if(a==='updchk')updCheck();else if(a==='updnow')updNow(b);else if(a==='updfix')ask('إعادة تحميل البرنامج كاملاً من الإنترنت؟ بياناتك لن تتأثر.',updHard)});
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -3523,7 +3571,9 @@ if('serviceWorker' in navigator&&!IN_FRAME&&!window.__PWA_REG&&(location.protoco
   else{try{sessionStorage.setItem('upd','1')}catch(e){}location.reload()}
  });
 }
-try{if(sessionStorage.getItem('upd')){sessionStorage.removeItem('upd');setTimeout(()=>toast('تم تحديث التطبيق إلى آخر نسخة'),500)}}catch(e){}
+try{if(sessionStorage.getItem('upd')){sessionStorage.removeItem('upd');setTimeout(()=>toast('تم تحديث التطبيق إلى الإصدار '+APP_VER),500)}}catch(e){}
+if(/[?&]u=\d/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+if(!IN_FRAME&&navigator.onLine&&Date.now()-(+(LS.get('sjl-updchk')||0))>6*3600*1000)setTimeout(()=>updCheck(true),4000);
 
 render();
 if(location.hash==='#settings')drawQR();
