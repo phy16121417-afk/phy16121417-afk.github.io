@@ -373,6 +373,7 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 .form .lvl{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center;font-size:14px;color:var(--ink);grid-column:1/-1}
 .form .lvl select{min-height:40px}
 @media(max-width:520px){.form .lvl{grid-template-columns:minmax(0,1fr) 8em}}
+#printRoot{display:none}@media print{html.printing body>*:not(#printRoot){display:none!important}html.printing #printRoot{display:block!important}html.printing,html.printing body{background:#fff!important}}
 .paper .vform{page-break-after:always;margin-bottom:18px}
 .paper .vform:last-of-type{page-break-after:auto}
 .paper .vh{border:0;margin-bottom:4px}.paper .vh td{border:0;font-size:11px;vertical-align:top;width:33%}
@@ -884,6 +885,7 @@ function vSection(id){
  if(id==='docs')h+=`<label class="drop vdrop" id="ddrop"><input type="file" id="dfile" multiple><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>صور أو شهادات أو ملفات تُرفق بإنجاز جديد</small></label><div class="galw card" style="margin-bottom:12px"><div style="padding:14px 16px 0"><b>معرض الصور</b></div><div class="gal" id="gal"></div></div>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist" style="margin-bottom:12px">سجل المعلمين والتوصيات</a>`;
  if(id==='plan')h+=planBar();
+ if(id==='follow')h+=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="fgopen">📅 توليد متابعة الشهر لكل المعلمين</button></div>`;
  if(id==='classes'&&rows.length)h+=CLS_CSS+clsAnalysis(false)+clsTables(false)+`<h4 style="margin:8px 0">جميع الشعب</h4>`;
  if(id==='visits'){const G=dupGroups(rows);if(G.length)h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:var(--acc)"><span style="flex:1 1 220px;font-size:14px">${(n=>n===2?'توجد زيارتان متشابهتان':`توجد ${n} زيارات متشابهة`)(G.reduce((s,g)=>s+g.length,0))} في عنوان الدرس لنفس المعلم، يمكن دمجها في ${G.length===1?'زيارة واحدة':G.length===2?'زيارتين':G.length+' زيارات'}.</span><button class="btn pri sm" data-act="vmerge">دمج المكرر</button></div>`}
  if(id==='visits'&&rows.some(r=>(r.att||[]).length)&&rows.some(r=>VBLOCKS.some(([k])=>!r[k])||!r.e1))h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px;font-size:14px">بعض الزيارات ينقصها جوانب الأداء أو بنود التقويم. يمكن إكمالها من الملفات المرفقة بها.</span><button class="btn pri sm" data-act="vfill">إكمال من المرفقات</button></div>`;
@@ -1190,7 +1192,7 @@ async function doPdf(body,name){
   const el=document.createElement('article');el.className='paper';el.dir='rtl';const land=st.meta.pOrient==='landscape';el.style.cssText=`width:${land?1080:760}px;box-shadow:none;border-radius:0;--ps:${+st.meta.pSize||11}px`;el.innerHTML=typeof body==='string'?body:docBody();
   const blob=await html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,letterRendering:false},jsPDF:{unit:'mm',format:'a4',orientation:land?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','h3']}}).from(el).outputPdf('blob');
   await dl(name||fname('pdf'),blob);
- }catch(e){toast('تعذّر إنشاء PDF، جرّب تنزيل HTML')}
+ }catch(e){toast('تعذّر إنشاء ملف PDF هنا؛ فُتحت نافذة الطباعة لحفظه PDF');printMain(typeof body==='string'?body:docBody(),st.meta.pOrient==='landscape')}
 }
 function doHtml(){
  const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>سجل المعلم الأول</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><style>body{margin:0;background:#fff;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}${cssOf()}.paper{box-shadow:none;max-width:800px;margin:auto}@media print{.paper{padding:0}}</style></head><body><article class="paper" style="--ps:${+st.meta.pSize||11}px">${docBody()}</article></body></html>`;
@@ -1944,7 +1946,7 @@ function vWorks(){
 }
 function vDomain(id){
  const d=DOMS.find(x=>x.id===id);if(!d)return vWorks();const s=domStats(d);
- return `<div class="sec-h"><div><a href="#works" class="muted" style="font-size:14px;text-decoration:none">→ المجالات</a><h2 style="margin-top:4px">${esc(d.t)}</h2><small class="muted">${s.all} عملاً · منجز ${s.done} · قيد التنفيذ ${s.prog} · مخطط ${s.plan}</small></div><button class="btn sm" data-act="dompdf" data-d="${d.id}">تقرير PDF</button></div>
+ return `<div class="sec-h"><div><a href="#works" class="muted" style="font-size:14px;text-decoration:none">→ المجالات</a><h2 style="margin-top:4px">${esc(d.t)}</h2><small class="muted">${s.all} عملاً · منجز ${s.done} · قيد التنفيذ ${s.prog} · مخطط ${s.plan}</small></div><span class="row" style="gap:6px">${d.id==='stu'?'<button class="btn sm pri" data-act="stugen">🤖 توليد أعمال المجال</button>':''}<button class="btn sm" data-act="dompdf" data-d="${d.id}">تقرير PDF</button></span></div>
  ${d.link.length?`<div class="card list" style="margin-bottom:14px">${d.link.filter(x=>SM[x]).map(x=>`<a class="item" href="#s-${x}"><span class="ico">${ICON}</span><span class="t"><b>${esc(SM[x].t)}</b><small>من أقسام السجل · ${esc(subOf(x))}</small></span><span class="chip ${filled(x)?'on':''}">${filled(x)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`:''}
  <div class="tgrid">${tplsOf(d).map(t=>{const L=worksOf(t.id),dn=L.filter(w=>w.status==='منجز').length;return`<div class="tcard"><a href="#t-${t.id}"><b>${esc(t.t)}</b><small class="muted">${L.length?`${L.length} · منجز ${dn}`:'لا يوجد بعد'}</small></a><button class="btn sm" data-act="wadd" data-t="${t.id}" aria-label="إضافة ${esc(t.t)}">+</button></div>`}).join('')}</div>`;
 }
@@ -3405,7 +3407,7 @@ document.addEventListener('click',async e=>{
  if(a==='tpdf'){const i=+b.dataset.i,x=st.teachers[i];if(x)doPdf(printHead('ملف المعلم/ة: '+x.name)+tProfPrint(i)+printSig(),('ملف '+x.name).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf')}
  else if(a==='vanpdf')doPdf(printHead('تحليل الزيارات الإشرافية'+(VAF.t?': '+VAF.t:''))+vanBody(true)+printSig(),'تحليل الزيارات الإشرافية.pdf');
  else if(a==='vanai')vanAIgo(b);
- else if(a==='blank'){const t=TPLM[b.dataset.t];doPdf(printHead(t.t)+tplBlank(t.id)+printSig(),t.t.replace(/[^\p{L}\p{N} ._-]/gu,'')+' - نموذج.pdf')}
+ else if(a==='blank'){const t=TPLM[b.dataset.t];pdfSheet(printHead(t.t)+tplBlank(t.id)+printSig(),t.t.replace(/[^\p{L}\p{N} ._-]/gu,'')+' - نموذج.pdf',false)}
  else if(a==='pre'){const p=(WPRE[b.dataset.t]||[])[+b.dataset.k];if(p)editWork(b.dataset.t,null,null,p.v)}
  else if(a==='achf'){achF=b.closest('.lstat')&&achF===b.dataset.v?'':b.dataset.v;render()}
  else if(a==='soc')socForm(b.dataset.v);
@@ -3513,12 +3515,7 @@ async function pdView(i){
  open(`<div class="h"><h3>تقرير تنفيذ البرنامج</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 12px;overflow-x:auto"><article class="paper" dir="rtl" style="min-width:600px;--ps:${+st.meta.pSize||11}px">${pdReport(r,ph)}</article></div>
  <div class="f" style="margin-top:12px"><button class="btn pri" data-x="pdpdf" data-i="${i}">حفظ PDF</button><button class="btn" data-x="pdprint" data-i="${i}">🖨️ طباعة</button><button class="btn" data-x="pdedit" data-i="${i}">تعديل</button></div>`);
 }
-function pdPrintHTML(body){
- const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);
- const d=fr.contentDocument;d.open();d.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير تنفيذ</title><style>body{margin:0;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;color:#111}${cssOf()}.paper{box-shadow:none;max-width:none;margin:0;padding:0}@page{size:A4;margin:12mm}.pdr{page-break-after:always}.pdr:last-child{page-break-after:auto}</style></head><body><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px">${body}</article></body></html>`);d.close();
- const go=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('تعذّرت الطباعة؛ استخدم «حفظ PDF»')}setTimeout(()=>fr.remove(),60000)};
- const imgs=[...d.images];Promise.all(imgs.map(im=>im.complete?1:new Promise(ok=>{im.onload=im.onerror=ok}))).then(()=>setTimeout(go,300));
-}
+function pdPrintHTML(body){printMain(body,/size:\s*A4\s+landscape/.test(body))}
 async function pdAll(kind){
  const L=st.pd.map((r,i)=>[r,i]).filter(([r])=>repFill(r));if(!L.length){toast('لا توجد تقارير تنفيذ بعد. اضغط «📋 تقرير» بجانب أي برنامج');return}
  let body='';for(const [r] of L)body+=pdReport(r,await pdPhotos(r));
@@ -3549,8 +3546,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-19';
+const APP_VER='2026.12.19-20';
 const CHANGES=[
+ ['2026.12.19-20','توليد وطباعة',['«🤖 توليد أعمال المجال» في «المادة والطلبة» وفي كل نماذجه: بالذكاء الاصطناعي عند تفعيله، أو من بيانات السجل (التشكيلات، تحليل النتائج، الاختبارات القصيرة، تحليل الزيارات) دون اختراع أرقام','«📅 توليد متابعة الشهر» في متابعة أعمال المعلمين: سطر لكل معلم، والتحضير من منصة نور، وزيارات الشهر في الملاحظات، مع خيار البدء بتقييمات الشهر السابق','إصلاح «تقرير PDF» و«نموذج فارغ للطباعة»: معاينة ثم طباعة/حفظ PDF من نافذة التطبيق بخط عربي سليم، مع بقاء التنزيل المباشر','الطباعة في كل البرنامج صارت من نافذة التطبيق نفسها (تعمل على iPhone)']],
  ['2026.12.19-19','توليد الخطط من تحليل الزيارات',['«⚡ توليد من تحليل الزيارات» في خطة جولات التعلم وخطة مجتمع التعلم المهني، وفي صفحة تحليل الزيارات','تُبنى الخطة من أضعف بنود الاستمارة متوسطاً، ومحاور الجوانب التي تحتاج إلى تطوير، والتوصيات المتكررة، والمعلمين والشعب الأحوج','معاينة واختيار قبل الإضافة، وتعبئة النموذج اليدوي الجديد تلقائياً من التحليل']],
  ['2026.12.19-18','إصلاح تحليل التشكيلات',['عدم حساب الشعبة مرتين: توحيد أسماء الصفوف والشعب (11/1 و1 و١)، واستبعاد الأسطر المكررة، وعدم جمع سطر إجمالي الصف مع شعبه المفصّلة — في التحليل فقط دون تعديل البيانات','الشعبة الموزعة على المواد تُحسب شعبة واحدة بطلابها الفعليين','أسماء الشعب في الرسوم مع الصف (مثل 9/1)']],
  ['2026.12.19-17','تحليل التشكيلات الصفية',['مؤشرات: إجمالي الطلبة، عدد الشعب، متوسط الكثافة، نسبة الشعب المكتظة (حد قابل للتعديل)، الطلبة لكل معلم، النمو عن العام السابق','رسوم: الطلبة حسب الصف وحسب الشعبة، والإقبال على المواد في 11 و12 بنسب الاختيار','توازن الشعب داخل الصف، ومقارنة اختيارات الحادي عشر والثاني عشر، والكثافة مقابل التحصيل من تحليل النتائج','تنبيهات وتوصيات تلقائية، وطباعة التحليل']],
@@ -4848,7 +4846,104 @@ function genAdd(){
  const k=GENP.kind;GENP=null;save();close();toast(`✓ أُضيفت ${L.length===1?'خطة واحدة':L.length+' خطط'} مبنية على تحليل الزيارات`);location.hash='#t-'+k;render();
 }
 document.addEventListener('change',e=>{const t=e.target;if(GENP&&t.dataset&&t.dataset.genc!=null)GENP.on[+t.dataset.genc]=t.checked});
-const genBtns=id=>id==='walkplan'||id==='plcplan'?`<button class="btn pri" data-act="gen" data-t="${id}">⚡ توليد من تحليل الزيارات</button>`:'';
+const genBtns=id=>id==='walkplan'||id==='plcplan'?`<button class="btn pri" data-act="gen" data-t="${id}">⚡ توليد من تحليل الزيارات</button>`:(TPLM[id]&&TPLM[id].d==='stu')?`<button class="btn pri" data-act="stugen" data-t="${id}">🤖 توليد ${SAMPLE?'بالذكاء الاصطناعي':'من بيانات السجل'}</button>`:'';
+
+/* ---------- الطباعة وحفظ PDF الموثوق (من نافذة التطبيق نفسها؛ يعمل على iPhone والتطبيق المثبّت) ---------- */
+function printMain(body,land){
+ let r=$('#printRoot');if(r)r.remove();r=document.createElement('div');r.id='printRoot';
+ r.innerHTML=`<style>@page{size:A4 ${land?'landscape':'portrait'};margin:10mm}</style><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px;box-shadow:none;max-width:none;margin:0;padding:0">${body}</article>`;
+ document.body.appendChild(r);document.documentElement.classList.add('printing');
+ const done=()=>{document.documentElement.classList.remove('printing');const x=$('#printRoot');if(x)x.remove();window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);
+ const imgs=[...r.querySelectorAll('img')];Promise.all(imgs.map(im=>im.complete?1:new Promise(ok=>{im.onload=im.onerror=ok}))).then(()=>setTimeout(()=>{try{window.print()}catch(e){toast('تعذّرت الطباعة');done()}},250));
+}
+function pdfSheet(body,name,land){
+ PDFQ={body,name,land};
+ open(`<div class="h"><h3>${esc(name.replace(/\.pdf$/,''))}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
+ <div style="padding:0 16px 8px"><p class="muted" style="font-size:13px;margin:0 0 8px">«طباعة / حفظ PDF» يفتح نافذة الطباعة؛ ومنها اختر الطابعة أو «حفظ في الملفات / مشاركة» لحفظه PDF بخط عربي سليم.</p>
+ <div class="pvw" style="max-height:50vh;overflow:auto;border:1px solid var(--line,#d5dfe2);border-radius:10px;background:#fff;color:#111"><article class="paper" dir="rtl" style="--ps:10px;box-shadow:none;max-width:none;margin:0;padding:12px;zoom:.7">${body}</article></div></div>
+ <div class="f"><button class="btn pri" data-act="pdfprint">🖨️ طباعة / حفظ PDF</button><button class="btn" data-act="pdfdl">⬇️ تنزيل ملف PDF</button></div>`);
+}
+let PDFQ=null;
+
+/* ---------- متابعة أعمال المعلمين: توليد شهري ---------- */
+const MON_OF=d=>{const m=/^\d{4}-(\d{2})/.exec(d||'');if(!m)return'';return{9:'سبتمبر',10:'أكتوبر',11:'نوفمبر',12:'ديسمبر',1:'يناير',2:'فبراير',3:'مارس',4:'أبريل',5:'مايو',6:'يونيو'}[+m[1]]||''};
+function followGen(month,copyPrev){
+ const T=(st.teachers||[]).map(t=>t.name).filter(Boolean);if(!T.length){toast('أضف المعلمين أولاً في «بيانات المعلمين»');return 0}
+ const N=(st.nr&&st.nr.preps)||[];const prevM=MONTHS[MONTHS.indexOf(month)-1];let n=0;
+ T.forEach(name=>{
+  if((st.follow||[]).some(r=>r.month===month&&sameP(r.teacher,name)))return;
+  const o={month,teacher:name,prep:'',plan:'',grade:'',files:'',acts:'',notes:''};
+  if(copyPrev&&prevM){const p=(st.follow||[]).find(r=>r.month===prevM&&sameP(r.teacher,name));if(p)['prep','plan','grade','files','acts'].forEach(k=>o[k]=p[k]||'')}
+  const P=N.filter(p=>!p._demo&&sameP(p.teacher,name)&&MON_OF(p.date)===month);
+  if(P.length){const c=P.filter(p=>p.status==='مكتمل').length,r=c/P.length;o.prep=r>=.9?'مكتمل':r>=.7?'جيد':r>=.4?'يحتاج إلى تنظيم':'غير مكتمل'}
+  const notes=[];if(P.length)notes.push(`منصة نور: ${P.length} تحضيراً، المكتمل ${P.filter(p=>p.status==='مكتمل').length}.`);
+  const V=(st.visits||[]).filter(v=>MON_OF(normDate(v.date))===month&&(sameP(v.teacher,name)||vOwner(v)===(st.teachers||[]).findIndex(t=>t.name===name)));
+  V.forEach(v=>{const a=vAvg(v);notes.push(`زيارة ${normDate(v.date)||v.date}${v.lesson?' («'+v.lesson+'»)':''}${isNaN(a)?'':' · متوسط '+a.toFixed(2)}${v.recs?' · التوصية: '+String(v.recs).split(/\n|؛/)[0].slice(0,80):''}${v.recStatus?' ('+v.recStatus+')':''}.`)});
+  o.notes=notes.join('\n');(st.follow=st.follow||[]).push(o);n++;
+ });
+ save();return n;
+}
+function followOpen(){
+ const cur=MON_OF(todayS())||MONTHS[0];
+ open(`<div class="h"><h3>📅 توليد متابعة شهرية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="fgForm" onsubmit="return false">
+ <label>الشهر<select name="m">${MONTHS.map(m=>`<option ${m===cur?'selected':''}>${m}</option>`).join('')}</select></label>
+ <label class="ck full"><input type="checkbox" name="cp" checked> ابدأ بتقييمات الشهر السابق لكل معلم (تعدّلها بعد ذلك)</label>
+ <p class="muted full" style="font-size:13px;margin:0">يُنشأ سطر لكل معلم في «بيانات المعلمين» لم تُسجَّل متابعته لهذا الشهر. يُعبّأ «التحضير» من منصة نور إن وُجدت بياناتها، وتُكتب في الملاحظات زيارات الشهر وتوصياتها. بقية الخانات تقيّمها أنت.</p></form>
+ <div class="f"><button class="btn pri" data-act="fgrun">توليد</button><button class="btn" data-act="close">إلغاء</button></div>`);
+}
+
+/* ---------- توليد أعمال «المادة والطلبة» (بالذكاء الاصطناعي، أو محلياً من بيانات السجل) ---------- */
+function stuCtx(){
+ const M=clsModel(),subj=st.meta.subject||'',R=(st.results||[]).filter(r=>r.cls);
+ const mine=M.subjects.filter(y=>NORM(y.sb).replace(/^ال/,'').includes(NORM(subj).replace(/^ال/,'').slice(0,5)));
+ const qa=(st.works||[]).filter(w=>w.tpl==='quizan');
+ const plan=(st.plan||[]).filter(p=>p.axis==='الإنجاز الدراسي');
+ let W=[];try{W=visitInsights().W}catch(e){}
+ return{M,subj,R,mine,qa,plan,W,secs:M.grades.flatMap(g=>g.secs.map(s=>s.label))};
+}
+function stuLocal(only){
+ const C=stuCtx(),PM=parseFloat(st.meta.passMark)||50,out=[],add=(tpl,r)=>{if(!only||only===tpl)out.push({tpl,r:{status:'مخطط',date:todayS(),...r}})};
+ const num=v=>{const x=parseFloat(AR(v));return isNaN(x)?null:x};
+ const low=C.R.filter(r=>num(r.pass)!=null||num(r.avg)!=null).sort((a,b)=>(num(a.pass)??num(a.avg))-(num(b.pass)??num(b.avg)));
+ const weak=low.filter(r=>(num(r.pass)!=null&&num(r.pass)<85)||(num(r.avg)!=null&&num(r.avg)<65)).slice(0,4);
+ const errOf=cls=>{const q=C.qa.find(w=>w.cls&&NORM(w.cls)===NORM(cls)&&w.errors);return q?q.errors:''};
+ const ld=r=>{const a=(num(r.ld)||0)+(num(r.le)||0);return a?String(a):''};
+ weak.forEach(r=>{add('remedial',{title:'برنامج علاجي '+r.cls,cls:r.cls,n:ld(r),skills:errOf(r.cls)||`المهارات التي أظهر تحليل النتائج ضعفها (المتوسط ${r.avg||'—'}%، النجاح ${r.pass||'—'}%)`,proc:'تشخيص قبلي ← تجميع الطلبة حسب الاحتياج ← أوراق عمل متدرجة وتعلم بالأقران ← تقويم بعدي ومتابعة مع ولي الأمر',result:'',notes:'مولّد من «تحليل النتائج»'+(errOf(r.cls)?' و«تحليل اختبار قصير»':'')});
+  add('support',{title:'حصص تقوية '+r.cls,cls:r.cls,topic:errOf(r.cls)?String(errOf(r.cls)).split(/\n|،/)[0].slice(0,60):'المفاهيم الأساسية الأضعف',n:ld(r),notes:'مولّد من «تحليل النتائج»'})});
+ const strong=C.R.filter(r=>num(r.la)).sort((a,b)=>num(b.la)-num(a.la)).slice(0,3);
+ strong.forEach(r=>add('enrich',{title:'برنامج إثرائي '+r.cls,cls:r.cls,n:String(num(r.la)),acts:'مسائل تفكير عليا وتحديات علمية • مشروع بحثي قصير • مشاركة في المسابقات العلمية • تعلم بالأقران (الطالب المعلم)',result:'',notes:'المستهدفون: الحاصلون على (أ) في «تحليل النتائج»'}));
+ const s12=C.secs.filter(s=>/^12\//.test(s)),s11=C.secs.filter(s=>/^11\//.test(s));
+ if(s12.length){add('noor',{title:'تفعيل منصة نور للثاني عشر',cls:s12.join('، '),activity:'تدريب أسبوعي على أسئلة الامتحانات النهائية في منصة نور ومتابعة نسب التفاعل',n:''});
+  add('review',{title:'حصص مراجعة الثاني عشر',cls:s12.join('، '),topic:'مراجعة شاملة قبل الاختبار النهائي مع حل نماذج سابقة',n:''});
+  add('pastex',{title:'نماذج اختبارات سابقة',year:'',term:termOf(todayS())||'الأول',kind:'نهائي',cls:s12.join('، ')})}
+ if(s11.length)add('review',{title:'حصص مراجعة الحادي عشر',cls:s11.join('، '),topic:'مراجعة الوحدات الأساسية قبل الاختبار',n:''});
+ C.W.slice(0,1).forEach(w=>add('qbank',{title:'بنك أسئلة يدعم: '+w.t.split(/[،(]/)[0],cls:C.secs.slice(0,3).join('، '),unit:'',count:'',qtype:'اختيار من متعدد • مقالية قصيرة • أسئلة مهارات عليا',notes:'مقترح من تحليل الزيارات: البند «'+w.t+'» متوسطه '+w.m.toFixed(2)}));
+ return out;
+}
+async function stuAI(only){
+ if(!SAMPLE)return null;const C=stuCtx();
+ const TS=TPL.filter(t=>t.d==='stu'&&(!only||t.id===only));
+ const spec=TS.map(t=>`[${t.id}] ${t.t}: title=العنوان؛ ${t.f.map(([k,l,ty,o])=>`${k}=${l}${ty==='number'?'(رقم)':ty==='select'&&o?'(إحدى: '+o.join('|')+')':''}`).join('؛ ')}؛ notes=الوصف`).join('\n');
+ const data={المادة:C.subj,العام:st.meta.year,الفصل:termOf(todayS()),الشعب:C.secs,التشكيلات_حسب_الصف:C.M.grades.map(g=>({الصف:g.g,الشعب:g.n,الطلبة:g.st})),الإقبال_على_المادة:C.mine.map(y=>({الصف:y.g,المسجلون:y.n})),نتائج_الشعب:C.R.slice(0,40).map(r=>({الشعبة:r.cls,المادة:r.subject,المتوسط:r.avg,النجاح:r.pass,أ:r.la,ب:r.lb,ج:r.lc,د:r.ld,هـ:r.le})),أخطاء_الاختبارات_القصيرة:C.qa.slice(0,10).map(w=>({الشعبة:w.cls,الأخطاء:w.errors,الإجراء:w.action})),أهداف_الإنجاز_الدراسي_في_الخطة:C.plan.slice(0,8).map(p=>p.goals||p.act),بنود_الزيارات_الأضعف:C.W.map(w=>({البند:w.t,المتوسط:+w.m.toFixed(2)})),الأعمال_الموجودة:(st.works||[]).filter(w=>TS.some(t=>t.id===w.tpl)).slice(0,40).map(w=>(TPLM[w.tpl]||{}).t+': '+(w.title||w.cls||''))};
+ const prompt=`أنت تساعد معلماً أول لمادة ${C.subj||'العلوم'} في سلطنة عُمان على إعداد أعمال مجال «المادة والطلبة» في سجله. اقترح لكل نموذج من النماذج التالية سجلاً أو أكثر (حتى 3) مبنية على بيانات السجل المرفقة:\n${spec}\n\nالقواعد:\n- اربط كل مقترح ببيانات السجل (الشعب الأضعف نتائجاً للعلاجي والتقوية، والمتفوقون للإثرائي، والثاني عشر لنور والمراجعة، وأخطاء الاختبارات للمهارات).\n- لا تخترع أرقاماً أو نتائج: اترك الحقول الرقمية فارغة ما لم تكن من البيانات، ولا تملأ «النتيجة والأثر».\n- استخدم أسماء الشعب كما وردت. تجنّب تكرار الأعمال الموجودة.\n- النصوص عملية ومختصرة.\n\nأعد JSON فقط: {"items":[{"tpl":"المعرّف","records":[{"title":"...","key":"value"}]}]}\n\nبيانات السجل:\n${JSON.stringify(data)}`;
+ const out=await SAMPLE.json(prompt);
+ const L=[];(out&&out.items||[]).forEach(it=>{const t=TPLM[it.tpl];if(!t||t.d!=='stu'||(only&&it.tpl!==only))return;(it.records||[]).slice(0,3).forEach(r=>{const o={status:'مخطط',date:todayS()};if(r.title)o.title=String(r.title).slice(0,120);if(r.notes)o.notes=String(r.notes).slice(0,1500);t.f.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});L.push({tpl:it.tpl,r:o})})});
+ return L;
+}
+let STUG=null;
+async function stuGen(only){
+ open(`<div class="h"><h3>🤖 توليد أعمال «المادة والطلبة»</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div id="stuB" style="padding:0 16px 12px"><p class="muted">${SAMPLE?'جارٍ التوليد بالذكاء الاصطناعي من بيانات السجل…':'جارٍ التوليد من بيانات السجل…'}</p></div>`);
+ let L=null,mode='local';
+ if(SAMPLE){try{L=await stuAI(only);mode='ai'}catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))SAMPLE=null;else if(e&&e.code!=='cancelled')toast(aiErrMsg(e))}}
+ if(!L||!L.length){L=stuLocal(only);mode='local'}
+ STUG={L,on:L.map(()=>true)};const b=$('#stuB');if(!b)return;
+ if(!L.length){b.innerHTML=`<div class="card empty">لا توجد بيانات كافية للتوليد. أدخل «التشكيلات الصفية» و«تحليل النتائج» (والاختبارات القصيرة) ثم أعد المحاولة${SAMPLE?'':'، أو فعّل الذكاء الاصطناعي من الإعدادات لاقتراحات أوسع'}.</div>`;return}
+ const by={};L.forEach((x,i)=>{(by[x.tpl]=by[x.tpl]||[]).push([x,i])});
+ b.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 8px">${mode==='ai'?'مقترحات بالذكاء الاصطناعي مبنية على بيانات سجلك':'مقترحات مبنية على بيانات سجلك (التشكيلات، تحليل النتائج، الاختبارات القصيرة، تحليل الزيارات)'}${SAMPLE?'':' — فعّل الذكاء الاصطناعي من الإعدادات لاقتراحات لكل النماذج'}. تُضاف بحالة «مخطط»، ولم تُملأ أرقام أو نتائج غير موجودة في السجل.</p>`+Object.entries(by).map(([tpl,A])=>`<div class="card" style="padding:10px 12px;margin-bottom:10px"><b>${esc(TPLM[tpl].t)}</b>${A.map(([x,i])=>`<div style="border-top:1px solid var(--line,#e2e8ea);margin-top:8px;padding-top:8px;font-size:13px;line-height:1.7"><label class="ck" style="font-weight:700"><input type="checkbox" data-stuc="${i}" checked> ${esc(x.r.title||x.r.cls||TPLM[tpl].t)}</label>${TPLM[tpl].f.map(([k,l])=>x.r[k]?`<div><b>${esc(l)}:</b> ${esc(x.r[k]).replace(/\n/g,'<br>')}</div>`:'').join('')}${x.r.notes?`<div class="muted">${esc(x.r.notes)}</div>`:''}</div>`).join('')}</div>`).join('')+`<div class="row"><button class="btn pri" data-act="stuadd" style="flex:1">إضافة المحدد</button><button class="btn" data-act="close">إلغاء</button></div>`;
+}
+function stuAdd(){if(!STUG)return;const L=STUG.L.filter((x,i)=>STUG.on[i]);if(!L.length){toast('لم تحدد شيئاً');return}st.works=st.works||[];L.forEach(x=>st.works.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:x.tpl,...x.r}));STUG=null;save();close();toast(`✓ أُضيف ${L.length===1?'عمل واحد':L.length+' أعمال'} إلى «المادة والطلبة»`);render()}
+document.addEventListener('change',e=>{const t=e.target;if(STUG&&t.dataset&&t.dataset.stuc!=null)STUG.on[+t.dataset.stuc]=t.checked});
 
 /* ---------- خطة المادة: دمج البنود المتشابهة والتنسيق حسب نموذج البوابة ---------- */
 const LAMFIX=[['خلل','خلال'],['السلمة','السلامة'],['سلمة','سلامة'],['الختبارات','الاختبارات'],['الختبار','الاختبار'],['الطلع','الاطلاع'],['الجتماع','الاجتماع'],['لخذ','لأخذ'],['النشطة','الأنشطة'],['الدوار','الأدوار'],['النصبة','الأنصبة'],['الحتياجات','الاحتياجات'],['الشرافية','الإشرافية'],['الستدامة','الاستدامة'],['والستدامة','والاستدامة'],['العلجية','العلاجية'],['السرة','الأسرة'],['ثلث فعاليات','ثلاث فعاليات'],['المن','الأمن'],['الدوات','الأدوات'],['لدوات','لأدوات'],['الصطناعي','الاصطناعي'],['الولية','الأولية'],['السعافات','الإسعافات'],['ليقل','لا يقل'],['ل يقل','لا يقل'],['الزمات','الأزمات'],['لسجلت','لسجلات'],['الستاذ','الأستاذ'],['البيانت','البيانات'],['خلله','خلاله'],['تدابيرمن','تدابير الأمن'],['لللتعليم','للتعليم'],['االاداء','الأداء'],['الول','الأول'],['الشرافي','الإشرافي'],['الجرائية','الإجرائية'],['والجرائية','والإجرائية'],['الساليب','الأساليب'],['علقات','علاقات'],['المور','الأمور'],['الرتقاء','الارتقاء'],['أخلقيات','أخلاقيات'],['الداء','الأداء'],['الجادة','الإجادة'],['اللتزام','الالتزام'],['ملئم','ملائم'],['الستفادة','الاستفادة'],['الستفاده','الاستفادة'],['عبدا','عبدالله'],['ا له','الله'],['السم','الاسم'],['عبدالسلم','عبدالسلام'],['طلل','طلال'],['ل يوجد','لا يوجد'],['الختبارات','الاختبارات'],['سجلت','سجلات'],['الفكار','الأفكار'],['والفكار','والأفكار'],['الملحظات','الملاحظات'],['والملحظات','والملاحظات'],['جارى','جاري']];
@@ -5064,6 +5159,12 @@ document.addEventListener('click',e=>{
  else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='vmerge')mergeDupVisits();
  else if(a==='planmerge')planMerge();
+ else if(a==='pdfprint'){const q=PDFQ;close();if(q)setTimeout(()=>printMain(q.body,q.land),120)}
+ else if(a==='pdfdl'){const q=PDFQ;close();if(q){const o=st.meta.pOrient;st.meta.pOrient=q.land?'landscape':'portrait';doPdf(q.body,q.name).finally(()=>st.meta.pOrient=o)}}
+ else if(a==='fgopen')followOpen();
+ else if(a==='fgrun'){const f=$('#fgForm');const n=followGen(f.elements.m.value,f.elements.cp.checked);close();render();if(n)toast(`✓ أُنشئت متابعة ${f.elements.m.value} لـ ${n} ${n===1?'معلم':'معلمين'}؛ أكمل التقييمات`);else if((st.teachers||[]).length)toast('متابعة هذا الشهر موجودة لكل المعلمين')}
+ else if(a==='stugen')stuGen(b.dataset.t||'');
+ else if(a==='stuadd')stuAdd();
  else if(a==='gen')genOpen(b.dataset.t);
  else if(a==='genadd')genAdd();
  else if(a==='clsdups')clsDups();
@@ -5098,8 +5199,8 @@ document.addEventListener('click',e=>{
  else if(a==='iapply')applyImport(b.dataset.m);
  else if(a==='pdf')doPdf();
  else if(a==='rptpdf')doPdf(printHead('التقارير والتحليل')+reportBody(true)+printSig(),'التقارير والتحليل.pdf');
- else if(a==='dompdf'){const d=DOMS.find(x=>x.id===b.dataset.d);const body=tplsOf(d).map(tplPrint).join('');if(!body){toast('لا سجلات في هذا المجال بعد');return}doPdf(printHead('أعمال المعلم الأول: '+d.t)+body+printSig(),d.t+'.pdf')}
- else if(a==='tplpdf'){const t=TPLM[b.dataset.t];const body=tplPrint(t);if(!body){toast('لا سجلات بعد');return}doPdf(printHead(t.t)+body+printSig(),t.t.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf')}
+ else if(a==='dompdf'){const d=DOMS.find(x=>x.id===b.dataset.d);const body=tplsOf(d).map(tplPrint).join('');if(!body){toast('لا سجلات في هذا المجال بعد');return}pdfSheet(printHead('أعمال المعلم الأول: '+d.t)+body+printSig(),d.t+'.pdf',true)}
+ else if(a==='tplpdf'){const t=TPLM[b.dataset.t];const body=tplPrint(t);if(!body){toast('لا سجلات بعد');return}pdfSheet(printHead(t.t)+body+printSig(),t.t.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf',true)}
  else if(a==='tplcsv'){const t=TPLM[b.dataset.t],C=wcols(t);const rows=[['م',...C.map(c=>c[1]),'الرابط','المرفقات'],...worksOf(t.id).map((w,i)=>[i+1,...C.map(c=>w[c[0]]??''),w.link||'',(w.att||[]).map(x=>x.name).join('، ')])];dl(t.t.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.csv','\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n'))}
  else if(a==='wadd')editWork(b.dataset.t,null);
  else if(a==='wedit'){const w=(st.works||[]).find(x=>x.id===b.dataset.w);if(w)editWork(w.tpl,w.id)}
