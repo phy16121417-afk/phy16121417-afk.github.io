@@ -1956,13 +1956,14 @@ function vTpl(id){
  L=[...L].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const C=wcols(t);
  return `<div class="sec-h"><div><a href="#d-${d.id}" class="muted" style="font-size:14px;text-decoration:none">→ ${esc(d.t)}</a><h2 style="margin-top:4px">${esc(t.t)}</h2><small class="muted">${all} سجلاً</small></div></div>
- <div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="wadd" data-t="${id}">+ إضافة</button>${smBtn('work:'+id,'استيراد ذكي من ملف')}<button class="btn" data-act="tplpdf" data-t="${id}">تقرير PDF</button><button class="btn" data-act="tplcsv" data-t="${id}">CSV</button></div>
+ <div class="row" style="margin-bottom:12px">${genBtns(id)}<button class="btn ${genBtns(id)?'':'pri'}" data-act="wadd" data-t="${id}">+ إضافة</button>${smBtn('work:'+id,'استيراد ذكي من ملف')}<button class="btn" data-act="tplpdf" data-t="${id}">تقرير PDF</button><button class="btn" data-act="tplcsv" data-t="${id}">CSV</button></div>
  ${wplBar(id)}<label class="drop vdrop" id="wdrop" data-t="${id}"><input type="file" id="wfile" multiple><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>PDF أو Word أو صور… تُرفق بسجل جديد في «${esc(t.t)}»</small></label>
  <div class="seg2" style="margin-bottom:12px">${[['','الكل'],...WS.map(x=>[x,x])].map(([v,l])=>`<button data-act="wfilter" data-v="${v}" class="${wFilter===v?'on':''}">${l}</button>`).join('')}</div>
  ${L.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${C.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th>المرفقات والروابط</th><th></th></tr></thead><tbody>${L.map((w,i)=>`<tr><td>${i+1}</td>${C.map(c=>`<td>${c[0]==='status'?`<button class="chipbtn" data-act="wcycle" data-w="${esc(w.id)}" title="تغيير الحالة">${chipS(w.status)}</button>`:c[0]==='recStatus'?chipS(w.recStatus):esc(w[c[0]])}</td>`).join('')}<td>${(w.att||[]).length||safeLink(w.link)?`<div class="atts">${(w.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}${safeLink(w.link)?`<a class="achip" href="${esc(safeLink(w.link))}" target="_blank" rel="noopener"><span>رابط</span></a>`:''}</div>`:''}</td><td class="acts"><button data-act="wedit" data-w="${esc(w.id)}" aria-label="تعديل">✎</button><button data-act="wdel" data-w="${esc(w.id)}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card empty">${all?'لا سجلات بهذه الحالة.':'لا سجلات بعد. اضغط «إضافة» أو ارفع ملفاً.'}</div>`}`;
 }
 function editWork(tid,wid,files,pre){
- const t=TPLM[tid];if(!t)return;const w=wid?(st.works||[]).find(x=>x.id===wid):null;const r=w||{date:todayS(),status:st.meta.defStatus||'منجز',...(pre||{})};
+ const t=TPLM[tid];if(!t)return;
+ if(!wid&&!pre&&(tid==='walkplan'||tid==='plcplan')&&(st.visits||[]).length){try{const R=genPlans(tid);if(R.out&&R.out[0]){pre={...R.out[0]};delete pre._why}}catch(e){}}const w=wid?(st.works||[]).find(x=>x.id===wid):null;const r=w||{date:todayS(),status:st.meta.defStatus||'منجز',...(pre||{})};
  if(!w&&st.meta.supervisor&&t.f.some(c=>c[0]==='sup'))r.sup=st.meta.supervisor;
  FA={keep:[...(r.att||[])],add:[...(files||[])].filter(f=>f.size<=MAXA),drop:[]};
  fillTL();
@@ -3020,7 +3021,7 @@ function vanBody(P){
 function vVAn(ti){
  if(ti!=null&&st.teachers[ti])VAF.t=st.teachers[ti].name;
  const ys=[...new Set(st.visits.map(v=>acYear(v.date)).filter(Boolean))].sort(),ty=[...new Set(st.visits.map(v=>v.type).filter(Boolean))];
- return `<div class="sec-h"><div><a href="#s-visits" class="muted" style="font-size:14px;text-decoration:none">→ الزيارات الإشرافية</a><h2 style="margin-top:4px">تحليل الزيارات الإشرافية</h2><small class="muted">كمي · نوعي · أثر — يُحسب تلقائياً من الزيارات المسجّلة</small></div><div class="row"><button class="btn sm" data-x="vanpdf">PDF</button>${SAMPLE?'<button class="btn sm pri" data-x="vanai">تحليل بالذكاء الاصطناعي</button>':''}</div></div>
+ return `<div class="sec-h"><div><a href="#s-visits" class="muted" style="font-size:14px;text-decoration:none">→ الزيارات الإشرافية</a><h2 style="margin-top:4px">تحليل الزيارات الإشرافية</h2><small class="muted">كمي · نوعي · أثر — يُحسب تلقائياً من الزيارات المسجّلة</small></div><div class="row"><button class="btn sm" data-act="gen" data-t="walkplan">⚡ خطة جولات التعلم</button><button class="btn sm" data-act="gen" data-t="plcplan">⚡ خطة المجتمعات المهنية</button><button class="btn sm" data-x="vanpdf">PDF</button>${SAMPLE?'<button class="btn sm pri" data-x="vanai">تحليل بالذكاء الاصطناعي</button>':''}</div></div>
  <div class="card fbar"><label>المعلم<select data-van="t"><option value="">كل المعلمين</option>${(st.teachers||[]).map(t=>`<option ${VAF.t&&sameP(VAF.t,t.name)?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label><label>العام الدراسي<select data-van="y"><option value="">الكل</option>${ys.map(y=>`<option ${VAF.y===y?'selected':''}>${esc(y)}</option>`).join('')}</select></label><label>نوع الزيارة<select data-van="ty"><option value="">الكل</option>${ty.map(y=>`<option ${VAF.ty===y?'selected':''}>${esc(y)}</option>`).join('')}</select></label></div>
  <div id="vanB">${vanBody(false)}</div>`;
 }
@@ -3548,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-18';
+const APP_VER='2026.12.19-19';
 const CHANGES=[
+ ['2026.12.19-19','توليد الخطط من تحليل الزيارات',['«⚡ توليد من تحليل الزيارات» في خطة جولات التعلم وخطة مجتمع التعلم المهني، وفي صفحة تحليل الزيارات','تُبنى الخطة من أضعف بنود الاستمارة متوسطاً، ومحاور الجوانب التي تحتاج إلى تطوير، والتوصيات المتكررة، والمعلمين والشعب الأحوج','معاينة واختيار قبل الإضافة، وتعبئة النموذج اليدوي الجديد تلقائياً من التحليل']],
  ['2026.12.19-18','إصلاح تحليل التشكيلات',['عدم حساب الشعبة مرتين: توحيد أسماء الصفوف والشعب (11/1 و1 و١)، واستبعاد الأسطر المكررة، وعدم جمع سطر إجمالي الصف مع شعبه المفصّلة — في التحليل فقط دون تعديل البيانات','الشعبة الموزعة على المواد تُحسب شعبة واحدة بطلابها الفعليين','أسماء الشعب في الرسوم مع الصف (مثل 9/1)']],
  ['2026.12.19-17','تحليل التشكيلات الصفية',['مؤشرات: إجمالي الطلبة، عدد الشعب، متوسط الكثافة، نسبة الشعب المكتظة (حد قابل للتعديل)، الطلبة لكل معلم، النمو عن العام السابق','رسوم: الطلبة حسب الصف وحسب الشعبة، والإقبال على المواد في 11 و12 بنسب الاختيار','توازن الشعب داخل الصف، ومقارنة اختيارات الحادي عشر والثاني عشر، والكثافة مقابل التحصيل من تحليل النتائج','تنبيهات وتوصيات تلقائية، وطباعة التحليل']],
  ['2026.12.19-16','التشكيلات الصفية',['إدخال كل شعبة: الصف، الشعبة، عدد الطلبة، والمادة للصفين الحادي عشر والثاني عشر فقط (يظهر حقل المادة عند اختيارهما)','ثلاثة تصنيفات تلقائية: حسب الصف، حسب الصف والشعبة، حسب المادة (11 و12) مع عدد الشعب والطلبة','تظهر التصنيفات في الطباعة، وتُحسب من قائمة الطلبة أو ملف التشكيلات المستورد']],
@@ -4783,6 +4785,71 @@ function clsAnalysis(print){
 }
 const CLS_CSS='<style>.caw h4{margin:14px 0 6px;font-size:15px}.cak-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.cak{border:1px solid var(--line,#d5dfe2);border-radius:12px;padding:10px;text-align:center}.cak b{display:block;font-size:22px}.cak span{font-size:12.5px;color:var(--mut,#667)}.cak.bad b{color:#c0392b}.cak.ok b{color:#1e8449}.cabs{display:grid;gap:5px}.caw{max-width:100%;overflow:hidden}.cax{overflow-x:auto;max-width:100%}.cab{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}.cal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cat{background:rgba(127,140,141,.15);border-radius:6px;height:14px;overflow:hidden;display:block}.cat i{display:block;height:100%;background:var(--acc,#0e7c86);border-radius:6px}.cat i.hi{background:#c0392b}.cat i.lo{background:#e67e22}.cat i.me{background:#8e44ad}.cat2{width:100%;font-size:13px;margin:4px 0}.cal2{margin:4px 0;padding-inline-start:18px;font-size:14px;line-height:1.8}@media print{.cat{border:1px solid #999}}</style>';
 
+/* ---------- توليد خطة جولات التعلم وخطة مجتمعات التعلم المهنية من تحليل الزيارات ---------- */
+const IFOC=['التقويم من أجل التعلم','مراعاة الفروق الفردية','مهارات التفكير العليا','ربط التعلم بالواقع','الإدارة الصفية وبيئة التعلم',null,'الإدارة الصفية وبيئة التعلم','تفاعل الطلبة ومشاركتهم','توظيف التقنية ومصادر التعلم','التقويم من أجل التعلم',null,null,'ربط التعلم بالواقع'];
+const IPLC=[['تحليل أعمال الطلبة','كيف نرفع تحصيل طلبتنا في الأعمال الصفية وغير الصفية بتحليل أعمالهم وتقديم تغذية راجعة فاعلة؟'],['دراسة الدرس','كيف نخطط دروساً تراعي الطلبة ذوي الإعاقة والاحتياجات التعليمية ونتابع تقدمهم؟'],['دراسة الدرس','كيف ننمّي مهارات التعلم العليا والرقمية لدى طلبتنا ونربطها بالواقع؟'],['نادي القراءة المهنية','كيف نعزّز الهوية العمانية والقيم في مواقف تعلّم المادة؟'],['حل المشكلات','كيف نضمن بيئة تعلّم آمنة ونظيفة في الصف والمختبر؟'],['دراسة الدرس','كيف نخطط المنهاج تخطيطاً يحقق نواتج التعلم المستهدفة؟'],['الملاحظة المتبادلة','كيف نرفع فاعلية الإدارة الصفية واستثمار زمن الحصة؟'],['الملاحظة المتبادلة','كيف نوظّف استراتيجيات تدريس فعالة تزيد تفاعل الطلبة ومشاركتهم؟'],['حل المشكلات','كيف نفعّل المصادر والموارد التعليمية والتقنية لخدمة تعلّم الطلبة؟'],['تحليل أعمال الطلبة','كيف ننوّع أساليب التقويم ونستثمر نتائجه في تحسين التعلم؟'],['نادي القراءة المهنية','كيف نوظّف التقويم الذاتي والتطوير المهني في تحسين أدائنا؟'],['نادي القراءة المهنية','كيف نعزّز الالتزام بأخلاقيات المهنة والأنظمة المنظمة للعمل؟'],['حل المشكلات','كيف ننفّذ مبادرات وأنشطة تربوية تخدم المجتمع المدرسي والمحلي؟']];
+const THFOC=[[/تقويم|تغذيه|اسئله/,'التقويم من أجل التعلم',9],[/فروق|ضعاف|متفوق|احتياجات/,'مراعاة الفروق الفردية',1],[/تفكير|عليا|حل المشكلات|ناقد/,'مهارات التفكير العليا',2],[/اداره|انضباط|وقت|ضبط/,'الإدارة الصفية وبيئة التعلم',6],[/استراتيجي|طرائق|تعلم نشط|تعاوني|مشارك|تفاعل/,'تفاعل الطلبة ومشاركتهم',7],[/تقني|وسائل|مصادر|سبوره|عرض/,'توظيف التقنية ومصادر التعلم',8],[/واقع|حياه|تطبيق/,'ربط التعلم بالواقع',2]];
+function genDates(n,stepDays){
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,t1=m>=8||m===1;
+ const end=t1?new Date(m===1?y:y+1,0,20):new Date(y,4,20);
+ let d=new Date(now.getTime()+7*864e5);const out=[];
+ while(out.length<n){const x=new Date(d);while(x.getDay()===5||x.getDay()===6)x.setDate(x.getDate()+1);if(x>end&&out.length)break;out.push(ymd(x));d=new Date(d.getTime()+stepDays*864e5)}
+ return out;
+}
+function visitInsights(){
+ const cy=acYear(todayS());let V=(st.visits||[]).filter(v=>acYear(v.date)===cy);if(V.length<2)V=st.visits||[];
+ const IS=itemStats(V).filter(s=>s.n);
+ const T=st.teachers||[];
+ const perT=(k)=>{const g={};V.forEach(v=>{const x=+v['e'+(k+1)];if(!(x>=1&&x<=5))return;const ti=vOwner(v);const nm=ti>-1?T[ti].name:cleanName(v.teacher);if(!nm)return;(g[nm]=g[nm]||[]).push(x)});return Object.entries(g).map(([n,a])=>({n,m:a.reduce((p,q)=>p+q,0)/a.length})).filter(x=>x.m>=2.5).sort((a,b)=>b.m-a.m).map(x=>x.n)};
+ const clsOf=(k)=>[...new Set(V.filter(v=>+v['e'+(k+1)]>=3).map(v=>[v.cls,v.fasl].filter(Boolean).join('/')).filter(Boolean))];
+ /* أضعف البنود: الأعلى متوسطاً (1 متميز … 5 يحتاج تدخل) */
+ const weak=IS.filter(s=>s.m>=2).sort((a,b)=>b.m-a.m);
+ const W=(weak.length?weak:IS.slice().sort((a,b)=>b.m-a.m)).slice(0,4).map(s=>({k:s.k,t:s.t,m:s.m,n:s.n,teachers:perT(s.k),cls:clsOf(s.k)}));
+ let dev=[],recs=[];try{const C=(()=>{const o=VAF;VAF={t:'',y:'',ty:''};try{return vanCalc()}finally{VAF=o}})();dev=C.dev||[];recs=(C.recF||[]).slice(0,5)}catch(e){}
+ return{V,W,dev,recs,IS};
+}
+function genPlans(kind){
+ const I=visitInsights();if(!I.V.length)return{err:'لا توجد زيارات مسجّلة بعد. أضف الزيارات الإشرافية أولاً، ثم ولّد الخطة من تحليلها.'};
+ const lead=st.lead.name||'المعلم الأول',T=(st.teachers||[]).map(t=>t.name).filter(Boolean),term=termOf(todayS())||st.meta.term||'الأول';
+ const nz=n=>n===1?'زيارة واحدة':n===2?'زيارتين':n<=10?n+' زيارات':n+' زيارة';const ev=(w)=>`تحليل ${nz(I.V.length)}: متوسط البند «${w.t}» = ${w.m.toFixed(2)} (1 متميز … 5 يحتاج إلى تدخل) في ${nz(w.n)}${w.teachers.length?`؛ يحتاجه أكثر: ${w.teachers.slice(0,4).join('، ')}`:''}.`;
+ const devFor=(w)=>{const th=I.dev.find(d=>THFOC.some(([re,f,k])=>k===w.k&&re.test(NORM(d.l))));return th?` وتكرر في «الجوانب التي تحتاج إلى تطوير» محور «${th.l}» ${th.n} مرة${th.S&&th.S[0]?'، مثل: «'+th.S[0].slice(0,90)+'»':''}.`:''};
+ const out=[];
+ if(kind==='walkplan'){
+  const used=new Set();
+  I.W.forEach(w=>{let f=IFOC[w.k];if(!f){const th=I.dev.map(d=>THFOC.find(([re])=>re.test(NORM(d.l)))).find(Boolean);f=th?th[1]:'تفاعل الطلبة ومشاركتهم'}if(used.has(f))return;used.add(f);
+   const dates=genDates(3,21);
+   out.push({title:'جولات تعلم: '+f,status:'مخطط',date:todayS(),term,focus:f,team:[lead,...T.slice(0,2)].join('، '),target:w.cls.length?w.cls.slice(0,6).join('، '):'شعب المعلمين الأقل مستوى في البند',schedule:dates.join('، '),tool:`بطاقة ملاحظة مركزة على: ${w.t} (أدلة مشاهدة من أداء الطلبة لا تقييم للمعلم)`,goal:`سؤال الجولة: إلى أي مدى يظهر «${w.t}» في تعلّم الطلبة داخل الصف؟\nالمبرر من البيانات: ${ev(w)}${devFor(w)}\nالهدف: تحسين متوسط البند إلى 2.0 أو أفضل في زيارات المتابعة، ونشر الممارسات المتميزة المرصودة.`,_why:ev(w)})});
+  if(!out.length)return{err:'لم أجد بنوداً تحتاج إلى تطوير في الزيارات (كل البنود متميزة). يمكنك إضافة الخطة يدوياً.'};
+ }else{
+  const used=new Set();
+  I.W.slice(0,3).forEach((w,ix)=>{const[pro,q]=IPLC[w.k]||['دراسة الدرس','كيف نحسّن '+w.t+'؟'];if(used.has(q))return;used.add(q);
+   const n=6,dates=genDates(n,14);const mem=[lead,...(w.teachers.length?w.teachers:T)].filter((x,i,a)=>x&&a.indexOf(x)===i);
+   out.push({title:'مجتمع تعلّم مهني: '+w.t.split(/[،(]/)[0].trim(),status:'مخطط',date:todayS(),group:'مجتمع '+(IFOC[w.k]||w.t.split(/[،(]/)[0].trim()),members:mem.join('، '),need:`${ev(w)}${devFor(w)}${I.recs[0]?`\nأكثر التوصيات تكراراً: «${I.recs[0].s.slice(0,90)}» (${I.recs[0].c} مرات).`:''}\nمصدر البيانات: الزيارات الإشرافية في السجل.`,goal:`سؤال التعلم: ${q}\nالبروتوكول المقترح: ${pro}.\nدورة العمل: تحليل البيانات ← التخطيط المشترك ← التطبيق في الصف ← جمع أعمال الطلبة وتحليلها ← التأمل ← نشر الممارسات.`,meetings:String(n),schedule:dates.join('، '),indicators:`• انخفاض متوسط البند «${w.t}» من ${w.m.toFixed(2)} إلى 2.0 أو أفضل في زيارات المتابعة.\n• تطبيق 80% من الأعضاء ممارسة متفق عليها مع أدلة من أعمال الطلبة.\n• توثيق ممارستين ناجحتين على الأقل ونشرهما.`,_why:ev(w)})});
+  if(!out.length)return{err:'لم أجد بنوداً تحتاج إلى تطوير في الزيارات.'};
+ }
+ return{out,I};
+}
+let GENP=null;
+function genOpen(kind){
+ const R=genPlans(kind);const t=TPLM[kind];
+ if(R.err){toast(R.err);return}
+ GENP={kind,L:R.out,on:R.out.map(()=>true)};
+ const fl=TPLM[kind].f;
+ open(`<div class="h"><h3>⚡ ${esc(t.t)} من تحليل الزيارات</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 12px">
+ <p class="muted" style="font-size:13px;margin:0 0 8px">بُنيت المقترحات من ${R.I.V.length===1?'زيارة واحدة':R.I.V.length===2?'زيارتين':R.I.V.length<=10?R.I.V.length+' زيارات':R.I.V.length+' زيارة'}: أضعف البنود متوسطاً، ومحاور «الجوانب التي تحتاج إلى تطوير»، والتوصيات المتكررة. راجعها ثم أضف ما تريد، ويمكنك تعديل أي خطة بعد الإضافة.</p>
+ <div class="card" style="padding:10px 12px;margin-bottom:10px;font-size:13px"><b>البنود الأحوج للتطوير:</b><ul style="margin:4px 0;padding-inline-start:18px">${R.I.W.map(w=>`<li>${esc(w.t)} — متوسط ${w.m.toFixed(2)}${w.teachers.length?` · ${esc(w.teachers.slice(0,3).join('، '))}`:''}</li>`).join('')}</ul></div>
+ ${R.out.map((p,i)=>`<div class="card" style="padding:12px;margin-bottom:10px"><label class="ck" style="font-weight:700"><input type="checkbox" data-genc="${i}" checked> ${esc(p.title)}</label>
+ <div style="font-size:13px;line-height:1.7;margin-top:6px">${fl.map(([k,l])=>p[k]?`<div><b>${esc(l)}:</b> ${esc(p[k]).replace(/\n/g,'<br>')}</div>`:'').join('')}</div></div>`).join('')}
+ </div><div class="f"><button class="btn pri" data-act="genadd">إضافة المحدد إلى ${esc(t.t)}</button><button class="btn" data-act="close">إلغاء</button></div>`);
+}
+function genAdd(){
+ if(!GENP)return;const L=GENP.L.filter((p,i)=>GENP.on[i]);if(!L.length){toast('لم تحدد أي خطة');return}
+ st.works=st.works||[];L.forEach(p=>{const o={...p};delete o._why;st.works.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:GENP.kind,...o})});
+ const k=GENP.kind;GENP=null;save();close();toast(`✓ أُضيفت ${L.length===1?'خطة واحدة':L.length+' خطط'} مبنية على تحليل الزيارات`);location.hash='#t-'+k;render();
+}
+document.addEventListener('change',e=>{const t=e.target;if(GENP&&t.dataset&&t.dataset.genc!=null)GENP.on[+t.dataset.genc]=t.checked});
+const genBtns=id=>id==='walkplan'||id==='plcplan'?`<button class="btn pri" data-act="gen" data-t="${id}">⚡ توليد من تحليل الزيارات</button>`:'';
+
 /* ---------- خطة المادة: دمج البنود المتشابهة والتنسيق حسب نموذج البوابة ---------- */
 const LAMFIX=[['خلل','خلال'],['السلمة','السلامة'],['سلمة','سلامة'],['الختبارات','الاختبارات'],['الختبار','الاختبار'],['الطلع','الاطلاع'],['الجتماع','الاجتماع'],['لخذ','لأخذ'],['النشطة','الأنشطة'],['الدوار','الأدوار'],['النصبة','الأنصبة'],['الحتياجات','الاحتياجات'],['الشرافية','الإشرافية'],['الستدامة','الاستدامة'],['والستدامة','والاستدامة'],['العلجية','العلاجية'],['السرة','الأسرة'],['ثلث فعاليات','ثلاث فعاليات'],['المن','الأمن'],['الدوات','الأدوات'],['لدوات','لأدوات'],['الصطناعي','الاصطناعي'],['الولية','الأولية'],['السعافات','الإسعافات'],['ليقل','لا يقل'],['ل يقل','لا يقل'],['الزمات','الأزمات'],['لسجلت','لسجلات'],['الستاذ','الأستاذ'],['البيانت','البيانات'],['خلله','خلاله'],['تدابيرمن','تدابير الأمن'],['لللتعليم','للتعليم'],['االاداء','الأداء'],['الول','الأول'],['الشرافي','الإشرافي'],['الجرائية','الإجرائية'],['والجرائية','والإجرائية'],['الساليب','الأساليب'],['علقات','علاقات'],['المور','الأمور'],['الرتقاء','الارتقاء'],['أخلقيات','أخلاقيات'],['الداء','الأداء'],['الجادة','الإجادة'],['اللتزام','الالتزام'],['ملئم','ملائم'],['الستفادة','الاستفادة'],['الستفاده','الاستفادة'],['عبدا','عبدالله'],['ا له','الله'],['السم','الاسم'],['عبدالسلم','عبدالسلام'],['طلل','طلال'],['ل يوجد','لا يوجد'],['الختبارات','الاختبارات'],['سجلت','سجلات'],['الفكار','الأفكار'],['والفكار','والأفكار'],['الملحظات','الملاحظات'],['والملحظات','والملاحظات'],['جارى','جاري']];
 function lamFix(s){if(!s)return s;let t=String(s);for(const[a,b]of LAMFIX)t=t.replace(new RegExp('(^|[\\s(\\-–•.،,])([وبفل]?)'+a.replace(/ /g,'\\s+')+'(?=$|[\\s).،,:؛])','g'),(m,p,q)=>p+q+b);return t}
@@ -4997,6 +5064,8 @@ document.addEventListener('click',e=>{
  else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='vmerge')mergeDupVisits();
  else if(a==='planmerge')planMerge();
+ else if(a==='gen')genOpen(b.dataset.t);
+ else if(a==='genadd')genAdd();
  else if(a==='clsdups')clsDups();
  else if(a==='clsdupdel'){const D=new Set(clsModel().notes.dupRows);const n=D.size;ask(`حذف ${n} سطر مكرر من التشكيلات؟ تبقى نسخة واحدة من كل شعبة.`,()=>{st.classes=st.classes.filter(c=>!D.has(c));save();close();render();toast(`حُذف ${n} سطر مكرر`)})}
  else if(a==='clsprint')cmPrint(printHead('تحليل التشكيلات الصفية')+CLS_CSS+clsAnalysis(true)+clsTables(true)+printSig());
