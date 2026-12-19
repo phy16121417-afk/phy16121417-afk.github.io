@@ -496,7 +496,9 @@ const ANDROID=/Android/i.test(UA);
 const APPURL=location.origin+location.pathname.replace(/index\.html$/,'');
 let bip=null,pendingReload=false,pendingFile=null;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const AX=['التخطيط والتنظيم','الإشراف والمتابعة','الإنماء المهني','تحسين التحصيل الدراسي','الشراكة والتواصل'];
+const AX=['الإنجاز الدراسي','التدريس والتقويم','القيادة والإدارة والحوكمة','النمو الشخصي','مناخ المدرسة وبيئة التعلم'];
+const AXOLD={'تحسين التحصيل الدراسي':'الإنجاز الدراسي','الإشراف والمتابعة':'التدريس والتقويم','التخطيط والتنظيم':'القيادة والإدارة والحوكمة','الإنماء المهني':'النمو الشخصي','الشراكة والتواصل':'مناخ المدرسة وبيئة التعلم'};
+function migPlan(p){if(!p||typeof p!=='object')return p;if(AXOLD[p.axis])p.axis=AXOLD[p.axis];if(p.date&&!p.from){p.from=p.date;delete p.date}if(p.target&&!p._tg){p.notes=[p.notes,'المستهدفون: '+p.target].filter(Boolean).join('\n');p._tg=1;delete p.target}return p}
 const MONTHS=['سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو','يونيو'];
 const LV=['مكتمل','جيد','يحتاج إلى تنظيم','غير مكتمل'];
 const LEADF=[['name','الاسم'],['file','رقم الملف'],['qual','المؤهل العلمي'],['qdate','تاريخه'],['qplace','مكان الحصول عليه'],['hire','تاريخ التعيين كمعلم','date'],['leadDate','تاريخ التعيين كمعلم أول','date'],['phone','رقم الهاتف'],['email','البريد الإلكتروني']];
@@ -508,7 +510,7 @@ const SEC=[
 {id:'lead',t:'بيانات المعلم الأول',form:LEADF},
 {id:'teachers',t:'بيانات المعلمين',cols:[['name','اسم المعلم/ة'],['file','رقم الملف'],['hire','تاريخ التعيين','date'],['qual','المؤهل'],['qdate','تاريخه'],['place','مكانه'],['grades','الصفوف'],['periods','الحصص','number'],['res','الإقامة'],['phone','الهاتف'],['wa','رقم واتساب'],['email','البريد الإلكتروني']],imp:'teachers'},
 {id:'classes',t:'التشكيلات الصفية بالمدرسة',cols:[['grade','الصف'],['sections','عدد الشعب','number'],['students','عدد الطلبة','number']],imp:'classes'},
-{id:'plan',t:'خطة المادة (المحاور الخمسة)',cols:[['axis','المحور','select',AX],['act','النشاط / الإجراء','area'],['date','موعد التنفيذ','date'],['target','المستهدفون'],['done','الحالة','select',['مخطط','نُفّذ']]]},
+{id:'plan',t:'خطة المادة (المجالات الخمسة)',cols:[['axis','المجال','select',AX],['act','الفعاليات والأنشطة','area'],['from','فترة التنفيذ: من','date'],['to','إلى','date'],['how','آلية التنفيذ','area'],['goals','الأهداف','area'],['notes','ملاحظات','area'],['supnote','ملاحظات المشرف','area']],tcols:['axis','act','from','to','goals']},
 {id:'visits',t:'الزيارات الإشرافية للمعلم الأول',cols:[['teacher','الاسم','teacher'],['file','رقم الملف'],['date','تاريخ الزيارة','date'],['vno','رقم الزيارة','number'],['stage','المرحلة'],['cls','الصف'],['fasl','الفصل'],['subject','المجال / المادة'],['period','الحصة','number'],['lesson','عنوان الدرس'],['type','نوع الزيارة','select',['تشخيصية','متابعة','تقويمية','مشتركة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,'level']),...VBLOCKS,['recStatus','حالة تنفيذ التوصيات','select',['لم تُنفّذ','قيد التنفيذ','نُفّذت']]],tcols:['teacher','date','vno','cls','fasl','period','lesson','recStatus']},
 {id:'exchange',t:'تبادل الزيارات بين المعلمين',cols:[['visitor','المعلم/ة الزائر','teacher'],['host','المعلم/ة المُزار','teacher'],['date','التاريخ','date'],['period','الحصة','number'],['subject','المادة'],['cls','الصف'],['goal','الهدف من الزيارة','area']]},
 {id:'follow',t:'متابعة أعمال المعلمين',cols:[['month','الشهر','select',MONTHS],['teacher','اسم المعلم/ة','teacher'],['prep','التحضير','select',LV],['plan','الخطط العلاجية والإثرائية','select',LV],['grade','سجل التقويم','select',LV],['files','ملفات أعمال الطلبة','select',LV],['acts','تفعيل الأنشطة','select',LV],['notes','الملاحظات','area']]},
@@ -533,7 +535,7 @@ function migVisit(v){
  }
  return v;
 }
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{}}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);return b}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{}}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);if(Array.isArray(b.plan))b.plan=b.plan.map(migPlan);return b}
 
 function demoData(){
  const o=blank();
@@ -544,7 +546,7 @@ function demoData(){
  o.teachers=N.map((n,i)=>({name:n,file:'',hire:(2010+i)+'-09-01',qual:'بكالوريوس تربية',qdate:'',place:'',grades:G[i],periods:String(18+(i%3)*2),res:'',phone:''}));
  o.classes=[['الأول',4,112],['الثاني',4,108],['الثالث',3,96],['الرابع',3,90]].map(([g,s,n])=>({grade:g,sections:String(s),students:String(n)}));
  const acts=['إعداد الخطة الفصلية وتوزيع الأنصبة','مراجعة دفاتر التحضير','زيارات تشخيصية لجميع المعلمين','متابعة سجلات التقويم','مشغل: استراتيجيات التعلم النشط','درس تطبيقي في حل المشكلات','تحليل نتائج الاختبار القصير الأول','خطة علاجية للطلبة دون المستوى','مسابقة الحساب الذهني','نشرة للمعلمين عن التقويم البنائي','لقاء أولياء الأمور','تبادل الزيارات بين المعلمين'];
- o.plan=acts.map((a,i)=>({axis:AX[[0,1,1,1,2,2,3,3,3,2,4,2][i]],act:a,date:'2026-'+String(9+Math.floor(i/3)).padStart(2,'0')+'-'+String(5+(i%3)*8).padStart(2,'0'),target:i==10?'أولياء الأمور':(i==8||i==7?'الطلبة':'المعلمات'),done:i<5?'نُفّذ':'مخطط'}));
+ o.plan=acts.map((a,i)=>{const m=9+Math.floor(i/3),d=5+(i%3)*8;return{axis:AX[[2,1,1,1,3,3,0,0,0,1,4,3][i]],act:a,from:'2026-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'),to:'2026-'+String(m).padStart(2,'0')+'-'+String(d+6).padStart(2,'0'),how:'',goals:'',notes:i==10?'المستهدفون: أولياء الأمور':(i==8||i==7?'المستهدفون: الطلبة':'المستهدفون: المعلمات'),supnote:''}});
  o.visits=[0,1,2,3].map(i=>({teacher:N[i],date:'2026-10-'+String(6+i*5).padStart(2,'0'),period:String(i+2),cls:G[i].split('،')[0],lesson:['الجمع ضمن 20','القيمة المنزلية','الكسور','الكائنات الحية'][i],type:'تشخيصية',notes:'إدارة صفية جيدة، تحتاج إلى تنويع أساليب التقويم',recs:'توظيف التقويم البنائي في نهاية كل جزء من الدرس'}));
  o.exchange=autoExchange(o);
  o.follow=N.slice(0,4).map(n=>({month:'أكتوبر',teacher:n,prep:'مكتمل',plan:'جيد',grade:'مكتمل',files:'يحتاج إلى تنظيم',acts:'جيد',notes:''}));
@@ -686,7 +688,7 @@ function subOf(id){
   case 'lead':{const m=LEADF.filter(f=>!st.lead[f[0]]).length;return m?`ناقصة ${m} من ${LEADF.length} حقول`:'مكتملة'}
   case 'teachers':return `${a.filter(t=>t.file&&t.hire&&t.qual).length} من ${a.length} معلم/ة اكتملت بياناتهم`;
   case 'classes':return a.length?`${sum(a,'sections')} شعبة · ${sum(a,'students')} طالب/ة`:'لم تُدخل';
-  case 'plan':return `${a.length} نشاطاً · نُفّذ ${a.filter(p=>p.done==='نُفّذ').length}`;
+  case 'plan':return `${a.length} نشاطاً · انتهت فترة ${a.filter(p=>p.to&&p.to<todayS()).length}`;
   case 'visits':return `${a.length} زيارة`;
   case 'exchange':return `${a.length} زيارة – جدول تلقائي`;
   case 'follow':return `${a.length} متابعة`;
@@ -702,9 +704,9 @@ const CHECKS=[
  ['إدخال بيانات المعلمين','teachers',()=>st.teachers.length>0],
  ['اكتمال بيانات جميع المعلمين (الملف، التعيين، المؤهل)','teachers',()=>st.teachers.length>0&&st.teachers.every(t=>t.file&&t.hire&&t.qual)],
  ['التشكيلات الصفية بالمدرسة','classes',()=>st.classes.length>0],
- ['خطة المادة: 5 أنشطة على الأقل','plan',()=>st.plan.length>=5],
- ['الخطة تغطي المحاور الخمسة','plan',()=>AX.every(a=>st.plan.some(p=>p.axis===a))],
- ['تنفيذ نصف أنشطة الخطة على الأقل','plan',()=>st.plan.length>0&&st.plan.filter(p=>p.done==='نُفّذ').length>=st.plan.length/2],
+ ['خطة المادة: 5 فعاليات على الأقل','plan',()=>st.plan.length>=5],
+ ['الخطة تغطي المجالات الخمسة','plan',()=>AX.every(a=>st.plan.some(p=>p.axis===a))],
+ ['تحديد فترة التنفيذ وآليته والأهداف لكل الفعاليات','plan',()=>st.plan.length>0&&st.plan.every(p=>p.from&&p.how&&p.goals)],
  ['زيارة إشرافية واحدة على الأقل','visits',()=>st.visits.length>0],
  ['زيارة كل معلم/ة مرة على الأقل','visits',()=>st.teachers.length>0&&st.teachers.every(t=>st.visits.some(v=>v.teacher===t.name))],
  ['جدول تبادل الزيارات','exchange',()=>st.exchange.length>0],
@@ -3436,8 +3438,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-8';
+const APP_VER='2026.12.19-9';
 const CHANGES=[
+ ['2026.12.19-9','خطة المادة',['المجالات الخمسة الجديدة: الإنجاز الدراسي، التدريس والتقويم، القيادة والإدارة والحوكمة، النمو الشخصي، مناخ المدرسة وبيئة التعلم','قالب الخطة: الفعاليات والأنشطة، فترة التنفيذ من وإلى، آلية التنفيذ، الأهداف، ملاحظات، ملاحظات المشرف']],
  ['2026.12.19-8','تنظيم التبويبات',['سبعة تبويبات رئيسية مرتبة منطقياً (الرئيسية، السجل، الأعمال، المتابعة الإشرافية، التقارير والإنجاز، الأدوات، الإعدادات) وتحت كل منها تبويبات فرعية','إزالة الأقسام والروابط المكررة']],
  ['2026.12.19-7','الأرشيف الأكاديمي',['شريط السنة والفصل أعلى البرنامج وقائمة السنوات والفصول','صفحة «الأرشيف الأكاديمي» بحالة كل فصل وتواريخه وعدد سجلاته وملخص PDF وExcel للفصل والسنة وسجل عمليات الأرشفة','الفصل الأول من سبتمبر إلى يناير والثاني من فبراير إلى يوليو']],
  ['2026.12.19-6','التواصل المهني والأرشيف',['تبويب «التواصل المهني والمخاطبات»: الشكر والتقدير والشهادات، التوجيه، التنبيهات، المخاطبات الرسمية ومسار الاعتماد، 15 استمارة، 100 قالب، مركز واتساب، السجل والمتابعة والتقارير','ربطه بملف المعلم والزيارات الإشرافية وملف الإنجاز','أرشيف العام الدراسي حسب الفصل الأول والثاني مع الطباعة والاستعادة']],
