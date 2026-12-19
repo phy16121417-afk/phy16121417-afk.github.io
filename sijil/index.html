@@ -1949,7 +1949,7 @@ function vWorks(){
 }
 function vDomain(id){
  const d=DOMS.find(x=>x.id===id);if(!d)return vWorks();const s=domStats(d);
- return `<div class="sec-h"><div><a href="#works" class="muted" style="font-size:14px;text-decoration:none">→ المجالات</a><h2 style="margin-top:4px">${esc(d.t)}</h2><small class="muted">${s.all} عملاً · منجز ${s.done} · قيد التنفيذ ${s.prog} · مخطط ${s.plan}</small></div><span class="row" style="gap:6px">${d.id==='stu'?'<button class="btn sm pri" data-act="stugen">🤖 توليد أعمال المجال</button>':d.id==='adm'?'<button class="btn sm pri" data-act="admopen">🤖 توليد تقارير المجال</button>':''}<button class="btn sm" data-act="dompdf" data-d="${d.id}">تقرير PDF</button></span></div>
+ return `<div class="sec-h"><div><a href="#works" class="muted" style="font-size:14px;text-decoration:none">→ المجالات</a><h2 style="margin-top:4px">${esc(d.t)}</h2><small class="muted">${s.all} عملاً · منجز ${s.done} · قيد التنفيذ ${s.prog} · مخطط ${s.plan}</small></div><span class="row" style="gap:6px">${d.id==='stu'?'<button class="btn sm pri" data-act="stugen">🤖 توليد أعمال المجال</button>':d.id==='adm'?'<button class="btn sm pri" data-act="atopen">⚡ توليد ذاتي للفصل</button><button class="btn sm" data-act="admopen">🤖 توليد تقارير المجال</button>':''}<button class="btn sm" data-act="dompdf" data-d="${d.id}">تقرير PDF</button></span></div>
  ${d.link.length?`<div class="card list" style="margin-bottom:14px">${d.link.filter(x=>SM[x]).map(x=>`<a class="item" href="#s-${x}"><span class="ico">${ICON}</span><span class="t"><b>${esc(SM[x].t)}</b><small>من أقسام السجل · ${esc(subOf(x))}</small></span><span class="chip ${filled(x)?'on':''}">${filled(x)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`:''}
  <div class="tgrid">${tplsOf(d).map(t=>{const L=worksOf(t.id),dn=L.filter(w=>w.status==='منجز').length;return`<div class="tcard"><a href="#t-${t.id}"><b>${esc(t.t)}</b><small class="muted">${L.length?`${L.length} · منجز ${dn}`:'لا يوجد بعد'}</small></a><button class="btn sm" data-act="wadd" data-t="${t.id}" aria-label="إضافة ${esc(t.t)}">+</button></div>`}).join('')}</div>`;
 }
@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-32';
+const APP_VER='2026.12.19-33';
 const CHANGES=[
+ ['2026.12.19-33','التوليد الذاتي لمجال الإدارة',['«⚡ توليد ذاتي للفصل»: 6 أعمال على الأقل لكل نوع (الاجتماعات، التعاميم، خطة التنفيذ، الحلقات النقاشية، البوابة التعليمية) بتواريخ متنوعة تغطي أشهر الفصل','قوالب ذاتية متنوعة حسب مرحلة الفصل، والحلقات النقاشية تبدأ بأحوج بنود الزيارات','خيار التوليد التلقائي كل شهر عند فتح البرنامج، دون تكرار']],
  ['2026.12.19-32','توليد مجال الإدارة',['«🤖 توليد تقارير المجال» في الإدارة، وزر توليد في كل نموذج وفي قسم الاجتماعات','الاجتماعات: جدول أعمال وقرارات مقترحة من بيانات السجل (خطة المادة، تحليل الزيارات، التوصيات غير المنفذة)','الحلقات النقاشية من أضعف بنود الزيارات، ومهام دورية للبوابة التعليمية','متابعة التعميم وخطة تنفيذه من ملف التعميم المرفوع (دون اختراع رقم أو موضوع)','بالذكاء الاصطناعي عند تفعيله، أو من بيانات السجل دونه، مع معاينة قبل الإضافة']],
  ['2026.12.19-31','مراجعة الواجب',['نموذج «مراجعة الواجب» في المادة والطلبة بنفس خصائص مراجعة الاختبار القصير: رفع الواجب ونموذجه، والمواصفات الفنية الخاصة بالواجب (قابلة للتعديل)، وجدول المواصفات وأهداف التقويم، والمراجعة العلمية واللغوية، والتعديل اليدوي للمفردات، والتغذية الراجعة عبر واتساب، وإرفاق الواجب بالسجل والطباعة']],
  ['2026.12.19-30','مراجعة الاختبار القصير',['إدراج الاختبار المراجع: ملف الاختبار ونموذج الإجابة يُرفقان بسجل المراجعة عند الحفظ، ونص الاختبار يُحفظ فيه','عرض «📄 الاختبار المراجع» بنصه مع تصنيف كل مفردة (النمط، الدرجة، الهدف، الصعوبة) وملاحظاتها العلمية واللغوية بجانبها، وطباعته مع المراجعة']],
@@ -5382,6 +5383,56 @@ function admAdd(){if(!ADMG||!ADMG.L)return;const L=ADMG.L.filter((x,i)=>ADMG.on[
  ADMG=null;save();close();render();toast(`✓ أُضيف ${L.length===1?'سجل واحد':L.length+' سجلات'} إلى مجال الإدارة`)}
 document.addEventListener('change',e=>{const t=e.target;if(!ADMG)return;if(t.id==='admCf'&&t.files[0]){ADMG.file=t.files[0];const n=$('#admCn');if(n)n.textContent='التعميم: '+t.files[0].name}else if(t.dataset&&t.dataset.admc!=null&&ADMG.on)ADMG.on[+t.dataset.admc]=t.checked});
 
+/* ---------- التوليد الذاتي لمجال الإدارة على مدى الفصل (قوالب ذاتية، تواريخ متنوعة، 6 على الأقل لكل نوع) ---------- */
+const ADM_MEET=[
+ ['الاجتماع الأول: التهيئة للفصل وتوزيع المهام','• مراجعة الأنصبة والجداول وتوزيع المهام والمسؤوليات\n• اعتماد خطة المادة للفصل وتوزيع بنودها على المعلمين\n• الاتفاق على مواعيد الاختبارات القصيرة والواجبات\n• التعريف بآلية الزيارات الصفية وجولات التعلم'],
+ ['متابعة تنفيذ الخطة والزيارات الصفية','• متابعة نسب تنفيذ خطة المادة وأسباب التأخر\n• عرض نتائج الزيارات الصفية والممارسات المتميزة\n• متابعة التحضير في منصة نور والتغذية الراجعة\n• تحديد احتياجات الإنماء المهني'],
+ ['تحليل نتائج الاختبار القصير الأول','• عرض نتائج الاختبار القصير الأول لكل شعبة\n• تحديد المهارات الأضعف ووضع البرامج العلاجية\n• تحديد المتفوقين والبرامج الإثرائية\n• مراجعة جودة الاختبارات وفق وثيقة التقويم'],
+ ['منتصف الفصل: تقويم الأداء والتحسين','• مقارنة النتائج بالأهداف المحددة في الخطة\n• متابعة تنفيذ توصيات الزيارات السابقة\n• تقويم أثر البرامج العلاجية\n• تبادل الخبرات ونشر الممارسات الناجحة'],
+ ['تحليل نتائج الاختبار القصير الثاني والمتابعة','• تحليل نتائج الاختبار القصير الثاني\n• تحديث خطط الدعم للطلبة المتأخرين\n• متابعة الأنشطة والمسابقات العلمية\n• مناقشة التعاميم الواردة ومتطلبات تنفيذها'],
+ ['الاستعداد للاختبارات النهائية','• اعتماد خطة المراجعة النهائية وحصص التقوية\n• مراجعة الاختبارات وفق المواصفات الفنية\n• متابعة رصد الدرجات في البوابة التعليمية\n• توزيع مهام المراقبة والتصحيح'],
+ ['الاجتماع الختامي: تقييم الفصل','• عرض إنجازات الفصل ونسب تنفيذ الخطة\n• تحليل النتائج النهائية ومقارنتها بالفصل السابق\n• التوصيات للفصل القادم\n• توثيق السجل وأرشفة الفصل']];
+const ADM_DISC=['توظيف استراتيجيات التعلم النشط في حصص المادة','التقويم من أجل التعلم والتغذية الراجعة الفاعلة','مراعاة الفروق الفردية والطلبة ذوي الاحتياجات','الأمن والسلامة في المختبر المدرسي','توظيف التقنية والمختبرات الافتراضية في التدريس','الإدارة الصفية واستثمار زمن الحصة','تنمية مهارات التفكير العليا وحل المشكلات','تحليل أعمال الطلبة وتوظيف نتائجها','توظيف الذكاء الاصطناعي في التعليم بمسؤولية','ربط المادة بالحياة والمواقف الواقعية'];
+const ADM_PORT=[['تحديث بيانات الشعب والجداول الدراسية في البوابة التعليمية',0],['رفع الخطط الفصلية للمادة ومتابعة اعتمادها في البوابة',0],['متابعة رصد درجات التقويم المستمر في البوابة',1],['متابعة رصد الحضور والغياب وإشعارات أولياء الأمور',1],['متابعة رصد درجات الاختبار القصير الأول',2],['مراجعة الملفات الإلكترونية والمحتوى المرفوع للطلبة',2],['متابعة رصد درجات الاختبار القصير الثاني',3],['التحقق من اكتمال رصد درجات التقويم المستمر قبل الإغلاق',4],['رصد الدرجات النهائية وإغلاق الفصل في البوابة',4]];
+function admSpread(term,n,salt){
+ const L=wkList(term);const out=[];const months=[...new Set(L.map(w=>w.mi))];
+ for(let i=0;i<n;i++){const mi=months[Math.min(months.length-1,Math.floor(i*months.length/n))];const W=L.filter(w=>w.mi===mi);const w=W[(i*2+salt)%W.length];let d=addD(w.a,(i*3+salt*2)%5);const m0=WKT[term][mi][1];let g=0;while(+d.slice(5,7)!==m0&&g++<10){d=addD(d,+d.slice(5,7)<m0||(m0===1&&+d.slice(5,7)===12)?1:-1)}let x=new Date(d+'T00:00:00');while(x.getDay()===5||x.getDay()===6){x.setDate(x.getDate()+(x.getDate()>25?-1:1))}d=ymd(x);out.push({date:d,mn:w.mn,mi})}
+ return out;
+}
+function admTerm(term,n,kinds){
+ n=Math.max(6,n||6);const out=[];const T=(st.teachers||[]).map(t=>t.name).filter(Boolean);const lead=st.lead.name||'المعلم الأول';
+ let I={W:[]};try{I=visitInsights()}catch(e){}
+ const exists=(k,title,date)=>k==='meetings'?(st.meetings||[]).some(m=>normDate(m.date)===date||m.topic===title):(st.works||[]).some(w=>w.tpl===k&&(w.title===title||(w.date===date&&w.tpl===k&&k!=='portal')));
+ const st0=d=>d<todayS()?'مخطط':'مخطط';
+ if(kinds.includes('meetings')){const D=admSpread(term,n,0);D.forEach((x,i)=>{const M=ADM_MEET[Math.min(ADM_MEET.length-1,Math.round(i*(ADM_MEET.length-1)/Math.max(1,n-1)))];const title=`${M[0]} — ${x.mn}`;if(!exists('meetings',title,x.date))out.push({tpl:'meetings',r:{date:x.date,topic:title,attend:'',decisions:'جدول الأعمال (قالب؛ تُكتب القرارات بعد الانعقاد):\n'+M[1]}})})}
+ if(kinds.includes('discuss')){const tops=[...I.W.map(w=>w.t.split(/[،(]/)[0].trim()),...ADM_DISC].filter((x,i,a)=>x&&a.indexOf(x)===i);admSpread(term,n,1).forEach((x,i)=>{const tp=tops[i%tops.length];const title='حلقة نقاشية: '+tp;if(!exists('discuss',title,x.date))out.push({tpl:'discuss',r:{title,status:st0(x.date),date:x.date,topic:tp,n:T.length?String(T.length):'',outcome:`المخرجات المتوقعة: تبادل الممارسات حول «${tp}»، والاتفاق على إجراءين يُطبّقان في الصف، ومتابعة أثرهما في الزيارات.`,notes:`قالب ذاتي — شهر ${x.mn}${I.W.some(w=>tp&&w.t.startsWith(tp))?' (من البنود الأحوج للتطوير في تحليل الزيارات)':''}`}})})}
+ if(kinds.includes('portal')){const D=admSpread(term,Math.max(n,ADM_PORT.length),2);const ms=[...new Set(D.map(x=>x.mi))];D.forEach((x,i)=>{const stage=Math.min(4,Math.round(ms.indexOf(x.mi)*4/Math.max(1,ms.length-1)));const cand=ADM_PORT.filter(p=>p[1]===stage);const P=cand.length?cand[i%cand.length]:ADM_PORT[i%ADM_PORT.length];const title=P[0]+' — '+x.mn;if(!exists('portal',title,x.date))out.push({tpl:'portal',r:{title,status:st0(x.date),date:x.date,task:P[0],teacher:'',notes:T.length?'معلمو المادة: '+T.join('، '):''}})});}
+ if(kinds.includes('circ')){admSpread(term,n,3).forEach(x=>{const title='متابعة التعاميم الواردة — '+x.mn+' '+x.date.slice(8,10);if(!exists('circ',title,x.date))out.push({tpl:'circ',r:{title,status:st0(x.date),date:x.date,no:'',subj:'(يُكتب رقم التعميم وموضوعه عند وروده)',action:'• اطلاع معلمي المادة على التعاميم الواردة وتوقيعهم بالعلم\n• مناقشة متطلباتها في اجتماع المادة\n• متابعة التطبيق وتوثيق الأدلة',notes:'قالب ذاتي لمتابعة تعاميم الشهر'}})})}
+ if(kinds.includes('circplan')){admSpread(term,n,4).forEach(x=>{const title='خطة تنفيذ تعاميم — '+x.mn+' '+x.date.slice(8,10);if(!exists('circplan',title,x.date))out.push({tpl:'circplan',r:{title,status:st0(x.date),date:x.date,no:'',steps:'1. قراءة التعميم وتحديد المتطلبات والمستهدفين\n2. تعميمه على معلمي المادة وأخذ التوقيع بالعلم\n3. توزيع المهام والمسؤوليات\n4. التنفيذ والمتابعة الميدانية\n5. توثيق الأدلة ورفع تقرير التنفيذ',owner:lead,due:addD(x.date,14),notes:'قالب ذاتي — يُكتب رقم التعميم عند وروده'}})})}
+ return out;
+}
+function admTermOpen(){
+ const term=wkCurTerm(),auto=!!st.meta.admAuto;
+ open(`<div class="h"><h3>⚡ التوليد الذاتي لمجال الإدارة</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="atForm" onsubmit="return false">
+ <label>الفصل الدراسي<select name="term">${Object.keys(WKT).map(t=>`<option ${t===term?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label>العدد لكل نوع في الفصل (6 على الأقل)<input name="n" type="number" min="6" max="12" value="${st.meta.admN||6}"></label>
+ <div class="full"><b style="font-size:14px">الأنواع</b><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${Object.entries(ADMT).map(([k,v])=>`<label class="ck"><input type="checkbox" name="k" value="${k}" checked> ${esc(v.t)}</label>`).join('')}</div></div>
+ <label class="ck full"><input type="checkbox" name="auto" ${auto?'checked':''}> التوليد الذاتي كل شهر: عند فتح البرنامج في شهر جديد تُضاف أعمال ذلك الشهر تلقائياً إن لم تكن موجودة</label>
+ <p class="muted full" style="font-size:12.5px;margin:0">تُوزّع التواريخ على أشهر الفصل وأسابيعها وأيام الدوام المختلفة، وتُستخدم قوالب جاهزة متنوعة (موضوعات الاجتماعات حسب مرحلة الفصل، حلقات نقاشية تبدأ بأحوج بنود الزيارات، مهام البوابة حسب توقيتها). التعاميم تُنشأ قوالب متابعة شهرية يُكتب فيها رقم التعميم عند وروده. لا يتكرر ما هو موجود، وتُضاف بحالة «مخطط».</p></form>
+ <div class="f"><button class="btn pri" data-act="atrun">توليد الفصل</button><button class="btn" data-act="close">إلغاء</button></div>`);
+}
+function admTermRun(){
+ const f=$('#atForm');const term=f.elements.term.value,n=Math.max(6,Math.min(12,+f.elements.n.value||6)),kinds=[...f.querySelectorAll('[name=k]:checked')].map(x=>x.value);
+ st.meta.admAuto=f.elements.auto.checked;st.meta.admN=n;
+ const L=admTerm(term,n,kinds);admPut(L);close();render();
+ toast(L.length?`✓ أُضيف ${L.length} عملاً لمجال الإدارة في الفصل ${term}${st.meta.admAuto?' · التوليد الشهري مفعّل':''}`:'كل الأعمال موجودة مسبقاً');
+}
+function admPut(L){L.forEach(x=>{if(x.tpl==='meetings'){(st.meetings=st.meetings||[]).push(x.r)}else{(st.works=st.works||[]).push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:x.tpl,auto:1,...x.r})}});save()}
+function admAutoTick(){
+ try{if(!st.meta.admAuto)return;const ym=todayS().slice(0,7);if(st.meta.admAutoM===ym)return;const term=termOf(todayS());if(!term||!WKT[term])return;
+  const L=admTerm(term,st.meta.admN||6,Object.keys(ADMT)).filter(x=>(x.r.date||'').slice(0,7)===ym);st.meta.admAutoM=ym;admPut(L);if(L.length)toast(`⚡ التوليد الذاتي: أُضيف ${L.length} عملاً لمجال الإدارة لهذا الشهر`)}catch(e){}
+}
+
 /* ---------- خطة المادة: دمج البنود المتشابهة والتنسيق حسب نموذج البوابة ---------- */
 const LAMFIX=[['خلل','خلال'],['السلمة','السلامة'],['سلمة','سلامة'],['الختبارات','الاختبارات'],['الختبار','الاختبار'],['الطلع','الاطلاع'],['الجتماع','الاجتماع'],['لخذ','لأخذ'],['النشطة','الأنشطة'],['الدوار','الأدوار'],['النصبة','الأنصبة'],['الحتياجات','الاحتياجات'],['الشرافية','الإشرافية'],['الستدامة','الاستدامة'],['والستدامة','والاستدامة'],['العلجية','العلاجية'],['السرة','الأسرة'],['ثلث فعاليات','ثلاث فعاليات'],['المن','الأمن'],['الدوات','الأدوات'],['لدوات','لأدوات'],['الصطناعي','الاصطناعي'],['الولية','الأولية'],['السعافات','الإسعافات'],['ليقل','لا يقل'],['ل يقل','لا يقل'],['الزمات','الأزمات'],['لسجلت','لسجلات'],['الستاذ','الأستاذ'],['البيانت','البيانات'],['خلله','خلاله'],['تدابيرمن','تدابير الأمن'],['لللتعليم','للتعليم'],['االاداء','الأداء'],['الول','الأول'],['الشرافي','الإشرافي'],['الجرائية','الإجرائية'],['والجرائية','والإجرائية'],['الساليب','الأساليب'],['علقات','علاقات'],['المور','الأمور'],['الرتقاء','الارتقاء'],['أخلقيات','أخلاقيات'],['الداء','الأداء'],['الجادة','الإجادة'],['اللتزام','الالتزام'],['ملئم','ملائم'],['الستفادة','الاستفادة'],['الستفاده','الاستفادة'],['عبدا','عبدالله'],['ا له','الله'],['السم','الاسم'],['عبدالسلم','عبدالسلام'],['طلل','طلال'],['ل يوجد','لا يوجد'],['الختبارات','الاختبارات'],['سجلت','سجلات'],['الفكار','الأفكار'],['والفكار','والأفكار'],['الملحظات','الملاحظات'],['والملحظات','والملاحظات'],['جارى','جاري']];
 function lamFix(s){if(!s)return s;let t=String(s);for(const[a,b]of LAMFIX)t=t.replace(new RegExp('(^|[\\s(\\-–•.،,])([وبفل]?)'+a.replace(/ /g,'\\s+')+'(?=$|[\\s).،,:؛])','g'),(m,p,q)=>p+q+b);return t}
@@ -5576,6 +5627,7 @@ function render(){
  if(!v.startsWith('arch-v-'))VIEWP=null;perUpdate();syncUI();if(v==='settings')storMeter();if(v==='convert')cvAfter();if(v!=='ach')vidStop();else achAfter();
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+setTimeout(admAutoTick,1500);
 window.addEventListener('hashchange',()=>{const go=()=>{render();window.scrollTo(0,0);if(location.hash==='#settings')drawQR()};if(document.startViewTransition&&!RM.matches){try{document.startViewTransition(go)}catch(e){go()}}else go()});
 
 document.addEventListener('click',e=>{
@@ -5600,6 +5652,8 @@ document.addEventListener('click',e=>{
  else if(a==='qropen')qrOpen(null,b.dataset.k||'quiz');
  else if(a==='planmerge')planMerge();
  else if(a==='admopen')admOpen(b.dataset.t||'');
+ else if(a==='atopen')admTermOpen();
+ else if(a==='atrun')admTermRun();
  else if(a==='admrun')admRun();
  else if(a==='admadd')admAdd();
  else if(a==='pdfprint'){const q=PDFQ;close();if(q)setTimeout(()=>printMain(q.body,q.land),120)}
