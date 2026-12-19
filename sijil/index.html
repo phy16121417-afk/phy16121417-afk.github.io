@@ -1872,7 +1872,7 @@ const TPL=[
  {id:'enrich',d:'stu',t:'برنامج إثرائي',f:[CL,NN('عدد الطلبة المستهدفين'),['acts','الأنشطة الإثرائية','area'],['result','النتيجة والأثر','area']]},
  {id:'qbank',d:'stu',t:'بنك أسئلة',f:[CL,['unit','الوحدة / الدرس'],['count','عدد الأسئلة','number'],['qtype','أنواع الأسئلة']]},
  {id:'quiz',d:'stu',t:'اختبار قصير',f:[CL,['no','رقم الاختبار'],['unit','المحتوى'],['max','الدرجة العظمى','number']]},
- {id:'quizrev',d:'stu',t:'مراجعة اختبار قصير',f:[TE,CL,['no','رقم الاختبار'],['unit','المحتوى'],['specs','المواصفات الفنية (حسب وثيقة التقويم)','area'],['sci','المراجعة العلمية للمفردات','area'],['lang','الصياغة اللغوية والفنية','area'],['fb','التغذية الراجعة لصاحب الاختبار','area'],['sent','حالة الإرسال']]},
+ {id:'quizrev',d:'stu',t:'مراجعة اختبار قصير',f:[TE,CL,['no','رقم الاختبار'],['unit','المحتوى'],['bp','جدول المواصفات (الأنماط، الدرجات، الرسوم، الصعوبة، أهداف التقويم)','area'],['specs','المواصفات الفنية (حسب وثيقة التقويم)','area'],['sci','المراجعة العلمية للمفردات','area'],['lang','الصياغة اللغوية والفنية','area'],['fb','التغذية الراجعة لصاحب الاختبار','area'],['sent','حالة الإرسال']]},
  {id:'quizan',d:'stu',t:'تحليل اختبار قصير (5%)',f:[CL,['no','رقم الاختبار'],NN(),['avg','المتوسط %','number'],['pass','نسبة النجاح %','number'],['errors','أبرز الأخطاء الشائعة','area'],['action','الإجراء العلاجي','area']]},
  {id:'contest',d:'stu',t:'مسابقة علمية',f:[['name','اسم المسابقة'],['level','المستوى','select',['مدرسي','ولاية','محافظة','وطني','دولي']],NN('عدد المشاركين'),['result','النتيجة']]},
  {id:'elearn',d:'stu',t:'نشاط إلكتروني',f:[CL,['platform','المنصة / الأداة'],TOP,NN('عدد المشاركين')]},
@@ -3547,8 +3547,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-23';
+const APP_VER='2026.12.19-24';
 const CHANGES=[
+ ['2026.12.19-24','مراجعة الاختبار القصير',['جدول مواصفات الاختبار: عدد المفردات، والاختيار من متعدد والقصيرة والطويلة بأعدادها ودرجاتها، والمفردات التي تستخدم رسوماً وأشكالاً','مستويات الصعوبة وأهداف التقويم بالنسب والدرجات: المعرفة/التطبيق/الاستدلال للصفين 9–10، وAO1/AO2 للصفين 11–12، مع مقارنتها بالنسب المستهدفة','مراجعة لغوية بالذكاء الاصطناعي لكل مفردة وبديل مع الصيغة الصحيحة، مدموجة مع الفحص المحلي']],
  ['2026.12.19-23','مراجعة الاختبار القصير',['«🔎 مراجعة اختبار قصير»: رفع الاختبار ونموذج الإجابة ومراجعتهما وفق وثيقة التقويم (تُرفع مرة وتُحفظ على الجهاز) أو معايير فنية قابلة للتعديل','المراجعة العلمية لدقة المفردات وصحة الإجابات، والمراجعة اللغوية والفنية لصياغة كل مفردة (بالذكاء الاصطناعي)، وفحص محلي للمواصفات الشكلية دونه','تغذية راجعة جاهزة قابلة للتعديل تُرسل لصاحب الاختبار عبر واتساب (أنت من يضغط إرسال)، وحفظ المراجعة في نموذج «مراجعة اختبار قصير» وطباعتها']],
  ['2026.12.19-22','الخطة الأسبوعية',['زر «✓ نُفّذ الكل» لتعليم كل مهام الأسبوع منفذة، مع «تراجع»','زر ✓ بجانب كل مهمة لتعليمها منفذة بضغطة']],
  ['2026.12.19-21','الخطة الأسبوعية',['تبويب «الخطة الأسبوعية» في الأعمال: الفصل 5 أشهر والشهر 4 أسابيع','قالب يتنوّع حسب مرحلة الفصل وأسبوع الشهر وبيانات السجل (المعلمون الأقل زيارة، توصيات غير منفذة، خطة المادة، الجولات والمجتمعات، الإنماء المهني)','توليد بالذكاء الاصطناعي، وإنشاء خطط الفصل كاملاً، وترحيل المهام غير المنفذة والمؤجلة تلقائياً','مؤشرات الإنجاز، وطباعة الأسبوع والشهر وتقرير الفصل، وبطاقة «خطة هذا الأسبوع» في الرئيسية']],
@@ -5083,6 +5084,34 @@ let QR=null;
 async function qrRef(){try{return await idb.get(QREF_KEY)}catch(e){return null}}
 function qrCrit(){const c=st.meta.qspec;return Array.isArray(c)&&c.length?c:QSPEC}
 /* فحص محلي (بدون ذكاء اصطناعي) للمواصفات الشكلية واللغوية */
+/* ---------- جدول مواصفات الاختبار: الأنماط والدرجات والرسوم والصعوبة وأهداف التقويم ---------- */
+const isUpper=c=>/(^|\D)1[12](\D|$)|حادي\s*عشر|ثاني\s*عشر/.test(AR(String(c||'')));
+const AOL=c=>isUpper(c)?['AO1','AO2']:['المعرفة','التطبيق','الاستدلال'];
+const QTYPES=['اختيار من متعدد','قصيرة','طويلة'],QDIFF=['سهل','متوسط','صعب'];
+function qrItemsLocal(T){
+ T=AR(T||'');const lines=T.split('\n');const items=[];let cur=null;
+ lines.forEach(l=>{const m=/^\s*(?:السؤال\s*)?(\d{1,2})\s*[-.)]\s*(.*)$/.exec(l);if(m){cur={no:+m[1],text:m[2],body:[m[2]]};items.push(cur)}else if(cur)cur.body.push(l)});
+ return items.map(it=>{const b=it.body.join('\n');const mk=(b.match(/\(\s*(\d+(?:[.,]\d+)?)\s*(?:درج[ةه]|درجات|د)\s*\)/)||[])[1];const marks=mk?parseFloat(mk.replace(',','.')):null;
+  const mcq=/(^|\s)[أاa]\s*[).-][^\n]*(^|\s)[بb]\s*[).-]/m.test(b)||/\n\s*[بb]\s*[).-]/.test(b);
+  const type=mcq?'اختيار من متعدد':(marks!=null&&marks>=4)||/فسّر|فسر|ناقش|قارن|برهن|اشتق|صمّم|صمم|حلّل|حلل/.test(it.text)&&(marks==null||marks>=3)?'طويلة':'قصيرة';
+  return{no:it.no,type,marks,fig:/الشكل|الرسم|المخطط|الجدول|الرسم البياني|المنحنى/.test(b),diff:'',ao:''}});
+}
+function qrBlueprint(items,cls){
+ const L=AOL(cls),tot=items.reduce((m,i)=>m+(+i.marks||0),0),N=items.length;
+ const grp=(key,vals)=>vals.map(v=>{const A=items.filter(i=>i[key]===v);const mk=A.reduce((m,i)=>m+(+i.marks||0),0);return{v,n:A.length,mk,pn:N?Math.round(A.length/N*100):0,pm:tot?Math.round(mk/tot*100):0}});
+ return{N,tot,types:grp('type',QTYPES),fig:items.filter(i=>i.fig).length,figNos:items.filter(i=>i.fig).map(i=>i.no),diff:grp('diff',QDIFF),ao:grp('ao',L),L,hasDiff:items.some(i=>i.diff),hasAo:items.some(i=>i.ao)};
+}
+function qrTargets(cls){const t=st.meta.qtarget||{};return isUpper(cls)?(t.up||{}):(t.low||{})}
+function qrBpHTML(B,cls){
+ const T=qrTargets(cls),TD=(st.meta.qtarget||{}).diff||{};
+ const row=(x,tg)=>`<tr><td>${esc(x.v)}</td><td>${x.n}</td><td>${x.pn}%</td><td>${B.tot?x.mk:'—'}</td><td>${B.tot?x.pm+'%':'—'}</td>${tg?`<td>${tg[x.v]!=null&&tg[x.v]!==''?tg[x.v]+'%':'—'}</td><td>${tg[x.v]!=null&&tg[x.v]!==''&&B.tot?((d=>d===0?'✅ مطابق':(Math.abs(d)<=5?'≈ ':'⚠️ ')+(d>0?'+':'')+d)(x.pm-+tg[x.v])):'—'}</td>`:''}</tr>`;
+ const head=tg=>`<thead><tr><th></th><th>المفردات</th><th>% منها</th><th>الدرجات</th><th>% من الدرجة</th>${tg?'<th>المستهدف</th><th>الفرق</th>':''}</tr></thead>`;
+ return`<div class="scroll"><p style="font-size:13px;margin:4px 0">عدد المفردات: <b>${B.N}</b> · مجموع الدرجات: <b>${B.tot||'—'}</b> · مفردات تستخدم رسوماً/أشكالاً/جداول: <b>${B.fig}</b>${B.figNos.length?' (المفردات: '+B.figNos.join('، ')+')':''}</p>
+ <table class="grid"><caption style="text-align:right;font-weight:700">أنماط المفردات</caption>${head(false)}<tbody>${B.types.map(x=>row(x)).join('')}</tbody></table>
+ ${B.hasAo?`<table class="grid" style="margin-top:8px"><caption style="text-align:right;font-weight:700">أهداف التقويم (${isUpper(cls)?'الصفان 11–12':'الصفان 9–10'})</caption>${head(true)}<tbody>${B.ao.map(x=>row(x,T)).join('')}</tbody></table>`:`<p class="muted" style="font-size:12.5px">أهداف التقويم (${B.L.join(' / ')}) ومستويات الصعوبة تُحدَّد لكل مفردة بالذكاء الاصطناعي.</p>`}
+ ${B.hasDiff?`<table class="grid" style="margin-top:8px"><caption style="text-align:right;font-weight:700">مستويات الصعوبة</caption>${head(true)}<tbody>${B.diff.map(x=>row(x,TD)).join('')}</tbody></table>`:''}</div>`;
+}
+function qrBpText(B,cls){const T=qrTargets(cls);return[`عدد المفردات ${B.N}، مجموع الدرجات ${B.tot||'—'}`,'الأنماط: '+B.types.map(x=>`${x.v} ${x.n} (${x.mk} درجة)`).join('، '),`الرسوم والأشكال: ${B.fig} مفردة`,...(B.hasAo?['أهداف التقويم: '+B.ao.map(x=>`${x.v} ${x.n} مفردة، ${x.mk} درجة (${x.pm}%${T[x.v]?'، المستهدف '+T[x.v]+'%':''})`).join('؛ ')]:[]),...(B.hasDiff?['الصعوبة: '+B.diff.map(x=>`${x.v} ${x.n} (${x.pm}%)`).join('، ')]:[])].join('\n')}
 function qrLocal(test,model,max){
  const T=AR(test||''),M=AR(model||''),out={specs:[],lang:[],sci:[],items:0};
  const qn=[...T.matchAll(/(?:^|\n)\s*(?:السؤال\s*)?(\d{1,2})\s*[-.)]/g)].map(m=>+m[1]);
@@ -5107,11 +5136,13 @@ function qrLocal(test,model,max){
   if(/\?/.test(s)&&/[\u0600-\u06FF]/.test(s))out.lang.push({q:s.slice(0,80),issue:'علامة استفهام لاتينية (?)',fix:'استخدام «؟» العربية'});
  });
  out.lang=out.lang.slice(0,15);
+ out.qitems=qrItemsLocal(T);
  return out;
 }
 function qrFb(R,meta){
  const T=meta.teacher||'',lines=[];
  lines.push(`الأستاذ/ة ${T} المحترم/ة،`,`تحية طيبة، وبعد: اطّلعتُ على الاختبار القصير ${meta.no?'رقم '+meta.no+' ':''}${meta.cls?'للصف '+meta.cls+' ':''}${meta.unit?'('+meta.unit+') ':''}وأشكر جهدك في إعداده. ملاحظات المراجعة:`);
+ if(R.qitems&&R.qitems.length){lines.push('','جدول المواصفات:',qrBpText(qrBlueprint(R.qitems,meta.cls),meta.cls))}
  const sp=R.specs.filter(x=>!x.ok);if(sp.length){lines.push('','أولاً: المواصفات الفنية');sp.forEach((x,i)=>lines.push(`${i+1}. ${x.c}${x.note?' — '+x.note:''}`))}
  if(R.sci.length){lines.push('','ثانياً: المراجعة العلمية');R.sci.forEach((x,i)=>lines.push(`${i+1}. ${x.q?'('+x.q+') ':''}${x.issue}${x.fix?' ← المقترح: '+x.fix:''}`))}
  if(R.lang.length){lines.push('',(R.sci.length?'ثالثاً':'ثانياً')+': الصياغة اللغوية والفنية');R.lang.forEach((x,i)=>lines.push(`${i+1}. ${x.q?'«'+x.q+'» ':''}${x.issue}${x.fix?' ← '+x.fix:''}`))}
@@ -5128,8 +5159,9 @@ async function qrAI(test,model,images,meta,ref){
 2) المراجعة الأكاديمية العلمية لكل مفردة: الدقة العلمية للمحتوى والمصطلحات والوحدات والأرقام، وصحة الإجابة في النموذج، ووجود إجابة صحيحة واحدة، ومناسبة المستوى للصف.
 3) الصيغة اللغوية والفنية لكل مفردة: السلامة اللغوية والإملائية، ووضوح المطلوب، والترقيم، وصياغة البدائل، والتنسيق.
 القواعد: لا تخترع محتوى غير موجود؛ اذكر رقم المفردة؛ قدّم تعديلاً مقترحاً محدداً لكل ملاحظة؛ إن لم تتأكد من خطأ علمي فاذكره «يحتاج تحقق».
+4) جدول المواصفات: صنّف كل مفردة (وكل فرع مستقل بدرجة) حسب: النمط (اختيار من متعدد | قصيرة | طويلة)، ودرجتها، واستخدامها رسماً أو شكلاً أو مخططاً أو جدولاً، ومستوى صعوبتها (سهل | متوسط | صعب)، وهدف التقويم: ${isUpper(meta.cls)?'AO1 (المعرفة والفهم) | AO2 (التطبيق والتحليل والتقويم) للصفين 11–12':'المعرفة | التطبيق | الاستدلال للصفين 9–10'}. ${(o=>Object.keys(o).length?'النسب المستهدفة للدرجات: '+Object.entries(o).map(([k,v])=>k+' '+v+'%').join('، ')+'. ':'')(qrTargets(meta.cls))}قارن التوزيع الفعلي بالنسب المعتمدة في الوثيقة واذكر الفرق في المواصفات. وفي المراجعة اللغوية دقّق كل مفردة وكل بديل إملائياً ونحوياً وأسلوبياً، واقترح الصيغة الصحيحة كاملة.
 أعد JSON فقط:
-{"items":عدد_المفردات,"levels":{"المعرفة":نسبة,"التطبيق":نسبة,"الاستدلال":نسبة},"specs":[{"c":"المعيار","ok":true/false,"note":"الدليل أو الملاحظة"}],"sci":[{"q":"رقم المفردة","issue":"الملاحظة العلمية","fix":"التعديل المقترح"}],"lang":[{"q":"رقم المفردة","issue":"الملاحظة اللغوية/الفنية","fix":"الصيغة المقترحة"}],"summary":"خلاصة في سطرين"}
+{"qitems":[{"no":"رقم المفردة","type":"اختيار من متعدد|قصيرة|طويلة","marks":رقم,"fig":true/false,"diff":"سهل|متوسط|صعب","ao":"${AOL(meta.cls).join('|')}"}],"items":عدد_المفردات,"specs":[{"c":"المعيار","ok":true/false,"note":"الدليل أو الملاحظة"}],"sci":[{"q":"رقم المفردة","issue":"الملاحظة العلمية","fix":"التعديل المقترح"}],"lang":[{"q":"رقم المفردة","issue":"الملاحظة اللغوية/الفنية","fix":"الصيغة المقترحة"}],"summary":"خلاصة في سطرين"}
 ${meta.cls?'الصف: '+meta.cls+'\n':''}${meta.unit?'المحتوى: '+meta.unit+'\n':''}${meta.max?'الدرجة العظمى: '+meta.max+'\n':''}
 ${ref?'===== وثيقة التقويم (مقتطف) =====\n'+ref.slice(0,40000)+'\n':''}===== الاختبار =====\n${(test||'(صور مرفقة)').slice(0,30000)}\n===== نموذج الإجابة =====\n${(model||'لم يُرفع').slice(0,20000)}`;
  let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const im=lim&&lim.images?images.slice(0,lim.images.maxCount||4):[];
@@ -5154,30 +5186,31 @@ async function qrRun(){
  const rd=async L=>{let t='',im=[];for(const x of L){const r=await readAny(x);if(r.text)t+='\n'+r.text;if(r.images)im.push(...r.images)}return{t,im}};
  const A=await rd(QR.files.test),B=await rd(QR.files.model);QR.test=A.t;QR.model=B.t;
  let R=qrLocal(A.t,B.t,QR.meta.max),mode='local';
- if(SAMPLE){b.innerHTML='<p class="muted">جارٍ المراجعة بالذكاء الاصطناعي (المواصفات، العلمية، اللغوية)…</p>';try{const ref=await qrRef();const o=await qrAI(A.t,B.t,[...A.im,...B.im],QR.meta,ref);if(o&&(o.specs||o.sci||o.lang)){R={items:o.items||R.items,levels:o.levels,specs:Array.isArray(o.specs)?o.specs:R.specs,sci:Array.isArray(o.sci)?o.sci:[],lang:Array.isArray(o.lang)?o.lang:R.lang,summary:o.summary||''};mode='ai'}}catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))SAMPLE=null;else if(e&&e.code!=='cancelled')toast(aiErrMsg(e))}}
+ if(SAMPLE){b.innerHTML='<p class="muted">جارٍ المراجعة بالذكاء الاصطناعي (المواصفات، العلمية، اللغوية)…</p>';try{const ref=await qrRef();const o=await qrAI(A.t,B.t,[...A.im,...B.im],QR.meta,ref);if(o&&(o.specs||o.sci||o.lang)){const qi=Array.isArray(o.qitems)&&o.qitems.length?o.qitems.map(x=>({no:x.no,type:QTYPES.includes(x.type)?x.type:(/متعدد/.test(x.type||'')?'اختيار من متعدد':/طويل|مقال/.test(x.type||'')?'طويلة':'قصيرة'),marks:parseFloat(AR(String(x.marks??'')))||null,fig:!!x.fig,diff:QDIFF.includes(x.diff)?x.diff:'',ao:AOL(QR.meta.cls).find(a=>String(x.ao||'').toUpperCase().replace(/\s/g,'').includes(a.toUpperCase().replace('ال','')))||''})):R.qitems;const loc=R.lang;R={items:o.items||R.items,specs:Array.isArray(o.specs)?o.specs:R.specs,sci:Array.isArray(o.sci)?o.sci:[],lang:[...(Array.isArray(o.lang)?o.lang:[]),...loc.filter(x=>!(o.lang||[]).some(y=>String(y.issue||'').includes(x.issue)))],summary:o.summary||'',qitems:qi};mode='ai'}}catch(e){if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))SAMPLE=null;else if(e&&e.code!=='cancelled')toast(aiErrMsg(e))}}
  else if(!A.t.trim()){b.innerHTML='<div class="card empty">ملف الاختبار صورة أو ممسوح ضوئياً؛ قراءته تحتاج تفعيل الذكاء الاصطناعي من الإعدادات.</div>';return}
  QR.R=R;QR.mode=mode;QR.fb=qrFb(R,QR.meta);qrShow();
 }
 function qrShow(){
  const R=QR.R,b=$('#qrB');if(!b)return;const okN=R.specs.filter(x=>x.ok).length;
- b.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 8px">${QR.mode==='ai'?'مراجعة بالذكاء الاصطناعي':'فحص محلي'} · ${R.items?'عدد الأسئلة '+R.items+' · ':''}المواصفات المتحققة ${okN} من ${R.specs.length}${R.levels?' · المستويات: '+Object.entries(R.levels).map(([k,v])=>k+' '+v+(String(v).includes('%')?'':'%')).join('، '):''}</p>${R.summary?`<p style="font-size:14px">${esc(R.summary)}</p>`:''}
- <h4 style="margin:8px 0 4px">١) المواصفات الفنية${QR.mode==='ai'?'':' (فحص شكلي)'}</h4><div class="list">${R.specs.map(x=>`<div class="item" style="font-size:13px"><span>${x.ok?'✅':'⚠️'}</span><span class="t"><b style="font-weight:600">${esc(x.c)}</b><small>${esc(x.note||'')}</small></span></div>`).join('')}</div>
+ b.innerHTML=`<p class="muted" style="font-size:13px;margin:0 0 8px">${QR.mode==='ai'?'مراجعة بالذكاء الاصطناعي':'فحص محلي'} · ${R.items?'عدد الأسئلة '+R.items+' · ':''}المواصفات المتحققة ${okN} من ${R.specs.length}</p>${R.summary?`<p style="font-size:14px">${esc(R.summary)}</p>`:''}
+ <h4 style="margin:8px 0 4px">📊 جدول مواصفات الاختبار${QR.mode==='ai'?'':' (تقديري من الملف)'}</h4>${qrBpHTML(qrBlueprint(R.qitems||[],QR.meta.cls),QR.meta.cls)}
+ <h4 style="margin:10px 0 4px">١) المواصفات الفنية${QR.mode==='ai'?'':' (فحص شكلي)'}</h4><div class="list">${R.specs.map(x=>`<div class="item" style="font-size:13px"><span>${x.ok?'✅':'⚠️'}</span><span class="t"><b style="font-weight:600">${esc(x.c)}</b><small>${esc(x.note||'')}</small></span></div>`).join('')}</div>
  <h4 style="margin:10px 0 4px">٢) المراجعة العلمية</h4>${R.sci.length?`<div class="scroll"><table class="grid"><thead><tr><th>المفردة</th><th>الملاحظة</th><th>المقترح</th></tr></thead><tbody>${R.sci.map(x=>`<tr><td>${esc(x.q||'')}</td><td>${esc(x.issue||'')}</td><td>${esc(x.fix||'')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="font-size:13px">${QR.mode==='ai'?'لا ملاحظات علمية.':'تحتاج تفعيل الذكاء الاصطناعي.'}</p>`}
- <h4 style="margin:10px 0 4px">٣) الصيغة اللغوية والفنية</h4>${R.lang.length?`<div class="scroll"><table class="grid"><thead><tr><th>المفردة</th><th>الملاحظة</th><th>المقترح</th></tr></thead><tbody>${R.lang.map(x=>`<tr><td>${esc(x.q||'')}</td><td>${esc(x.issue||'')}</td><td>${esc(x.fix||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="font-size:13px">لا ملاحظات.</p>'}
+ <h4 style="margin:10px 0 4px">٣) الصيغة اللغوية والفنية${QR.mode==='ai'?' (بالذكاء الاصطناعي)':''}</h4>${QR.mode==='ai'?'':'<p class="muted" style="font-size:12.5px">فحص محلي محدود (علامات الترقيم والاستفهام والنفي). للمراجعة اللغوية الكاملة لكل مفردة فعّل الذكاء الاصطناعي: <a href="#settings" data-act="close">الإعدادات ← الذكاء الاصطناعي</a></p>'}${R.lang.length?`<div class="scroll"><table class="grid"><thead><tr><th>المفردة</th><th>الملاحظة</th><th>المقترح</th></tr></thead><tbody>${R.lang.map(x=>`<tr><td>${esc(x.q||'')}</td><td>${esc(x.issue||'')}</td><td>${esc(x.fix||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted" style="font-size:13px">لا ملاحظات.</p>'}
  <h4 style="margin:10px 0 4px">التغذية الراجعة لصاحب الاختبار (قابلة للتعديل)</h4><textarea id="qrFb" rows="10" style="width:100%">${esc(QR.fb)}</textarea>
  <div class="row" style="gap:6px;margin-top:8px"><button class="btn pri" data-act="qrsave">💾 حفظ المراجعة</button><button class="btn" data-act="qrwa">🟢 إرسال التعديلات عبر واتساب</button><button class="btn" data-act="qrcopy">نسخ</button><button class="btn" data-act="qrprint">🖨️ طباعة</button></div>
  <p class="muted" style="font-size:12px;margin:6px 0 0">الإرسال لا يتم تلقائياً: يفتح واتساب برسالة جاهزة لرقم المعلم، وأنت من يضغط «إرسال».</p>`;
 }
-function qrRec(){const R=QR.R,m=QR.meta;return{tpl:'quizrev',status:'منجز',date:todayS(),title:`مراجعة الاختبار القصير ${m.no||''} ${m.cls||''}`.trim(),teacher:m.teacher,cls:m.cls,no:m.no,unit:m.unit,specs:R.specs.map(x=>(x.ok?'✓ ':'✗ ')+x.c+(x.note?' — '+x.note:'')).join('\n'),sci:R.sci.map(x=>`${x.q?'('+x.q+') ':''}${x.issue}${x.fix?' ← '+x.fix:''}`).join('\n')||(QR.mode==='ai'?'لا ملاحظات':''),lang:R.lang.map(x=>`${x.q?'«'+x.q+'» ':''}${x.issue}${x.fix?' ← '+x.fix:''}`).join('\n')||'لا ملاحظات',fb:($('#qrFb')||{}).value||QR.fb,sent:'لم يُرسل'}}
+function qrRec(){const R=QR.R,m=QR.meta;return{tpl:'quizrev',status:'منجز',date:todayS(),title:`مراجعة الاختبار القصير ${m.no||''} ${m.cls||''}`.trim(),teacher:m.teacher,cls:m.cls,no:m.no,unit:m.unit,bp:R.qitems&&R.qitems.length?qrBpText(qrBlueprint(R.qitems,m.cls),m.cls):'',specs:R.specs.map(x=>(x.ok?'✓ ':'✗ ')+x.c+(x.note?' — '+x.note:'')).join('\n'),sci:R.sci.map(x=>`${x.q?'('+x.q+') ':''}${x.issue}${x.fix?' ← '+x.fix:''}`).join('\n')||(QR.mode==='ai'?'لا ملاحظات':''),lang:R.lang.map(x=>`${x.q?'«'+x.q+'» ':''}${x.issue}${x.fix?' ← '+x.fix:''}`).join('\n')||'لا ملاحظات',fb:($('#qrFb')||{}).value||QR.fb,sent:'لم يُرسل'}}
 function qrClick(a,b){
  if(a==='qrrun')qrRun();
  else if(a==='qrsave'){const o=qrRec();if(QR.wid){const w=st.works.find(x=>x.id===QR.wid);if(w)Object.assign(w,o,{sent:w.sent})}else{const id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);st.works.push({id,_t:Date.now(),...o});QR.wid=id}save();toast('✓ حُفظت المراجعة في «مراجعة اختبار قصير»')}
  else if(a==='qrwa'){const txt=($('#qrFb')||{}).value||QR.fb;if(!QR.meta.teacher){toast('اختر المعلم صاحب الاختبار');return}const T=cmT(QR.meta.teacher),n=waNum(T.wa);if(!n){toast('رقم واتساب المعلم غير مسجّل. أضفه في «بيانات المعلمين».');return}if(!QR.wid)qrClick('qrsave');winOpen('https://wa.me/'+n+'?text='+encodeURIComponent(txt));const w=st.works.find(x=>x.id===QR.wid);if(w){w.sent='فُتح واتساب '+todayS()+' (أكّد الإرسال)';save()}}
  else if(a==='qrcopy'){const txt=($('#qrFb')||{}).value||QR.fb;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('نُسخت التغذية الراجعة')).catch(()=>toast('تعذّر النسخ'))}
- else if(a==='qrprint'){const o=qrRec();pdfSheet(printHead('مراجعة اختبار قصير')+`<table><tbody>${[['المعلم/ة',o.teacher],['الصف/الشعبة',o.cls],['رقم الاختبار',o.no],['المحتوى',o.unit],['المواصفات الفنية',o.specs],['المراجعة العلمية',o.sci],['الصياغة اللغوية والفنية',o.lang],['التغذية الراجعة',o.fb]].map(([l,v])=>`<tr><th style="width:24%">${l}</th><td>${esc(v||'').replace(/\n/g,'<br>')}</td></tr>`).join('')}</tbody></table>`+printSig(),'مراجعة اختبار قصير.pdf',false)}
+ else if(a==='qrprint'){const o=qrRec();pdfSheet(printHead('مراجعة اختبار قصير')+`<table><tbody>${[['المعلم/ة',o.teacher],['الصف/الشعبة',o.cls],['رقم الاختبار',o.no],['المحتوى',o.unit],['جدول المواصفات',o.bp],['المواصفات الفنية',o.specs],['المراجعة العلمية',o.sci],['الصياغة اللغوية والفنية',o.lang],['التغذية الراجعة',o.fb]].map(([l,v])=>`<tr><th style="width:24%">${l}</th><td>${esc(v||'').replace(/\n/g,'<br>')}</td></tr>`).join('')}</tbody></table>`+printSig(),'مراجعة اختبار قصير.pdf',false)}
  else if(a==='qrrefdel'){idb.del(QREF_KEY).then(()=>{close();qrOpen(QR.meta);toast('حُذفت وثيقة التقويم')})}
- else if(a==='qrcrit'){open(`<div class="h"><h3>معايير المواصفات الفنية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 8px"><p class="muted" style="font-size:13px">معيار في كل سطر. عدّلها لتطابق وثيقة التقويم المعتمدة في مدرستك.</p><textarea id="qrCritT" rows="14" style="width:100%">${esc(qrCrit().join('\n'))}</textarea></div><div class="f"><button class="btn pri" data-act="qrcritsave">حفظ</button><button class="btn" data-act="qrcritreset">الافتراضي</button></div>`)}
- else if(a==='qrcritsave'){st.meta.qspec=$('#qrCritT').value.split('\n').map(x=>x.trim()).filter(Boolean);save();close();toast('حُفظت المعايير')}
+ else if(a==='qrcrit'){open(`<div class="h"><h3>معايير المواصفات الفنية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 8px"><p class="muted" style="font-size:13px">معيار في كل سطر. عدّلها لتطابق وثيقة التقويم المعتمدة في مدرستك.</p><textarea id="qrCritT" rows="10" style="width:100%">${esc(qrCrit().join('\n'))}</textarea><h4 style="margin:10px 0 4px">النسب المستهدفة من درجة الاختبار (من وثيقة التقويم)</h4><p class="muted" style="font-size:12.5px;margin:0 0 6px">اتركها فارغة إن لم تكن محددة؛ تُقارن بها النسب الفعلية.</p>${(()=>{const t=st.meta.qtarget||{};const inp=(g,k)=>`<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0">${k}<input data-qt="${g}|${k}" value="${esc((t[g]||{})[k]??'')}" inputmode="numeric" style="width:56px" class="btn sm">%</label>`;return`<div><b>الصفان 9–10:</b> ${['المعرفة','التطبيق','الاستدلال'].map(k=>inp('low',k)).join('')}</div><div><b>الصفان 11–12:</b> ${['AO1','AO2'].map(k=>inp('up',k)).join('')}</div><div><b>الصعوبة:</b> ${QDIFF.map(k=>inp('diff',k)).join('')}</div>`})()}</div><div class="f"><button class="btn pri" data-act="qrcritsave">حفظ</button><button class="btn" data-act="qrcritreset">الافتراضي</button></div>`)}
+ else if(a==='qrcritsave'){const qt={};document.querySelectorAll('[data-qt]').forEach(i=>{const[g,k]=i.dataset.qt.split('|');const v=AR(i.value).trim();if(v!==''){(qt[g]=qt[g]||{})[k]=+v}});st.meta.qtarget=qt;st.meta.qspec=$('#qrCritT').value.split('\n').map(x=>x.trim()).filter(Boolean);save();close();toast('حُفظت المعايير')}
  else if(a==='qrcritreset'){delete st.meta.qspec;save();close();toast('أُعيدت المعايير الافتراضية')}
  else if(a==='qrsent'){const w=st.works.find(x=>x.id===b.dataset.w);if(w){w.sent='أُرسلت '+todayS();save();render()}}
  else return false;return true;
