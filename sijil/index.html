@@ -2101,9 +2101,9 @@ async function readAny(file){
  try{
   if(/^image\//.test(t)||/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/.test(n))return{images:[await toJpeg(file)],kind:'صورة'};
   if(/pdf/.test(t)||n.endsWith('.pdf')){const buf=await file.arrayBuffer();try{const L=await pdfLines(buf.slice(0));return{text:L.map(l=>l.map(c=>c.s).join(' | ')).join('\n'),kind:'PDF'}}catch(e){if(e.message==='scan')return{images:await pdfImages(buf,4),kind:'PDF ممسوح ضوئياً'};throw e}}
-  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');return{text:entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
+  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');const x=await f.async('string');const tbls=[];(x.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g)||[]).forEach(tb=>{const R=[];(tb.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)||[]).forEach(tr=>{const row=[];(tr.match(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc [\s\S]*?<\/w:tc>/g)||[]).forEach(tc=>{const sp=+((/<w:gridSpan w:val="(\d+)"/.exec(tc)||[])[1]||1);row.push(entDec(tc.replace(/<\/w:p>/g,'\n').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')).trim());for(let k=1;k<sp;k++)row.push('')});R.push(row)});tbls.push(R)});return{tables:tbls,text:entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
   if(n.endsWith('.pptx')||/presentationml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const sl=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let s='';for(const k of sl){const x=await z.file(k).async('string');s+='# شريحة '+k.match(/\d+/)[0]+'\n'+entDec(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,''))+'\n'}return{text:s,kind:'PowerPoint'}}
-  if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)||/sheet|excel|csv/.test(t)){await needXLSX();const buf=await file.arrayBuffer();const wb=/\.csv$/.test(n)||/csv/.test(t)?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});return{text:wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n'),kind:'Excel'}}
+  if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)||/sheet|excel|csv/.test(t)){await needXLSX();const buf=await file.arrayBuffer();const wb=/\.csv$/.test(n)||/csv/.test(t)?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});return{tables:wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'})),text:wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n'),kind:'Excel'}}
   if(/\.(txt|md|json|html?|xml|rtf)$/.test(n)||/^text\//.test(t))return{text:decodeText(await file.arrayBuffer()).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),kind:'نص'};
   if(/\.(doc|ppt)$/.test(n))return{err:'صيغة Word أو PowerPoint القديمة لا تُقرأ هنا؛ احفظ الملف بصيغة docx أو pptx أو PDF.'};
   return{err:'هذه الصيغة لا تُقرأ تلقائياً.'};
@@ -2124,6 +2124,7 @@ function cleanVal(fd,v,el){
  if(t==='date')return normDate(v)||null;
  if(t==='number'){v=AR(v).replace(/[^\d.\-]/g,'');return v||null}
  if(k==='link')return safeLink(v)||null;
+ if(t==='select'&&typeof AXOLD!=='undefined'&&AXOLD[v])v=AXOLD[v];
  if(t==='select'){const opts=el&&el.tagName==='SELECT'?[...el.options].map(x=>[x.value,x.text]):(o||[]).map(x=>[x,x]);const hit=opts.find(([a,b])=>a&&(NORM(a)===NORM(v)||NORM(b)===NORM(v)))||opts.find(([a,b])=>a&&(NORM(b).includes(NORM(v))||NORM(v).includes(NORM(b))));return hit?hit[0]:null}
  return v.slice(0,2000);
 }
@@ -2172,7 +2173,7 @@ function kvParse(text,fields){
   cs.forEach((c,i)=>{if(c!==':'||!i)return;const lab=cs[i-1];if(lab===':')return;let val=cs[i+1]&&cs[i+1]!==':'&&cs[i+2]!==':'?cs[i+1]:'';pairs.push({li,lab,n:NORM(lab),val});found=true});
   if(!found&&cs.length===1&&cs[0].length<=70)heads.push({li,n:NORM(cs[0]),t:cs[0]});
  });
- const synOf=fd=>fd[2]==='level'?[]:[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim()].filter((x,i,a)=>x&&a.indexOf(x)===i).map(NORM);
+ const synOf=fd=>fd[2]==='level'?[]:[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim()].filter(Boolean).map(NORM).filter((x,i,a)=>a.indexOf(x)===i);
  const labMatch=(n,s)=>n===s||(s.length>=6&&(n.startsWith(s)||n.endsWith(s)));
  const stopN=KV_STOP.map(NORM);
  const isHead=n=>fields.some(fd=>synOf(fd).includes(n))||stopN.includes(n)||Object.values(SYN).flat().map(NORM).includes(n);
@@ -2195,7 +2196,7 @@ function kvParse(text,fields){
    if(fd[2]==='level')continue;
    if(fd[2]==='area'){
     const parts=[];
-    for(const s of S){const h=H.find(h=>h.n===s);if(!h)continue;
+    const seenH=new Set();for(const s of S){const h=H.find(h=>h.n===s);if(!h||seenH.has(h.li))continue;seenH.add(h.li);
      const nextH=H.filter(x=>x.li>h.li&&isHead(x.n)).map(x=>x.li).concat(P.filter(p=>p.li>h.li).map(p=>p.li),[b]).reduce((m,x)=>Math.min(m,x),1e9);
      const body=lines.slice(h.li+1,nextH).map(cs=>cs.join(' ')).join('\n').replace(/^\s*[•\-–·]\s*/gm,'• ').trim();
      if(body)parts.push(S.length>1&&H.filter(x=>S.includes(x.n)).length>1?`${h.t}:\n${body}`:body)}
@@ -2213,13 +2214,72 @@ function kvParse(text,fields){
  return recs;
 }
 /*KVPARSE-END*/
+/* ---------- قراءة الجداول: صف عناوين أعمدة ثم صفوف بيانات (Excel وWord وPDF) ---------- */
+Object.assign(SYN,{
+ axis:['المجال','المجال الإشرافي','المجال الاشرافي','المحور','مجال التقويم'],
+ act:['الفعاليات والأنشطة','الفعاليات والانشطة','الفعاليات','الأنشطة','الأنشطة والفعاليات','النشاط','الإجراءات','البرامج والأنشطة','الإجراء'],
+ from:['من','من تاريخ','بداية التنفيذ','تاريخ البدء','تاريخ البداية','فترة التنفيذ من'],
+ to:['إلى','الى','حتى','إلى تاريخ','نهاية التنفيذ','تاريخ الانتهاء','تاريخ النهاية','فترة التنفيذ إلى'],
+ how:['آلية التنفيذ','الية التنفيذ','الآلية','طريقة التنفيذ','أساليب التنفيذ','آليات التنفيذ','الوسائل'],
+ goals:['الأهداف','الاهداف','الهدف','الأهداف المتوقعة','النتائج المتوقعة'],
+ supnote:['ملاحظات المشرف','ملاحظات المشرف التربوي','رأي المشرف','توصيات المشرف']
+});
+const PERIOD_N=['فتره التنفيذ','مده التنفيذ','زمن التنفيذ','الفتره الزمنيه','موعد التنفيذ','الفتره'].map(NORM);
+function tblSyn(fd){return[...(SYN[fd[0]]||[]),fd[1],fd[1].replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim(),fd[1].split(/[:：]/).pop().trim()].filter((x,i,a)=>x&&a.indexOf(x)===i).map(NORM)}
+/* best field for a header cell: exact (long) > starts/ends with > contains */
+function tblMatch(cell,fields,used){
+ const n=NORM(String(cell||'')).replace(/[:：*()\[\]]/g,'').trim();if(!n||n.length>60||/\d{3,}/.test(n))return null;
+ let best=null,sc=0;
+ for(const fd of fields){if(used&&used.has(fd[0])||fd[2]==='level')continue;
+  for(const s of tblSyn(fd)){if(!s)continue;let v=0;
+   if(n===s)v=100+s.length;else if(s.length>=3&&(n.startsWith(s+' ')||n.endsWith(' '+s)))v=60+s.length;else if(s.length>=4&&n.includes(s))v=40+s.length;else if(n.length>=5&&s.includes(n))v=30+n.length;
+   if(v>sc){sc=v;best=fd}}}
+ return best;
+}
+function tblDates(v){return(AR(String(v)).match(/\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}/g)||[]).map(normDate).filter(Boolean)}
+function tableParse(tables,fields){
+ const out=[];
+ for(const T of tables||[]){
+  const rows=(T||[]).map(r=>(r||[]).map(c=>c==null?'':c instanceof Date?ymd(c):String(c).trim()));
+  for(let h=0;h<rows.length;h++){
+   const used=new Set(),map={};let period=-1;
+   rows[h].forEach((c,i)=>{const fd=tblMatch(c,fields,used);if(fd){map[i]=fd;used.add(fd[0])}else if(PERIOD_N.some(p=>NORM(c).startsWith(p)))period=i});
+   const hm=Object.keys(map).length+(period>-1?1:0);if(hm<2||hm<rows[h].filter(c=>c).length*.6)continue;
+   let start=h+1;
+   /* sub-header row (e.g. «من | إلى» under «فترة التنفيذ») */
+   const sub=rows[h+1]||[];let subHit=0;
+   sub.forEach((c,i)=>{if(!c)return;const fd=tblMatch(c,fields,new Set(Object.values(map).filter((f,j)=>+Object.keys(map)[j]!==i).map(f=>f[0])));if(fd&&!map[i]&&!Object.values(map).includes(fd)){map[i]=fd;subHit++}});
+   if(subHit&&sub.filter(c=>c).length<=subHit+1)start=h+2;else if(subHit){/* not a real sub-header */Object.keys(map).forEach(i=>{if(!rows[h][i])delete map[i]})}
+   const dateF=fields.filter(fd=>fd[2]==='date');
+   const carry={};let end=rows.length;
+   for(let r=start;r<rows.length;r++){
+    const row=rows[r];if(!row.some(c=>c))continue;
+    let hdr=0;row.forEach(c=>{if(tblMatch(c,fields))hdr++});
+    if(hdr>=Math.max(2,Object.keys(map).length-1)&&row.every(c=>!c||tblMatch(c,fields)||PERIOD_N.includes(NORM(c)))){end=r;break}
+    const rec={};let own=0;
+    for(const[i,fd]of Object.entries(map)){const v=row[i];if(v){rec[fd[0]]=v;own++}}
+    if(period>-1&&row[period]){const d=tblDates(row[period]);if(dateF[0]&&d[0]&&!rec[dateF[0][0]])rec[dateF[0][0]]=d[0];if(dateF[1]&&d[1]&&!rec[dateF[1][0]])rec[dateF[1][0]]=d[1];if(!d.length){const nf=fields.find(f=>f[0]==='notes');if(nf)rec.notes=[rec.notes,'فترة التنفيذ: '+row[period]].filter(Boolean).join('\n')}own++}
+    for(const fd of dateF){if(rec[fd[0]]){const d=tblDates(rec[fd[0]]);if(d.length>1&&dateF.length>1){rec[dateF[0][0]]=d[0];rec[dateF[1][0]]=d[1]}}}
+    if(!own)continue;
+    /* merged cells (e.g. the domain spans several rows): carry the last value of select/teacher columns */
+    for(const fd of Object.values(map)){if((fd[2]==='select'||fd[2]==='teacher')){if(rec[fd[0]])carry[fd[0]]=rec[fd[0]];else if(carry[fd[0]])rec[fd[0]]=carry[fd[0]]}}
+    const keys=Object.keys(rec).filter(k=>!carry[k]||rec[k]!==carry[k]);if(!keys.length)continue;
+    out.push(rec);
+   }
+   h=end-1;
+  }
+ }
+ return out;
+}
+function textTables(text){return[String(text||'').split('\n').filter(l=>l.includes('|')).map(l=>l.split('|').map(c=>c.trim()))]}
+
 
 function localExtract(text,fields){
  {const R=kvParse(text,fields);if(R.length&&R.some(r=>Object.keys(r).length>=2))return{records:R}}
  const T=AR(text.normalize('NFKC')),rec={};
  for(const fd of fields){const[k,l,t]=fd;const labs=[l,l.replace(/\(.*?\)|\/ة|\/ى|%/g,'').trim(),l.split(/[\/(]/)[0].trim()].filter((x,i,a)=>x&&a.indexOf(x)===i);
   for(const lab of labs){const m=new RegExp('(?:^|[\\n|])\\s*(?:[اإ]سم\\s*)?'+fuzzyRe(lab)+'\\s*[:：\\-–]?\\s*[:：]?\\s*([^\\n|]{1,160})').exec(T);if(m&&m[1].trim()){rec[k]=m[1].trim();break}}
-  if(!rec[k]&&t==='date'){const m=/\b(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})\b/.exec(T);if(m)rec[k]=m[1]}}
+  if(!rec[k]&&t==='date'&&fields.filter(f=>f[2]==='date').length===1){const m=/\b(\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4})\b/.exec(T);if(m)rec[k]=m[1]}}
  return{records:[rec]};
 }
 function aifMsg(h){const m=($('#ov').classList.contains('on')&&$('#sheet #aiFillMsg'))||$('#aiFillMsg');if(m)m.innerHTML=h}
@@ -2229,8 +2289,8 @@ async function aiFill(files,auto){
  if(!files.length){if(!auto)toast('أرفق ملفاً أولاً');return}
  const btn=$('[data-act=aifill]');if(btn)btn.disabled=true;
  aifMsg('جارٍ قراءة '+(files.length>1?files.length+' ملفات':'«'+esc(files[0].name)+'»')+'…');
- let text='',images=[],errs=[];const kinds=[];
- for(const f of files.slice(0,6)){const r=await readAny(f);if(r.err){errs.push(f.name+': '+r.err);continue}kinds.push(r.kind);if(r.text)text+=`\n\n===== الملف «${f.name}» (${r.kind}) =====\n`+r.text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');if(r.images)images.push(...r.images)}
+ let text='',images=[],errs=[];const kinds=[],tables=[];
+ for(const f of files.slice(0,6)){const r=await readAny(f);if(r.err){errs.push(f.name+': '+r.err);continue}kinds.push(r.kind);if(r.text)text+=`\n\n===== الملف «${f.name}» (${r.kind}) =====\n`+r.text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n');if(r.images)images.push(...r.images);if(r.tables)tables.push(...r.tables);else if(r.text)tables.push(...textTables(r.text))}
  const localR=kvParse(text,C.fields),bigLocal=text.length>90000&&localR.length>=2;
  text=text.slice(0,90000);
  if(!text.trim()&&!images.length){aifMsg(`<span style="color:var(--bad)">${esc(errs[0]||'لم أجد محتوى يمكن قراءته.')}</span>`);if(btn)btn.disabled=false;return}
@@ -2247,7 +2307,9 @@ async function aiFill(files,auto){
  }
  if(!out){let ocr=false;if(!text.trim()&&images.length&&ocrOn()){try{text=await ocrImages(images,m=>aifMsg(ocrLbl(m)));ocr=true}catch(e){}}
   if(!text.trim()){aifMsg('<span style="color:var(--bad)">لم أستطع قراءة نص الصورة. لقراءة الصور والملفات الممسوحة بدقة فعّل الذكاء الاصطناعي من «الإعدادات ← الذكاء الاصطناعي وقراءة الملفات» بإضافة مفتاح Gemini أو Claude.</span>');if(btn)btn.disabled=false;return}
-  out=localExtract(text,C.fields);mode=ocr?'ocr':'local'}
+  out=localExtract(text,C.fields);mode=ocr?'ocr':'local';
+  const TR=tableParse(tables.length?tables:textTables(text),C.fields);const filled=R=>R.reduce((m,r)=>m+Object.keys(r).length,0);const LR=(out&&out.records)||[];if(TR.length&&(filled(TR)>filled(LR)||TR.length>LR.length&&filled(TR)>=filled(LR))){out={records:TR};mode=ocr?'ocr':'table'}}
+ if(mode==='ai'){const R0=(Array.isArray(out)?out:Array.isArray(out&&out.records)?out.records:[out]).filter(r=>r&&typeof r==='object');const TR=tableParse(tables.length?tables:textTables(text),C.fields);const fl=R=>R.reduce((m,r)=>m+Object.keys(r).filter(k=>r[k]!=null&&r[k]!=='').length,0);if(TR.length&&fl(TR)>fl(R0)){out={records:TR};mode='table'}}
  const recs=(Array.isArray(out)?out:Array.isArray(out&&out.records)?out.records:[out]).filter(r=>r&&typeof r==='object');
  if(!$('#'+C.f.id)){if(btn)btn.disabled=false;return}
  const over=!!st.meta.aiOverwrite,prev={};let n=0;
@@ -2256,7 +2318,7 @@ async function aiFill(files,auto){
  if(C.kind==='lead')C.f.querySelectorAll('.filled').forEach(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
  const extra=C.kind==='lead'?[]:recs.slice(1).map(r=>{const o={};C.fields.forEach(fd=>{const v=cleanVal(fd,r[fd[0]],null);if(v!=null)o[fd[0]]=v});return o}).filter(o=>Object.keys(o).length);
  AIF={C,prev,extra};
- const src=mode==='ai'?'بالذكاء الاصطناعي':mode==='ocr'?'بقراءة نص الصورة على الجهاز (راجع الحقول)':bigLocal?'قراءة محلية للاستمارات (الملف كبير؛ قُرئ كاملاً)':SAMPLE?'قراءة محلية':'قراءة محلية (فعّل الذكاء الاصطناعي من الإعدادات للدقة)';
+ const src=mode==='ai'?'بالذكاء الاصطناعي':mode==='ocr'?'بقراءة نص الصورة على الجهاز (راجع الحقول)':mode==='table'?`قراءة جدول الملف (${recs.length} ${recs.length===1?'صف':'صفوف'})${SAMPLE?'':' · للملفات غير المنتظمة فعّل الذكاء الاصطناعي من الإعدادات'}`:bigLocal?'قراءة محلية للاستمارات (الملف كبير؛ قُرئ كاملاً)':SAMPLE?'قراءة محلية':'قراءة محلية (فعّل الذكاء الاصطناعي من الإعدادات للدقة)';
  aifMsg(`${n?`✓ عُبّئ ${n===1?'حقل واحد':n===2?'حقلان':n+(n<=10?' حقول':' حقلاً')} من الملف، وتُجوهلت بقية البيانات`:'لم أجد في الملف بيانات جديدة لهذا النموذج'} · <small>${esc(src)}</small>${errs.length?`<br><span style="color:var(--bad)">${esc(errs.join(' · '))}</span>`:''}${extra.length?`<br><button type="button" class="btn sm" data-act="aiextra" style="margin-top:6px">${extra.length===1?'إضافة سجل آخر وجدته في الملف':extra.length===2?'إضافة سجلين آخرين وجدتهما في الملف':`إضافة ${extra.length} سجلات أخرى وجدتها في الملف`}</button>`:''}${n?` <button type="button" class="btn sm" data-act="aiundo" style="margin-top:6px">تراجع</button>`:''}`);
  if(btn)btn.disabled=false;
 }
@@ -3438,8 +3500,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-9';
+const APP_VER='2026.12.19-10';
 const CHANGES=[
+ ['2026.12.19-10','قراءة الملفات',['قراءة جداول Excel وWord وPDF عموداً عموداً حسب عناوين الأعمدة، فتُعبّأ كل الحقول ويُضاف كل صف كسجل','دعم الخلايا المدموجة (مثل المجال الممتد لعدة صفوف) وفترة التنفيذ «من / إلى»','عدم تكرار التاريخ نفسه في حقلي «من» و«إلى»، وعدم تكرار الفقرة في الحقل']],
  ['2026.12.19-9','خطة المادة',['المجالات الخمسة الجديدة: الإنجاز الدراسي، التدريس والتقويم، القيادة والإدارة والحوكمة، النمو الشخصي، مناخ المدرسة وبيئة التعلم','قالب الخطة: الفعاليات والأنشطة، فترة التنفيذ من وإلى، آلية التنفيذ، الأهداف، ملاحظات، ملاحظات المشرف']],
  ['2026.12.19-8','تنظيم التبويبات',['سبعة تبويبات رئيسية مرتبة منطقياً (الرئيسية، السجل، الأعمال، المتابعة الإشرافية، التقارير والإنجاز، الأدوات، الإعدادات) وتحت كل منها تبويبات فرعية','إزالة الأقسام والروابط المكررة']],
  ['2026.12.19-7','الأرشيف الأكاديمي',['شريط السنة والفصل أعلى البرنامج وقائمة السنوات والفصول','صفحة «الأرشيف الأكاديمي» بحالة كل فصل وتواريخه وعدد سجلاته وملخص PDF وExcel للفصل والسنة وسجل عمليات الأرشفة','الفصل الأول من سبتمبر إلى يناير والثاني من فبراير إلى يوليو']],
