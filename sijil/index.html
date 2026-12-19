@@ -967,10 +967,10 @@ function vImport(){
  const T=IMPT[imp.type];
  let h=`<div class="sec-h"><div><h2>الاستيراد من البوابة التعليمية</h2><small class="muted">ملفات Excel أو CSV أو PDF المصدّرة من البوابة</small></div></div>
  <div class="card"><div class="imp-types">${Object.entries(IMPT).map(([k,v])=>`<button data-act="itype" data-k="${k}" class="${k===imp.type?'on':''}"><b>${esc(v.t)}</b><small>${esc(v.d)}</small></button>`).join('')}</div>
- <label class="drop" id="drop"><input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.csv,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf">${imp.file?'الملف: <b>'+esc(imp.file)+'</b> — اضغط لاختيار ملف آخر':'اضغط لاختيار ملف، أو اسحبه وأفلته هنا'}</label><p id="impErr" role="alert" style="margin:0 16px 12px;color:var(--bad);font-size:14px">${esc(imp.err||'')}</p></div>`;
+ <label class="drop" id="drop"><input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.csv,.pdf,.docx,.pptx,image/*,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,application/pdf">${imp.file?'الملف: <b>'+esc(imp.file)+'</b> — اضغط لاختيار ملف آخر':'اضغط لاختيار ملف، أو اسحبه وأفلته هنا'}</label><p id="impErr" role="alert" style="margin:0 16px 12px;color:var(--bad);font-size:14px">${esc(imp.err||'')}</p></div>`;
  if(imp.rows){
   if(!imp.rows.length)return h+`<div class="card empty">لم أجد صفوف بيانات في الملف.</div>`;
-  h+=`<div class="sec-h"><h2>مطابقة الأعمدة</h2><small class="muted">${imp.rows.length} صفاً</small></div>
+  h+=`<div class="sec-h"><h2>${imp.form?'البيانات المقروءة من الاستمارة':'مطابقة الأعمدة'}</h2><small class="muted">${imp.form?(imp.rows.length===1?'زيارة واحدة':imp.rows.length+' سجلات')+' · عدّل أي حقل قبل الاعتماد':imp.rows.length+' صفاً'}</small></div>
   <div class="card form">${T.f.map(([k,l,req])=>`<label>${esc(l)}${req?' *':''}<select data-map="${k}"><option value="-1">— لا يوجد —</option>${imp.head.map((c,i)=>`<option value="${i}" ${imp.map[k]===i?'selected':''}>${esc(c||('عمود '+(i+1)))}</option>`).join('')}</select></label>`).join('')}</div>
   <div class="sec-h"><h2>معاينة</h2></div>
   <div class="card scroll"><table class="grid stack"><thead><tr>${T.f.filter(f=>imp.map[f[0]]>=0).map(f=>`<th>${esc(f[1])}</th>`).join('')}</tr></thead><tbody>${imp.rows.slice(0,5).map(r=>`<tr>${T.f.filter(f=>imp.map[f[0]]>=0).map(f=>`<td>${esc(r[imp.map[f[0]]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1042,7 +1042,30 @@ async function readFile(file){
  imp.head=all[bi]||[];imp.rows=all.slice(bi+1).filter(r=>r.some(c=>c!==''));imp.file=name;autoMap();render();
  if(!imp.rows.length)toast(FERR.empty);
 }
-async function readFileUI(f){imp.err='';try{await readFile(f)}catch(e){const m=ferr(e);imp.err=m;imp.file=f.name||'';toast(m);if((location.hash||'')==='#import')render();else{const d=$('#impErr');if(d)d.textContent=m}}}
+/* ملف استمارة (لا جدول): قراءة «العنوان: القيمة» والفقرات، ثم الذكاء الاصطناعي إن وُجد */
+async function impForm(file){
+ const T=IMPT[imp.type];const fields=imp.type==='visits'?SM.visits.cols:T.f.map(f=>[f[0],f[1],'text']);
+ const r=await readAny(file);if(r.err&&!r.text&&!r.images)return false;
+ let text=r.text||'',recs=[];
+ const fl=R=>R.reduce((m,x)=>m+Object.keys(x).length,0);
+ if(text.trim()){const K=kvParse(text,fields).filter(x=>Object.keys(x).length>=2);const TB=tableParse(r.tables||textTables(text),fields);recs=fl(TB)>fl(K)?TB:K}
+ if((!recs.length||fl(recs)<4)&&SAMPLE){try{
+  toast('جارٍ قراءة الملف بالذكاء الاصطناعي…');
+  let images=r.images||[];let lim=null;try{lim=await SAMPLE.limits()}catch(e){}if(!(lim&&lim.images))images=[];else images=images.slice(0,lim.images.maxCount||4);
+  if(text.trim()||images.length){
+   const spec=fields.map(([k,l,t,o])=>`- ${k}: ${l}${t==='date'?' (YYYY-MM-DD)':t==='level'?' (رقم 1-5: 1 متميز، 2 جيد، 3 ملائم، 4 غير ملائم، 5 يحتاج إلى تدخل)':t==='select'&&o?' (إحدى: '+o.join(' | ')+')':''}`).join('\n');
+   const out=await SAMPLE.json(`استخرج من الملف التالي سجلات «${T.t}» للحقول:\n${spec}\nلا تخترع؛ احذف الحقل غير الموجود. إذا احتوى الملف عدة استمارات فأعد كلاً منها سجلاً. أعد JSON فقط: {"records":[{...}]}${text.trim()?'\n\nالمحتوى:\n'+text.slice(0,90000):''}`,images.length?{images}:{});
+   const R=(out&&out.records||[]).filter(x=>x&&typeof x==='object');if(fl(R)>fl(recs))recs=R}
+ }catch(e){}}
+ if(!recs.length&&r.images&&!text.trim()&&ocrOn()){try{text=await ocrImages(r.images,()=>{});recs=kvParse(text,fields).filter(x=>Object.keys(x).length>=2)}catch(e){}}
+ if(!recs.length)return false;
+ const keys=T.f.map(f=>f[0]);
+ imp.head=T.f.map(f=>f[1]);imp.rows=recs.map(x=>keys.map(k=>{const fd=fields.find(f=>f[0]===k);let v=x[k];if(v==null)return'';if(fd&&fd[2]==='level'){const c=cleanVal(fd,v,null);return c==null?'':c}return String(v)}));
+ imp.map=Object.fromEntries(keys.map((k,i)=>[k,i]));imp.file=file.name||'';imp.form=1;render();
+ toast(`قُرئ ${recs.length===1?'سجل واحد':recs.length+' سجلات'} من الاستمارة؛ راجع المعاينة ثم اعتمد`);
+ return true;
+}
+async function readFileUI(f){imp.err='';imp.form=0;try{await readFile(f);if(imp.rows&&(Object.values(imp.map).filter(i=>i>=0).length<2||imp.rows.length<=3)&&await impForm(f))return}catch(e){if(await impForm(f).catch(()=>false))return;const m=ferr(e);imp.err=m;imp.file=f.name||'';toast(m);if((location.hash||'')==='#import')render();else{const d=$('#impErr');if(d)d.textContent=m}}}
 function autoMap(){
  const T=IMPT[imp.type];const sc=[];
  T.f.forEach(f=>imp.head.forEach((h,i)=>{const H=NORM(h);if(!H)return;f[3].forEach(s=>{const S=NORM(s);if(H===S)sc.push([3+S.length/100,f[0],i]);else if(H.includes(S))sc.push([2+S.length/100,f[0],i])})}));
@@ -3500,8 +3523,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-10';
+const APP_VER='2026.12.19-11';
 const CHANGES=[
+ ['2026.12.19-11','الاستيراد من البوابة',['قراءة استمارة الزيارة الإشرافية (PDF أو Word أو صورة) في صفحة الاستيراد وتعبئة كل الحقول تلقائياً، لا ملفات الجداول فقط','قبول ملفات Word والصور في الاستيراد']],
  ['2026.12.19-10','قراءة الملفات',['قراءة جداول Excel وWord وPDF عموداً عموداً حسب عناوين الأعمدة، فتُعبّأ كل الحقول ويُضاف كل صف كسجل','دعم الخلايا المدموجة (مثل المجال الممتد لعدة صفوف) وفترة التنفيذ «من / إلى»','عدم تكرار التاريخ نفسه في حقلي «من» و«إلى»، وعدم تكرار الفقرة في الحقل']],
  ['2026.12.19-9','خطة المادة',['المجالات الخمسة الجديدة: الإنجاز الدراسي، التدريس والتقويم، القيادة والإدارة والحوكمة، النمو الشخصي، مناخ المدرسة وبيئة التعلم','قالب الخطة: الفعاليات والأنشطة، فترة التنفيذ من وإلى، آلية التنفيذ، الأهداف، ملاحظات، ملاحظات المشرف']],
  ['2026.12.19-8','تنظيم التبويبات',['سبعة تبويبات رئيسية مرتبة منطقياً (الرئيسية، السجل، الأعمال، المتابعة الإشرافية، التقارير والإنجاز، الأدوات، الإعدادات) وتحت كل منها تبويبات فرعية','إزالة الأقسام والروابط المكررة']],
