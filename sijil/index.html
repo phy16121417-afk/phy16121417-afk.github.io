@@ -680,7 +680,7 @@ function applyPrefs(){
 function setPref(k,v){PF[k]=v;LS.set('sjl-prefs',JSON.stringify(PF));applyPrefs()}
 applyPrefs();setInterval(()=>{if(PF.mode==='time')applyPrefs()},600000);try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyPrefs())}catch(e){}
 const hidden=id=>(st.meta.hide||[]).includes(id);
-const VIS=()=>SEC.filter(s=>!hidden(s.id));
+const VIS=()=>SEC.filter(s=>!hidden(s.id)&&s.id!=='lvisits');
 const TITLE=()=>(st.meta.title||'').trim()||'سجل المعلم الأول';
 
 /* ---------- status ---------- */
@@ -833,7 +833,7 @@ function vHome(){
 const RGRP=[
  {id:'base',t:'البيانات الأساسية والتنظيم',d:'هوية المعلم الأول والفريق والتشكيلات الصفية',sec:['lead','teachers','classes'],ln:[['ملفات المعلمين','#tlist']]},
  {id:'plan',t:'التخطيط',d:'خطة المادة وخطط الإشراف والتطوير',sec:['plan'],ln:[['خطة جولات التعلم','#t-walkplan'],['خطة المجتمع المهني','#t-plcplan'],['مجال المادة والطلبة','#d-stu']]},
- {id:'sup',t:'الإشراف الفني ومتابعة الأداء',d:'الزيارات وتبادلها ومتابعة أعمال المعلمين وتحضيرهم',sec:['visits','lvisits','exchange','follow'],ln:[['تحليل الزيارات','#van'],['جولات التعلم','#t-walk'],['متابعة التحضير والمهام (نور)','#noor']]},
+ {id:'sup',t:'الإشراف الفني ومتابعة الأداء',d:'الزيارات وتبادلها ومتابعة أعمال المعلمين وتحضيرهم',sec:['visits','exchange','follow'],ln:[['تحليل الزيارات','#van'],['جولات التعلم','#t-walk'],['متابعة التحضير والمهام (نور)','#noor']]},
  {id:'pd',t:'التنمية المهنية',d:'المشاغل والدروس التطبيقية ومجتمعات التعلم',sec:['pd'],ln:[['مجتمعات التعلم المهنية','#t-plc'],['مجال المعلمين','#d-tch']]},
  {id:'stu',t:'تعلّم الطلبة ونتائجهم',d:'تحليل النتائج والخطط العلاجية والإثرائية',sec:['results'],ln:[['الخطط العلاجية','#t-remedial'],['الخطط الإثرائية','#t-enrich'],['تحليل الاختبارات','#t-quizan']]},
  {id:'lead',t:'القيادة والتواصل والشراكة',d:'الاجتماعات والعمل مع الإدارة والمشرف التربوي',sec:['meetings'],ln:[['مجال الإدارة','#d-adm'],['مجال المشرف','#d-sup']]},
@@ -863,11 +863,11 @@ const ATT=['visits','lvisits','docs'];
 const CLIP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
 function vSection(id){
  const s=SM[id];if(!s)return vHome();
- let h=`<div class="sec-h"><div><a href="#record" class="muted" style="font-size:14px;text-decoration:none">→ السجل${eduOrder()&&grpOf(id)>-1?' · المحور '+(AR_ORD[grpOf(id)]||'')+': '+esc(RGRP[grpOf(id)].t):''}</a><h2 style="margin-top:4px">${esc(s.t)}</h2><small class="muted">${esc(subOf(id))}</small></div></div>`;
+ let h=`<div class="sec-h"><div><a href="${id==='lvisits'?'#s-lead':'#record'}" class="muted" style="font-size:14px;text-decoration:none">${id==='lvisits'?'→ بيانات المعلم الأول':'→ السجل'}${id==='lvisits'?'':''}${eduOrder()&&grpOf(id)>-1?' · المحور '+(AR_ORD[grpOf(id)]||'')+': '+esc(RGRP[grpOf(id)].t):''}</a><h2 style="margin-top:4px">${esc(s.t)}</h2><small class="muted">${esc(subOf(id))}</small></div></div>`;
  if(s.form){
   h+=`<div class="card lc" style="margin-bottom:12px"><div class="lch"><label class="ph" title="تغيير الصورة">${PHOTO_OK(st.lead.photo)?`<img src="${st.lead.photo}" alt="الصورة الشخصية">`:`<span>${ICON}</span>`}<input type="file" id="photoIn" accept="image/*" hidden><i aria-hidden="true">✎</i></label><div class="t"><b>الصورة الشخصية</b><span class="muted">تظهر في الرئيسية وفي السجل المطبوع. اضغط الصورة لتغييرها.</span></div>${PHOTO_OK(st.lead.photo)?'<button class="btn sm" data-act="photox">إزالة</button>':''}</div></div>`;
   h+=`<label class="drop vdrop" id="lfdrop"><input type="file" id="lffile"><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>سيرة ذاتية أو بيانات من البوابة: يقرأ البرنامج الملف ويعبّئ بياناتك</small></label><div class="aif" id="aiFill" style="margin:-4px 0 12px"><small id="aiFillMsg" class="muted" aria-live="polite"></small></div>`;
-  return h+`<form class="card form" id="leadForm">${LEADF.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(st.lead[k])}"></label>`).join('')}</form><p class="muted" style="font-size:14px">يُحفظ ما تكتبه مباشرة.</p>`;
+  return h+`<form class="card form" id="leadForm">${LEADF.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(st.lead[k])}"></label>`).join('')}</form><p class="muted" style="font-size:14px">يُحفظ ما تكتبه مباشرة.</p>`+leadVisitsCard();
  }
  const rows=st[id];
  h+=`<div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="add" data-s="${id}">+ إضافة</button>${s.cols?smBtn('sec:'+id,'استيراد ذكي من ملف'):''}${id==='visits'||id==='lvisits'?`<button class="btn" data-act="vxform" data-s="${id}">📊 Excel بشكل الاستمارة</button>`:''}`;
@@ -1142,7 +1142,7 @@ function docBody(){
  ordVIS().forEach(s=>{
   if(firstOf[s.id]){const[gi,g]=firstOf[s.id];h+=`<h2 class="wt">المحور ${AR_ORD[gi]||gi+1}: ${esc(g.t)}</h2>`}
   h+=`<h3>${esc(s.t)}</h3>`;
-  if(s.form){if(PHOTO_OK(st.lead.photo))h+=`<img src="${st.lead.photo}" alt="" style="float:left;width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #c9d6d9;margin:0 0 6px 10px">`;h+=`<table class="kv" style="${PHOTO_OK(st.lead.photo)?'width:calc(100% - 110px)':''}"><tbody>${LEADF.map(([k,l])=>`<tr><th>${esc(l)}</th><td>${esc(st.lead[k])}</td></tr>`).join('')}</tbody></table>`;return}
+  if(s.form){if(PHOTO_OK(st.lead.photo))h+=`<img src="${st.lead.photo}" alt="" style="float:left;width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #c9d6d9;margin:0 0 6px 10px">`;h+=`<table class="kv" style="${PHOTO_OK(st.lead.photo)?'width:calc(100% - 110px)':''}"><tbody>${LEADF.map(([k,l])=>`<tr><th>${esc(l)}</th><td>${esc(st.lead[k])}</td></tr>`).join('')}</tbody></table>`;if(st.lvisits&&st.lvisits.length){const L=[...st.lvisits].sort((a,b)=>(normDate(a.date)||'').localeCompare(normDate(b.date)||''));h+=`<h4 style="clear:both">زياراتي الإشرافية</h4>`+tbl([['date','تاريخ الزيارة'],['vno','رقم الزيارة'],['visitor','اسم الزائر'],['vjob','الوظيفة'],['__a','متوسط المستوى']],L.map(r=>({...r,date:normDate(r.date)||r.date,__a:lvAvg(r)?lvAvg(r).toFixed(2):''})))+L.map(leadVisitForm).join('')}return}
   if(s.id==='classes'){
    if(!st.classes.length){h+='<p class="none">لا توجد بيانات.</p>';return}
    h+=`<table><thead><tr><th>الصف</th><th>عدد الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${st.classes.map(c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.sections)}</td><td>${esc(c.students)}</td></tr>`).join('')}<tr><th>المجموع</th><th>${sum(st.classes,'sections')}</th><th>${sum(st.classes,'students')}</th></tr></tbody></table>`;
@@ -3544,8 +3544,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-14';
+const APP_VER='2026.12.19-15';
 const CHANGES=[
+ ['2026.12.19-15','زياراتي الإشرافية',['زيارات المدير والمشرف للمعلم الأول صارت داخل «بيانات المعلم الأول» باسم «زياراتي الإشرافية»: إضافة، قراءة الاستمارة من ملف، طباعة، Excel بشكل الاستمارة، ومتوسط المستوى','تُطبع مع بيانات المعلم الأول في السجل (جدول ملخص ثم الاستمارات)']],
  ['2026.12.19-14','زيارات المعلم الأول',['قسم جديد «زيارات المشرف ومدير المدرسة للمعلم الأول» بنفس استمارة البوابة: 15 بنداً، اسم الزائر ووظيفته، جوانب الإجادة والتطوير والدعم والتوصيات','قراءة ملف الاستمارة من البوابة (PDF) وتعبئة كل حقوله، وكل استمارة في الملف زيارة مستقلة؛ وإذا رُفع في قسم زيارات المعلمين يُنقل تلقائياً إلى القسم الصحيح','تصدير Excel بشكل الاستمارة (كل زيارة في ورقة بحدود وتنسيق) لقسمي الزيارات','تصحيح الحروف المفقودة من تصدير البوابة في الاستمارات']],
  ['2026.12.19-13','خطة المادة',['دمج البنود المتشابهة (الهدف نفسه في المجال نفسه) في بند واحد تُجمع فيه الفعاليات، مع التراجع','ترتيب الخطة حسب المجالات الخمسة ثم تاريخ البدء','طباعة وPDF للخطة بنموذج البوابة: المجال الإشرافي، الأساليب والأنشطة، فترة التنفيذ (من/الى)، آلية التنفيذ، الأهداف، ملاحظات، ملاحظات مشرف، مع التوقيعين','قراءة ملف «خطة مادة / مجال» المصدّر من البوابة كاملاً: العناوين متعددة الصفوف والخلايا المدموجة وتكرار العناوين في كل صفحة والنصوص المنقسمة بين الصفحات','تصحيح الحروف المفقودة من تصدير البوابة (خلل ← خلال، السلمة ← السلامة…)']],
  ['2026.12.19-12','الاستيراد الذكي',['زر «استيراد ذكي من أي ملف» في صفحة السجل وفي كل قسم وقالب: يحدد القسم المناسب تلقائياً ويعبّئ كل الحقول، مع معاينة واختيار قبل الإضافة','قبول أي نوع ملف في كل مناطق رفع الملفات','يعمل بالذكاء الاصطناعي عند تفعيله، وبالقراءة المحلية للجداول والاستمارات دونه']],
@@ -4595,6 +4596,15 @@ function leadVisitForm(r){
  <table class="vs"><tr><td>اسم الزائر : ${v('visitor')}</td><td>الوظيفة : ${v('vjob')}</td></tr><tr><td>توقيع المعلم :</td><td>توقيع مدير المدرسة :</td></tr></table>
  </section>`;
 }
+function lvAvg(r){const v=LITEMS.map((x,k)=>+r['l'+(k+1)]).filter(Boolean);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):0}
+function leadVisitsCard(){
+ const L=(st.lvisits||[]).map((r,i)=>[r,i]).sort((a,b)=>(normDate(a[0].date)||'').localeCompare(normDate(b[0].date)||''));
+ const all=L.flatMap(([r])=>LITEMS.map((x,k)=>+r['l'+(k+1)]).filter(Boolean)),av=all.length?all.reduce((a,b)=>a+b,0)/all.length:0;
+ const lvl=a=>a?`${a.toFixed(2)} (${LV5[Math.min(4,Math.max(0,Math.round(a)-1))]})`:'—';
+ return`<div class="sec-h" style="margin-top:18px"><div><h2>زياراتي الإشرافية</h2><small class="muted">زيارات مدير المدرسة والمشرف للمعلم الأول بنفس استمارة البوابة (15 بنداً)${L.length?` · ${L.length===1?'زيارة واحدة':L.length===2?'زيارتان':L.length+' زيارات'} · متوسط المستوى ${lvl(av)}`:''}</small></div></div>
+ <div class="row" style="margin-bottom:10px"><button class="btn pri" data-act="add" data-s="lvisits">+ إضافة زيارة</button>${smBtn('sec:lvisits','قراءة استمارة من ملف')}${L.length?'<button class="btn" data-act="vxform" data-s="lvisits">📊 Excel بشكل الاستمارة</button><button class="btn" data-act="lvprintall">🖨️ طباعة الاستمارات</button>':''}</div>
+ ${L.length?`<div class="card list">${L.map(([r,i])=>{const a=lvAvg(r);return`<div class="item" style="gap:8px;flex-wrap:wrap"><span class="t" style="flex:1 1 200px"><b>زيارة ${esc(r.vno||'')} · ${esc((normDate(r.date)||r.date||'').split('-').reverse().join('/'))}</b><small>${esc([r.visitor,r.vjob].filter(Boolean).join(' — ')||'—')} · المستوى ${lvl(a)}</small></span><span style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm" style="flex:0 0 auto;min-width:40px" data-act="lvprint" data-i="${i}" aria-label="طباعة">🖨️</button><button class="btn sm" style="flex:0 0 auto;min-width:40px" data-act="vxform" data-s="lvisits" data-i="${i}" aria-label="Excel">📊</button><button class="btn sm" style="flex:0 0 auto;min-width:40px" data-act="edit" data-s="lvisits" data-i="${i}" aria-label="تعديل">✎</button><button class="btn sm" style="flex:0 0 auto;min-width:40px" data-act="del" data-s="lvisits" data-i="${i}" aria-label="حذف">✕</button></span></div>`}).join('')}</div>`:`<div class="card empty">لا توجد زيارات بعد. ارفع ملف الاستمارة من البوابة (PDF) بزر «قراءة استمارة من ملف» فتُعبّأ تلقائياً.</div>`}`;
+}
 /* مولّد xlsx صغير بتنسيقات (حدود، تعبئة، خط عريض، التفاف، دمج، اتجاه من اليمين) دون مكتبات خارجية سوى JSZip */
 async function xlsxStyled(sheets,fname){
  await needZip();const z=new JSZip();const xe=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
@@ -4794,7 +4804,7 @@ function smAdd(){
   else{st.library=st.library||[];L.forEach(o=>{if(o.dom){const d=DOMS.find(x=>x.t===o.dom||x.id===o.dom);o.dom=d?d.id:''}st.library.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),...o})})}}
  if(!n){toast('لم تحدد أي سجل');return}
  save();close();toast(`✓ أُضيف ${n===1?'سجل واحد':n===2?'سجلان':n+' سجلات'} إلى: ${where.join('، ')}`);
- const g=SMI.groups.find(x=>x.on.some(Boolean));SMI=null;if(g)location.hash=g.target.startsWith('sec:')?'#s-'+g.target.slice(4):g.target.startsWith('work:')?'#t-'+g.target.slice(5):'#library';render();
+ const g=SMI.groups.find(x=>x.on.some(Boolean));SMI=null;if(g)location.hash=g.target==='sec:lvisits'?'#s-lead':g.target.startsWith('sec:')?'#s-'+g.target.slice(4):g.target.startsWith('work:')?'#t-'+g.target.slice(5):'#library';render();
 }
 function smForm(gi){
  const g=SMI&&SMI.groups[gi];if(!g)return;const files=SMI.D.files,r=g.records[0];SMI=null;close();
@@ -4870,6 +4880,8 @@ document.addEventListener('click',e=>{
  else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='vmerge')mergeDupVisits();
  else if(a==='planmerge')planMerge();
+ else if(a==='lvprint'){const r=st.lvisits[i];if(r)cmPrint(leadVisitForm(r))}
+ else if(a==='lvprintall'){const L=[...(st.lvisits||[])].sort((x,y)=>(normDate(x.date)||'').localeCompare(normDate(y.date)||''));if(L.length)cmPrint(L.map(leadVisitForm).join(''))}
  else if(a==='vxform')visitsXlsx(b.dataset.s,b.dataset.i===undefined||b.dataset.i===''?null:+b.dataset.i);
  else if(a==='planundo')planUndo();
  else if(a==='planfix')planFixText();
