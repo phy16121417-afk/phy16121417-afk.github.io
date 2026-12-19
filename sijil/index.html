@@ -3547,8 +3547,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-26';
+const APP_VER='2026.12.19-27';
 const CHANGES=[
+ ['2026.12.19-27','مزودو الذكاء الاصطناعي',['إضافة ChatGPT (OpenAI API) بنماذج GPT-6.2 وGPT-5.6 أو أي نموذج تكتبه','إضافة Microsoft Copilot عبر Azure OpenAI (العنوان + المفتاح + اسم النشر)','يعمل المزوّد المختار في كل قراءات الملفات والتوليد والمراجعة والمساعد']],
  ['2026.12.19-26','مراجعة الاختبار القصير',['التعرف على بدائل الاختيار من متعدد المكتوبة بمربعات صغيرة أو دوائر صغيرة (☐ ○ □ ◯ ● ( ) [ ]) ورموز Wingdings في Word وPDF']],
  ['2026.12.19-25','مراجعة الاختبار القصير',['تصنيف المفردات بقاعدة ثابتة: 4 بدائل فأكثر = اختيار من متعدد، 1–2 درجة = قصيرة، 3–10 درجات = طويلة (يُطبَّق محلياً وعلى نتيجة الذكاء الاصطناعي)','التعرف على صيغ الدرجات والبدائل والترقيم المختلفة، وكل فرع له درجة مفردة مستقلة','إصلاح نص ملفات PDF (يف ← في، املوضحة ← الموضحة…) قبل المراجعة','المراجعة العلمية واللغوية التوليدية دون مفتاح: نسخ طلب المراجعة لأي محادثة ذكاء اصطناعي ولصق الرد لإدراجه في الجداول والتغذية الراجعة']],
  ['2026.12.19-24','مراجعة الاختبار القصير',['جدول مواصفات الاختبار: عدد المفردات، والاختيار من متعدد والقصيرة والطويلة بأعدادها ودرجاتها، والمفردات التي تستخدم رسوماً وأشكالاً','مستويات الصعوبة وأهداف التقويم بالنسب والدرجات: المعرفة/التطبيق/الاستدلال للصفين 9–10، وAO1/AO2 للصفين 11–12، مع مقارنتها بالنسب المستهدفة','مراجعة لغوية بالذكاء الاصطناعي لكل مفردة وبديل مع الصيغة الصحيحة، مدموجة مع الفحص المحلي']],
@@ -3957,8 +3958,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('
 /* ===== محرك الذكاء الاصطناعي داخل البرنامج (خارج Claude) ===== */
 const AIP0={prov:'gemini',key:'',model:'',ocr:'on'};
 const AIP=()=>{try{return{...AIP0,...JSON.parse(LS.get('sjl-ai')||'{}')}}catch(e){return{...AIP0}}};
-const AIM={gemini:['gemini-3.7-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],claude:['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5']};
-const AIPN={gemini:'Google Gemini',claude:'Claude API (Anthropic)',none:'بدون'};
+const AIM={gemini:['gemini-3.7-flash','gemini-3.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash'],claude:['claude-sonnet-5-5','claude-haiku-5-5','claude-opus-5-5'],openai:['gpt-6.2-sol','gpt-6.2-astra','gpt-5.6-sol','chat-latest'],copilot:['gpt-6.2-sol','gpt-5.6-sol']};
+const AIPN={gemini:'Google Gemini',claude:'Claude API (Anthropic)',openai:'ChatGPT (OpenAI API)',copilot:'Microsoft Copilot (Azure OpenAI)',none:'بدون'};
 let CLAUDE_SAMPLE=null,aiTestMsg='';
 const blob64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(blob)});
 function aiErr(code,msg){const e=new Error(msg||code);e.code=code;return e}
@@ -3966,6 +3967,15 @@ const aiErrMsg=e=>({auth:'مفتاح الذكاء الاصطناعي غير صح
 async function keyCall(prompt,opts={}){
  const c=AIP();if(!c.key||c.prov==='none')throw aiErr('not_granted');const imgs=opts.images||[];const model=(c.model||AIM[c.prov][0]).trim();
  try{
+  if(c.prov==='openai'||c.prov==='copilot'){
+   const content=[{type:'text',text:prompt}];for(const im of imgs)content.push({type:'image_url',image_url:{url:'data:'+(im.type||'image/jpeg')+';base64,'+await blob64(im)}});
+   let url='https://api.openai.com/v1/chat/completions',hd={'content-type':'application/json',authorization:'Bearer '+c.key};
+   if(c.prov==='copilot'){const ep=String(c.ep||'').trim().replace(/\/+$/,'');if(!/^https:\/\//.test(ep))throw aiErr('api','أدخل عنوان مورد Azure OpenAI (Endpoint) في الإعدادات');url=/\/chat\/completions/.test(ep)?ep:ep.replace(/\/openai(\/v1)?$/,'')+'/openai/v1/chat/completions';hd={'content-type':'application/json','api-key':c.key}}
+   const res=await fetch(url,{method:'POST',signal:opts.signal,headers:hd,body:JSON.stringify({model,messages:[{role:'user',content}],max_completion_tokens:8000,...(opts.json?{response_format:{type:'json_object'}}:{})})});
+   const j=await res.json().catch(()=>({}));const em=(j.error&&(j.error.message||j.error.code))||String(res.status);
+   if(!res.ok)throw aiErr(res.status===401||res.status===403?'auth':res.status===429?'rate_limited':res.status===404?'model':'api',em);
+   const ch=(j.choices||[])[0]||{};const msg=ch.message||{};return{text:typeof msg.content==='string'?msg.content:(msg.content||[]).map(p=>p.text||'').join(''),truncated:ch.finish_reason==='length'};
+  }
   if(c.prov==='claude'){
    const content=[];for(const im of imgs)content.push({type:'image',source:{type:'base64',media_type:im.type||'image/jpeg',data:await blob64(im)}});content.push({type:'text',text:prompt});
    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:8000,messages:[{role:'user',content}]})});
@@ -3999,15 +4009,15 @@ function aiBox(){
  <div class="updh"><span class="updi">✨</span><div><b>الحالة: ${esc(src)}</b><small class="muted">يقرأ الذكاء الاصطناعي أي ملف (PDF، Word، Excel، صور، ملفات ممسوحة) ويعبّئ النماذج والتحليلات.</small></div></div>
  ${inC?'<p class="muted" style="margin:0;font-size:14px">أنت تستخدم البرنامج داخل Claude، فالذكاء الاصطناعي يعمل تلقائياً دون إعداد. الإعدادات التالية تخص التطبيق المثبّت على الهاتف.</p>':''}
  <div><b>مزوّد الذكاء الاصطناعي في التطبيق المثبّت</b><select data-aip="prov">${Object.entries(AIPN).map(([k,v])=>`<option value="${k}" ${c.prov===k?'selected':''}>${v}</option>`).join('')}</select></div>
- ${c.prov!=='none'?`<div><b>مفتاح الاستخدام (API Key)</b><div class="row" style="flex-wrap:nowrap"><input type="password" data-aip="key" dir="ltr" autocomplete="off" placeholder="${c.prov==='gemini'?'AIza…':'sk-ant-…'}" value="${esc(c.key)}" style="flex:1"><button class="btn sm" type="button" data-x="aishow" style="flex:none">إظهار</button></div>
- <small class="muted" style="display:block;margin-top:6px;font-size:13px">${c.prov==='gemini'?'احصل على مفتاح من Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" dir="ltr">aistudio.google.com/apikey</a>':'احصل على مفتاح من منصة Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" dir="ltr">console.anthropic.com</a>'}</small></div>
- <div><b>النموذج</b><select data-aip="model">${AIM[c.prov].map(m=>`<option ${(c.model||AIM[c.prov][0])===m?'selected':''}>${m}</option>`).join('')}</select></div>
+ ${c.prov!=='none'?`<div><b>مفتاح الاستخدام (API Key)</b><div class="row" style="flex-wrap:nowrap"><input type="password" data-aip="key" dir="ltr" autocomplete="off" placeholder="${{gemini:'AIza…',claude:'sk-ant-…',openai:'sk-…',copilot:'مفتاح Azure OpenAI'}[c.prov]||''}" value="${esc(c.key)}" style="flex:1"><button class="btn sm" type="button" data-x="aishow" style="flex:none">إظهار</button></div>
+ <small class="muted" style="display:block;margin-top:6px;font-size:13px">${{gemini:'احصل على مفتاح مجاني من Google AI Studio: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" dir="ltr">aistudio.google.com/apikey</a>',claude:'احصل على مفتاح من منصة Anthropic: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" dir="ltr">console.anthropic.com</a>',openai:'احصل على مفتاح من منصة OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" dir="ltr">platform.openai.com/api-keys</a>. ملاحظة: اشتراك ChatGPT Plus لا يتضمن رصيد API؛ الاستخدام عبر المفتاح مدفوع حسب الاستهلاك من حساب منصة OpenAI.',copilot:'تطبيق Microsoft Copilot للأفراد لا يوفّر مفتاحاً للبرامج الأخرى. هذا الخيار يعمل بنماذج Copilot نفسها عبر خدمة Azure OpenAI (حساب مؤسسي/حساب Azure): أنشئ مورداً ونشراً (Deployment) ثم انسخ «Endpoint» و«Key» من بوابة Azure. إن لم يتوفر لك ذلك، استخدم Copilot عبر «نسخ طلب المراجعة» ولصق الرد في البرنامج.'}[c.prov]||''}</small></div>${c.prov==='copilot'?`<div><b>عنوان المورد (Endpoint)</b><input data-aip="ep" dir="ltr" placeholder="https://اسم-المورد.openai.azure.com" value="${esc(c.ep||'')}"></div>`:''}
+ <div><b>${c.prov==='copilot'?'اسم النشر (Deployment) / النموذج':'النموذج'}</b>${c.prov==='openai'||c.prov==='copilot'?`<input data-aip="model" dir="ltr" list="aimList" value="${esc(c.model||AIM[c.prov][0])}"><datalist id="aimList">${AIM[c.prov].map(m=>`<option value="${m}">`).join('')}</datalist><small class="muted" style="display:block;font-size:12.5px">اختر من القائمة أو اكتب اسم نموذج آخر.</small>`:`<select data-aip="model">${AIM[c.prov].map(m=>`<option ${(c.model||AIM[c.prov][0])===m?'selected':''}>${m}</option>`).join('')}</select>`}</div>
  <div class="row"><button class="btn pri" data-x="aitest" ${c.key?'':'disabled'}>اختبار الاتصال</button>${c.key?'<button class="btn" data-x="aiclr">حذف المفتاح</button>':''}<span id="aiTestMsg">${aiTestMsg}</span></div>`:''}
  <div><b>قراءة الصور بدون مفتاح (OCR على الجهاز)</b><select data-aip="ocr"><option value="on" ${c.ocr!=='off'?'selected':''}>مفعّلة: عند عدم توفر الذكاء الاصطناعي يُقرأ نص الصور والملفات الممسوحة على جهازك</option><option value="off" ${c.ocr==='off'?'selected':''}>معطّلة</option></select><small class="muted" style="display:block;margin-top:6px;font-size:13px">تعمل بالإنترنت أول مرة لتنزيل قارئ اللغة العربية، ودقتها أقل من الذكاء الاصطناعي، فراجع ما تعبّئه.</small></div>
  <p class="muted" style="margin:0;font-size:13px">🔒 المفتاح يُحفظ على هذا الجهاز فقط، ولا يدخل في النسخ الاحتياطية أو المزامنة. عند القراءة يُرسل الملف إلى المزوّد الذي اخترته فقط.</p></div>`;
 }
 const aiBoxRe=()=>setTimeout(()=>{const b=$('#aiBox');if(b&&b.isConnected)try{b.outerHTML=aiBox()}catch(e){}},0);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.aip)return;const c=AIP();c[t.dataset.aip]=t.value.trim();if(t.dataset.aip==='prov')c.model='';LS.set('sjl-ai',JSON.stringify(c));aiTestMsg='';aiRefresh();if(location.hash==='#ai'&&t.dataset.aip==='key'&&SAMPLE){render();toast('حُفظ المفتاح؛ المساعد جاهز');return}if(t.dataset.aip!=='key')aiBoxRe();else{aiBoxRe();toast(c.key?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.aip)return;const c=AIP();if(t.dataset.aip==='prov'){c.keys=c.keys||{};c.keys[c.prov]=c.key||'';c.key=c.keys[t.value.trim()]||''}c[t.dataset.aip]=t.value.trim();if(t.dataset.aip==='prov')c.model='';LS.set('sjl-ai',JSON.stringify(c));aiTestMsg='';aiRefresh();if(location.hash==='#ai'&&t.dataset.aip==='key'&&SAMPLE){render();toast('حُفظ المفتاح؛ المساعد جاهز');return}if(t.dataset.aip!=='key')aiBoxRe();else{aiBoxRe();toast(c.key?'حُفظ المفتاح على هذا الجهاز':'حُذف المفتاح')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x;
  if(a==='aishow'){const i=b.previousElementSibling;i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'إظهار':'إخفاء'}
  else if(a==='aiclr'){const c=AIP();c.key='';LS.set('sjl-ai',JSON.stringify(c));aiRefresh();aiTestMsg='';if(location.hash==='#ai')render();else aiBoxRe();toast('حُذف المفتاح')}
