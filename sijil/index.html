@@ -503,6 +503,9 @@ const MONTHS=['سبتمبر','أكتوبر','نوفمبر','ديسمبر','ين�
 const LV=['مكتمل','جيد','يحتاج إلى تنظيم','غير مكتمل'];
 const LEADF=[['name','الاسم'],['file','رقم الملف'],['qual','المؤهل العلمي'],['qdate','تاريخه'],['qplace','مكان الحصول عليه'],['hire','تاريخ التعيين كمعلم','date'],['leadDate','تاريخ التعيين كمعلم أول','date'],['phone','رقم الهاتف'],['email','البريد الإلكتروني']];
 /* استمارة الزيارة الإشرافية (وزارة التعليم) */
+const GRADES=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
+const G1112=g=>/حادي\s*عشر|ثاني\s*عشر|^\s*1[12]\s*$/.test(String(g||''));
+const gIdx=g=>{const n=NORM(g||'');const i=GRADES.findIndex(x=>NORM(x)===n);if(i>-1)return i;const d=parseInt(AR(g),10);return d>=1&&d<=12?d-1:99};
 const LV5=['متميز','جيد','ملائم','غير ملائم','يحتاج إلى تدخل'];
 const VITEMS=['تحصيل الطلبة في الأعمال الصفية وغير الصفية','التقدم الدراسي للطلبة بما فيهم الطلبة ذوي الإعاقة/ الاحتياجات التعليمية','تطبيق مهارات التعلم (الأساسية - الرقمية - العليا) وربطها بالواقع','تمسك الطلبة بالهوية العمانية والقيم الإنسانية','متابعة جوانب الأمن والسلامة والنظافة في بيئة التعلم','تخطيط المنهاج الدراسي لتحقيق نواتج التعلم','فاعلية الإدارة الصفية','توظيف استراتيجيات التدريس الفعالة','تفعيل المصادر والموارد التعليمية','توظيف أساليب تقويم متنوعة','توظيف التقويم الذاتي والتطوير المهني في تحسين الأداء','الالتزام بأخلاقيات المهنة والقوانين واللوائح والقرارات المنظمة للعمل','تنفيذ مبادرات وأنشطة تربوية في المجتمع المدرسي / المحلي'];
 const LITEMS=['يعد خطة إجرائية وإشرافية للمادة/ المجال، ويشرك المعلمين في بنائها وتنفيذها.','يدعم المعلمين في توظيف طرائق التدريس الفاعلة.','يلم بمناهج مادته / مجاله وممارسات التدريس الفعالة لتحقيق أهداف التعلم.','يشرك المعلمين في تحسين عمليات التعليم والتعلم.','يقدم إنماء مهني لمعلمي مادته/ مجاله موجه لتجويد التدريس، ورفع نواتج التعلم.','يفعل مجتمعات تعلم مهنية على مستوى مادته/ مجاله/ مدرسته.','يحلل نتائج التحصيل الدراسي لمادته/ مجاله، ويستثمرها في تحسين نواتج التعلم.','ينظم الأدوار والمسؤوليات، ويدير معلميه.','ينفذ مبادرات تطويرية نوعية في عمله الإشرافي/ التعليمي.','ينوع ويجدد الأساليب الإشرافية.','يوظف التقانة الحديثة في العمل الإشرافي.','يبني علاقات إيجابية مع رؤسائه ومعلمي المادة، والمجتمع المدرسي.','يشرك أولياء الأمور بما يسهم في الارتقاء بالمادة/ المجال وتحسين نواتج التعلم.','يلتزم بأخلاقيات المهنة والقوانين واللوائح والقرارات المنظمة للعمل.','يوفر البيانات الرقمية بشفافية ويشاركها مع المختصين.'];
@@ -511,7 +514,7 @@ const VBLOCKS=[['good','جوانب الإجادة في الأداء وأدلته
 const SEC=[
 {id:'lead',t:'بيانات المعلم الأول',form:LEADF},
 {id:'teachers',t:'بيانات المعلمين',cols:[['name','اسم المعلم/ة'],['file','رقم الملف'],['hire','تاريخ التعيين','date'],['qual','المؤهل'],['qdate','تاريخه'],['place','مكانه'],['grades','الصفوف'],['periods','الحصص','number'],['res','الإقامة'],['phone','الهاتف'],['wa','رقم واتساب'],['email','البريد الإلكتروني']],imp:'teachers'},
-{id:'classes',t:'التشكيلات الصفية بالمدرسة',cols:[['grade','الصف'],['sections','عدد الشعب','number'],['students','عدد الطلبة','number']],imp:'classes'},
+{id:'classes',t:'التشكيلات الصفية بالمدرسة',cols:[['grade','الصف','select',GRADES],['section','الشعبة (مثل 11/1)'],['subject','المادة (للصفين الحادي عشر والثاني عشر فقط)'],['students','عدد الطلبة','number'],['sections','عدد الشعب (إذا أُدخل الصف كاملاً دون تفصيل الشعب)','number']],tcols:['grade','section','subject','students'],imp:'classes'},
 {id:'plan',t:'خطة المادة (المجالات الخمسة)',cols:[['axis','المجال','select',AX],['act','الفعاليات والأنشطة','area'],['from','فترة التنفيذ: من','date'],['to','إلى','date'],['how','آلية التنفيذ','area'],['goals','الأهداف','area'],['notes','ملاحظات','area'],['supnote','ملاحظات المشرف','area']],tcols:['axis','act','from','to','goals']},
 {id:'visits',t:'الزيارات الإشرافية للمعلم الأول',cols:[['teacher','الاسم','teacher'],['file','رقم الملف'],['date','تاريخ الزيارة','date'],['vno','رقم الزيارة','number'],['stage','المرحلة'],['cls','الصف'],['fasl','الفصل'],['subject','المجال / المادة'],['period','الحصة','number'],['lesson','عنوان الدرس'],['type','نوع الزيارة','select',['تشخيصية','متابعة','تقويمية','مشتركة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,'level']),...VBLOCKS,['recStatus','حالة تنفيذ التوصيات','select',['لم تُنفّذ','قيد التنفيذ','نُفّذت']]],tcols:['teacher','date','vno','cls','fasl','period','lesson','recStatus']},
 {id:'lvisits',t:'زيارات المشرف ومدير المدرسة للمعلم الأول',cols:[['teacher','الاسم'],['file','رقم الملف'],['date','تاريخ الزيارة','date'],['vno','رقم الزيارة','number'],['subject','المجال / المادة'],['school','المدرسة'],['visitor','اسم الزائر'],['vjob','الوظيفة','select',['مدير مدرسة','مساعد مدير مدرسة','مشرف مادة','مشرف أول','أخرى']],...LITEMS.map((t,k)=>['l'+(k+1),(k+1)+'. '+t,'level']),...LBLOCKS],tcols:['date','vno','visitor','vjob','subject']},
@@ -690,7 +693,7 @@ function subOf(id){
  switch(id){
   case 'lead':{const m=LEADF.filter(f=>!st.lead[f[0]]).length;return m?`ناقصة ${m} من ${LEADF.length} حقول`:'مكتملة'}
   case 'teachers':return `${a.filter(t=>t.file&&t.hire&&t.qual).length} من ${a.length} معلم/ة اكتملت بياناتهم`;
-  case 'classes':return a.length?`${sum(a,'sections')} شعبة · ${sum(a,'students')} طالب/ة`:'لم تُدخل';
+  case 'classes':return a.length?`${new Set(a.map(c=>c.grade)).size} صفوف · ${clsCount(a)} شعبة · ${sum(a,'students')} طالب/ة`:'لم تُدخل';
   case 'plan':return `${a.length} نشاطاً · انتهت فترة ${a.filter(p=>p.to&&p.to<todayS()).length}`;
   case 'visits':return `${a.length} زيارة`;
   case 'lvisits':{const lv=a.flatMap(r=>LITEMS.map((x,k)=>+r['l'+(k+1)]).filter(Boolean));return `${a.length} ${a.length===1?'زيارة':'زيارات'}${lv.length?' · متوسط المستوى '+(lv.reduce((x,y)=>x+y,0)/lv.length).toFixed(2):''}`}
@@ -881,6 +884,7 @@ function vSection(id){
  if(id==='docs')h+=`<label class="drop vdrop" id="ddrop"><input type="file" id="dfile" multiple><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>صور أو شهادات أو ملفات تُرفق بإنجاز جديد</small></label><div class="galw card" style="margin-bottom:12px"><div style="padding:14px 16px 0"><b>معرض الصور</b></div><div class="gal" id="gal"></div></div>`;
  if(id==='teachers'&&st.teachers.length)h+=`<a class="btn" href="#tlist" style="margin-bottom:12px">سجل المعلمين والتوصيات</a>`;
  if(id==='plan')h+=planBar();
+ if(id==='classes'&&rows.length)h+=clsTables(false)+`<h4 style="margin:8px 0">جميع الشعب</h4>`;
  if(id==='visits'){const G=dupGroups(rows);if(G.length)h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:var(--acc)"><span style="flex:1 1 220px;font-size:14px">${(n=>n===2?'توجد زيارتان متشابهتان':`توجد ${n} زيارات متشابهة`)(G.reduce((s,g)=>s+g.length,0))} في عنوان الدرس لنفس المعلم، يمكن دمجها في ${G.length===1?'زيارة واحدة':G.length===2?'زيارتين':G.length+' زيارات'}.</span><button class="btn pri sm" data-act="vmerge">دمج المكرر</button></div>`}
  if(id==='visits'&&rows.some(r=>(r.att||[]).length)&&rows.some(r=>VBLOCKS.some(([k])=>!r[k])||!r.e1))h+=`<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 220px;font-size:14px">بعض الزيارات ينقصها جوانب الأداء أو بنود التقويم. يمكن إكمالها من الملفات المرفقة بها.</span><button class="btn pri sm" data-act="vfill">إكمال من المرفقات</button></div>`;
  if(id==='visits')h+=`<label class="drop vdrop" id="vdrop"><input type="file" id="vfile" multiple><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>Excel أو CSV أو PDF لاستيراد الزيارات · صورة أو PDF لاستمارة تُرفق بزيارة جديدة</small></label>`;
@@ -960,7 +964,7 @@ function vSettings(){
 const IMPT={
  teachers:{t:'بيانات المعلمين',d:'تقرير الموظفين/المعلمين من البوابة',f:[['name','اسم المعلم/ة',1,['اسم المعلم','اسم الموظف','الاسم','اسم']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي','رقم الموظف','الرقم المدني']],['hire','تاريخ التعيين',0,['تاريخ التعيين','تاريخ التعين','تاريخ الالتحاق']],['qual','المؤهل',0,['المؤهل العلمي','المؤهل']],['qdate','تاريخ المؤهل',0,['تاريخ المؤهل','تاريخ التخرج','سنة التخرج']],['place','مكان الحصول عليه',0,['مكان الحصول','جهة المؤهل','الجامعة']],['grades','الصفوف',0,['الصفوف','الشعب المسندة','الفصول']],['periods','الحصص',0,['عدد الحصص','النصاب','الحصص']],['res','الإقامة',0,['الإقامة','السكن','الولاية']],['phone','الهاتف',0,['رقم الهاتف','الهاتف','النقال','الجوال']]]},
  students:{t:'قائمة الطلبة',d:'تُحسب منها التشكيلات الصفية (الشعب وعدد الطلبة)',f:[['grade','الصف',1,['الصف','المرحلة']],['section','الشعبة',0,['الشعبة','الفصل']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]},
- classes:{t:'التشكيلات الصفية',d:'ملف جاهز: الصف، عدد الشعب، عدد الطلبة',f:[['grade','الصف',1,['الصف','المرحلة']],['sections','عدد الشعب',0,['عدد الشعب','الشعب']],['students','عدد الطلبة',0,['عدد الطلبة','عدد الطلاب','الطلبة','المجموع']]]},
+ classes:{t:'التشكيلات الصفية',d:'ملف جاهز: الصف، الشعبة، المادة (11 و12)، عدد الطلبة',f:[['grade','الصف',1,['الصف','المرحلة']],['section','الشعبة',0,['الشعبة','الفصل','رقم الشعبة']],['subject','المادة',0,['المادة','المواد','المادة الاختيارية','المقرر']],['sections','عدد الشعب',0,['عدد الشعب','الشعب']],['students','عدد الطلبة',0,['عدد الطلبة','عدد الطلاب','الطلبة','المجموع']]]},
  visits:{t:'الزيارات الإشرافية',d:'سجل الزيارات الإشرافية المصدّر من البوابة (Excel أو CSV)',f:[['teacher','الاسم',1,['اسم المعلم','اسم المعلمة','الاسم','المعلم','المعلمة','اسم الموظف']],['file','رقم الملف',0,['رقم الملف','الرقم الوظيفي']],['date','تاريخ الزيارة',0,['تاريخ الزيارة','التاريخ']],['vno','رقم الزيارة',0,['رقم الزيارة']],['stage','المرحلة',0,['المرحلة']],['cls','الصف',0,['الصف']],['fasl','الفصل',0,['الفصل','الشعبة']],['subject','المجال / المادة',0,['المجال / المادة','المجال/المادة','المادة']],['period','الحصة',0,['الحصة']],['lesson','عنوان الدرس',0,['عنوان الدرس','الدرس','الموضوع']],['type','نوع الزيارة',0,['نوع الزيارة']],...VITEMS.map((t,k)=>['e'+(k+1),(k+1)+'. '+t,0,[t,t.slice(0,18)]]),['good','جوانب الإجادة',0,['جوانب الإجادة','جوانب الاجاده','نقاط القوة','جوانب القوة','جوانب التميز']],['dev','الجوانب التي تحتاج إلى تطوير',0,['تحتاج إلى تطوير','أولويات التطوير','اوليات التطوير','أوليات التطوير','جوانب التطوير','مجالات التحسين','نقاط الضعف']],['notes','الملاحظات',0,['الملاحظات','ملاحظات']],['support','الدعم المقدم',0,['الدعم المقدم','الدعم']],['recs','التوصيات',0,['التوصيات','المقترحات']]]},
  grades:{t:'درجات الطلبة',d:'كشف الدرجات، يُبنى منه تحليل النتائج',f:[['grade','الصف',1,['الصف']],['section','الشعبة',0,['الشعبة','الفصل']],['subject','المادة',0,['المادة','المقرر']],['mark','الدرجة / المجموع',0,['الدرجة النهائية','المجموع الكلي','المجموع','الدرجة','النتيجة','المعدل']],['level','المستوى / التقدير',0,['المستوى','التقدير','الرمز']],['name','اسم الطالب',0,['اسم الطالب','الاسم']]]}
 };
@@ -1094,12 +1098,12 @@ function applyImport(mode){
   const nw=imp.rows.map(r=>{const o={};SM.visits.cols.forEach(fd=>{const v=g(r,fd[0]);if(v==='')return;const c=fd[2]==='date'?normDate(v)||v:fd[2]==='level'?cleanVal(fd,v,null):fd[2]==='number'?AR(v):v;if(c!=null&&c!=='')o[fd[0]]=c});return o}).filter(o=>o.teacher);
   let rs;if(mode==='merge')rs=addVisits(nw);else{st.visits=[];rs=addVisits(nw)}save();toast(`تم استيراد ${rs.added} زيارة`+(rs.merged?` ودُمجت ${rs.merged} مكررة`:''));location.hash='#s-visits';
  }else if(imp.type==='classes'){
-  st.classes=imp.rows.map(r=>({grade:g(r,'grade'),sections:AR(g(r,'sections')),students:AR(g(r,'students'))})).filter(o=>o.grade);
+  st.classes=imp.rows.map(r=>{const gr=g(r,'grade');return{grade:gr,section:g(r,'section'),subject:G1112(gr)?g(r,'subject'):'',sections:g(r,'section')?'':AR(g(r,'sections')),students:AR(g(r,'students'))}}).filter(o=>o.grade);clsSort();
   save();toast('تم تحديث التشكيلات الصفية');location.hash='#s-classes';
  }else if(imp.type==='students'){
-  const m=new Map();imp.rows.forEach(r=>{const gr=g(r,'grade');if(!gr)return;const x=m.get(gr)||{n:0,s:new Set()};x.n++;const sc=g(r,'section');if(sc)x.s.add(sc);m.set(gr,x)});
-  st.classes=[...m].map(([gr,x])=>({grade:gr,sections:String(x.s.size||1),students:String(x.n)}));
-  save();toast(`تم حساب ${st.classes.length} صفوف من ${imp.rows.length} طالب/ة`);location.hash='#s-classes';
+  const m=new Map();imp.rows.forEach(r=>{const gr=g(r,'grade');if(!gr)return;const sc=g(r,'section');const k=gr+'|'+sc;const x=m.get(k)||{gr,sc,n:0};x.n++;m.set(k,x)});
+  st.classes=[...m.values()].map(x=>x.sc?{grade:x.gr,section:x.sc,subject:'',students:String(x.n)}:{grade:x.gr,section:'',subject:'',sections:'1',students:String(x.n)});clsSort();
+  save();toast(`تم حساب ${clsCount(st.classes)} شعبة من ${imp.rows.length} طالب/ة`);location.hash='#s-classes';
  }else{
   const mx=parseFloat(st.meta.maxMark)||100,pm=parseFloat(st.meta.passMark)||50;const m=new Map();
   imp.rows.forEach(r=>{const gr=g(r,'grade');if(!gr)return;const sc=g(r,'section');const cls=sc?gr+'/'+sc:gr;const sub=g(r,'subject');const key=cls+'|'+sub;
@@ -1145,7 +1149,7 @@ function docBody(){
   if(s.form){if(PHOTO_OK(st.lead.photo))h+=`<img src="${st.lead.photo}" alt="" style="float:left;width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid #c9d6d9;margin:0 0 6px 10px">`;h+=`<table class="kv" style="${PHOTO_OK(st.lead.photo)?'width:calc(100% - 110px)':''}"><tbody>${LEADF.map(([k,l])=>`<tr><th>${esc(l)}</th><td>${esc(st.lead[k])}</td></tr>`).join('')}</tbody></table>`;if(st.lvisits&&st.lvisits.length){const L=[...st.lvisits].sort((a,b)=>(normDate(a.date)||'').localeCompare(normDate(b.date)||''));h+=`<h4 style="clear:both">زياراتي الإشرافية</h4>`+tbl([['date','تاريخ الزيارة'],['vno','رقم الزيارة'],['visitor','اسم الزائر'],['vjob','الوظيفة'],['__a','متوسط المستوى']],L.map(r=>({...r,date:normDate(r.date)||r.date,__a:lvAvg(r)?lvAvg(r).toFixed(2):''})))+L.map(leadVisitForm).join('')}return}
   if(s.id==='classes'){
    if(!st.classes.length){h+='<p class="none">لا توجد بيانات.</p>';return}
-   h+=`<table><thead><tr><th>الصف</th><th>عدد الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${st.classes.map(c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.sections)}</td><td>${esc(c.students)}</td></tr>`).join('')}<tr><th>المجموع</th><th>${sum(st.classes,'sections')}</th><th>${sum(st.classes,'students')}</th></tr></tbody></table>`;
+   h+=clsTables(true);
    if(st.teachers.length)h+=`<table><thead><tr><th>م</th><th>اسم المعلم/ة</th><th>الصفوف</th><th>مجموع الحصص</th></tr></thead><tbody>${st.teachers.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(t.grades)}</td><td>${esc(t.periods)}</td></tr>`).join('')}</tbody></table>`;
    return;
   }
@@ -3544,8 +3548,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-15';
+const APP_VER='2026.12.19-16';
 const CHANGES=[
+ ['2026.12.19-16','التشكيلات الصفية',['إدخال كل شعبة: الصف، الشعبة، عدد الطلبة، والمادة للصفين الحادي عشر والثاني عشر فقط (يظهر حقل المادة عند اختيارهما)','ثلاثة تصنيفات تلقائية: حسب الصف، حسب الصف والشعبة، حسب المادة (11 و12) مع عدد الشعب والطلبة','تظهر التصنيفات في الطباعة، وتُحسب من قائمة الطلبة أو ملف التشكيلات المستورد']],
  ['2026.12.19-15','زياراتي الإشرافية',['زيارات المدير والمشرف للمعلم الأول صارت داخل «بيانات المعلم الأول» باسم «زياراتي الإشرافية»: إضافة، قراءة الاستمارة من ملف، طباعة، Excel بشكل الاستمارة، ومتوسط المستوى','تُطبع مع بيانات المعلم الأول في السجل (جدول ملخص ثم الاستمارات)']],
  ['2026.12.19-14','زيارات المعلم الأول',['قسم جديد «زيارات المشرف ومدير المدرسة للمعلم الأول» بنفس استمارة البوابة: 15 بنداً، اسم الزائر ووظيفته، جوانب الإجادة والتطوير والدعم والتوصيات','قراءة ملف الاستمارة من البوابة (PDF) وتعبئة كل حقوله، وكل استمارة في الملف زيارة مستقلة؛ وإذا رُفع في قسم زيارات المعلمين يُنقل تلقائياً إلى القسم الصحيح','تصدير Excel بشكل الاستمارة (كل زيارة في ورقة بحدود وتنسيق) لقسمي الزيارات','تصحيح الحروف المفقودة من تصدير البوابة في الاستمارات']],
  ['2026.12.19-13','خطة المادة',['دمج البنود المتشابهة (الهدف نفسه في المجال نفسه) في بند واحد تُجمع فيه الفعاليات، مع التراجع','ترتيب الخطة حسب المجالات الخمسة ثم تاريخ البدء','طباعة وPDF للخطة بنموذج البوابة: المجال الإشرافي، الأساليب والأنشطة، فترة التنفيذ (من/الى)، آلية التنفيذ، الأهداف، ملاحظات، ملاحظات مشرف، مع التوقيعين','قراءة ملف «خطة مادة / مجال» المصدّر من البوابة كاملاً: العناوين متعددة الصفوف والخلايا المدموجة وتكرار العناوين في كل صفحة والنصوص المنقسمة بين الصفحات','تصحيح الحروف المفقودة من تصدير البوابة (خلل ← خلال، السلمة ← السلامة…)']],
@@ -4667,6 +4672,29 @@ async function visitsXlsx(id,idx){
  try{await xlsxStyled(sheets,(lead?'زيارات المعلم الأول':'الزيارات الإشرافية')+' بشكل الاستمارة.xlsx');toast(`✓ صُدّرت ${L.length} ${L.length===1?'زيارة':'زيارات'}، كل زيارة في ورقة بشكل الاستمارة`)}catch(e){toast(ferr(e))}
 }
 
+/* ---------- التشكيلات الصفية: حسب الصف، والصف والشعبة، والمادة (للحادي عشر والثاني عشر) ---------- */
+const clsN=c=>c.section?1:Math.max(1,parseInt(AR(c.sections),10)||1);
+const clsCount=a=>new Set(a.filter(c=>c.section).map(c=>c.grade+'|'+c.section)).size+a.filter(c=>!c.section).reduce((m,c)=>m+clsN(c),0);
+function clsSort(){st.classes.sort((a,b)=>gIdx(a.grade)-gIdx(b.grade)||String(a.section||'').localeCompare(String(b.section||''),'ar',{numeric:true})||String(a.subject||'').localeCompare(String(b.subject||''),'ar'))}
+function clsGroups(){
+ const A=st.classes||[];const byG=new Map(),byS=new Map();
+ A.forEach(c=>{const g=c.grade||'—';const x=byG.get(g)||{n:0,st:0,secs:new Set()};if(c.section){if(!x.secs.has(c.section))x.n++}else x.n+=clsN(c);x.st+=parseInt(AR(c.students),10)||0;if(c.section)x.secs.add(c.section);byG.set(g,x);
+  if(G1112(g)&&c.subject){String(c.subject).split(/[،,\/]+/).map(t=>t.trim()).filter(Boolean).forEach(sb=>{const k=g+'|'+sb;const y=byS.get(k)||{g,sb,n:0,st:0,secs:[]};if(!c.section||!y.secs.includes(c.section))y.n+=clsN(c);y.st+=parseInt(AR(c.students),10)||0;if(c.section&&!y.secs.includes(c.section))y.secs.push(c.section);byS.set(k,y)})}});
+ const G=[...byG].sort((a,b)=>gIdx(a[0])-gIdx(b[0]));const S=[...byS.values()].sort((a,b)=>gIdx(a.g)-gIdx(b.g)||a.sb.localeCompare(b.sb,'ar'));
+ return{G,S,A:[...A].sort((a,b)=>gIdx(a.grade)-gIdx(b.grade)||String(a.section||'').localeCompare(String(b.section||''),'ar',{numeric:true}))};
+}
+function clsTables(print){
+ const{G,S,A}=clsGroups();if(!A.length)return'';const T=print?'':' class="grid"';const wrap=x=>print?x:`<div class="card scroll" style="margin-bottom:12px">${x}</div>`;
+ const tot=G.reduce((m,[,x])=>m+x.st,0),totN=G.reduce((m,[,x])=>m+x.n,0);
+ let h=`<h4 style="margin:8px 0">١) حسب الصف</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>عدد الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${G.map(([g,x])=>`<tr><td>${esc(g)}</td><td>${x.n}</td><td>${x.st||''}</td></tr>`).join('')}<tr><th>المجموع</th><th>${totN}</th><th>${tot||''}</th></tr></tbody></table>`);
+ const D=A.filter(c=>c.section);
+ if(D.length)h+=`<h4 style="margin:8px 0">٢) حسب الصف والشعبة</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>الشعبة</th><th>عدد الطلبة</th>${D.some(c=>G1112(c.grade)&&c.subject)?'<th>المادة (11 و12)</th>':''}</tr></thead><tbody>${D.map(c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.section)}</td><td>${esc(c.students||'')}</td>${D.some(x=>G1112(x.grade)&&x.subject)?`<td>${G1112(c.grade)?esc(c.subject||''):'—'}</td>`:''}</tr>`).join('')}</tbody></table>`);
+ if(S.length)h+=`<h4 style="margin:8px 0">٣) حسب المادة (الحادي عشر والثاني عشر)</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>المادة</th><th>عدد الشعب</th><th>الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${S.map(y=>`<tr><td>${esc(y.g)}</td><td>${esc(y.sb)}</td><td>${y.n}</td><td>${esc(y.secs.join('، '))}</td><td>${y.st||''}</td></tr>`).join('')}</tbody></table>`);
+ return h;
+}
+function clsFormSync(){const f=$('#sheet #rowForm[data-s="classes"]');if(!f)return;const g=f.elements.grade,sb=f.elements.subject;if(!g||!sb)return;const lb=sb.closest('label');const on=G1112(g.value);if(lb)lb.style.display=on?'':'none';if(!on)sb.value=''}
+document.addEventListener('change',e=>{if(e.target&&e.target.name==='grade'&&e.target.closest('#rowForm[data-s="classes"]'))clsFormSync()});
+
 /* ---------- خطة المادة: دمج البنود المتشابهة والتنسيق حسب نموذج البوابة ---------- */
 const LAMFIX=[['خلل','خلال'],['السلمة','السلامة'],['سلمة','سلامة'],['الختبارات','الاختبارات'],['الختبار','الاختبار'],['الطلع','الاطلاع'],['الجتماع','الاجتماع'],['لخذ','لأخذ'],['النشطة','الأنشطة'],['الدوار','الأدوار'],['النصبة','الأنصبة'],['الحتياجات','الاحتياجات'],['الشرافية','الإشرافية'],['الستدامة','الاستدامة'],['والستدامة','والاستدامة'],['العلجية','العلاجية'],['السرة','الأسرة'],['ثلث فعاليات','ثلاث فعاليات'],['المن','الأمن'],['الدوات','الأدوات'],['لدوات','لأدوات'],['الصطناعي','الاصطناعي'],['الولية','الأولية'],['السعافات','الإسعافات'],['ليقل','لا يقل'],['ل يقل','لا يقل'],['الزمات','الأزمات'],['لسجلت','لسجلات'],['الستاذ','الأستاذ'],['البيانت','البيانات'],['خلله','خلاله'],['تدابيرمن','تدابير الأمن'],['لللتعليم','للتعليم'],['االاداء','الأداء'],['الول','الأول'],['الشرافي','الإشرافي'],['الجرائية','الإجرائية'],['والجرائية','والإجرائية'],['الساليب','الأساليب'],['علقات','علاقات'],['المور','الأمور'],['الرتقاء','الارتقاء'],['أخلقيات','أخلاقيات'],['الداء','الأداء'],['الجادة','الإجادة'],['اللتزام','الالتزام'],['ملئم','ملائم'],['الستفادة','الاستفادة'],['الستفاده','الاستفادة'],['عبدا','عبدالله'],['ا له','الله'],['السم','الاسم'],['عبدالسلم','عبدالسلام'],['طلل','طلال'],['ل يوجد','لا يوجد'],['الختبارات','الاختبارات'],['سجلت','سجلات'],['الفكار','الأفكار'],['والفكار','والأفكار'],['الملحظات','الملاحظات'],['والملحظات','والملاحظات'],['جارى','جاري']];
 function lamFix(s){if(!s)return s;let t=String(s);for(const[a,b]of LAMFIX)t=t.replace(new RegExp('(^|[\\s(\\-–•.،,])([وبفل]?)'+a.replace(/ /g,'\\s+')+'(?=$|[\\s).،,:؛])','g'),(m,p,q)=>p+q+b);return t}
@@ -4842,6 +4870,7 @@ function editRow(id,i,files,pre){
  <form class="form" id="rowForm" data-s="${id}" data-i="${i??''}">${s.cols.map(c=>fld(c,r[c[0]])).join('')}${!ATT.includes(id)?'<div class="full"><label class="drop" id="rdrop" style="margin:0"><input type="file" id="rfile" multiple>قراءة البيانات من ملف: اضغط لاختيار ملف أو اسحبه وأفلته هنا</label><div class="aif" id="aiFill"><small id="aiFillMsg" class="muted" aria-live="polite"></small></div></div>':''}${ATT.includes(id)?'<div class="full"><b style="font-size:14px;color:var(--mut)">'+(id==='docs'?'الشواهد والصور (PDF، Word، صور)':'المرفقات (استمارة الزيارة، صور، PDF)')+'</b><div class="atts" id="attList" style="margin:8px 0"></div><label class="drop" id="adrop" style="margin:0"><input type="file" id="afile" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx">اضغط لاختيار ملف أو اسحبه وأفلته هنا</label></div>':''}</form>
  <div class="f"><button class="btn pri" data-act="saverow">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`);
  if(ATT.includes(id)){attList();autoFill(files)}
+ if(id==='classes')clsFormSync();
 }
 function ask(msg,fn){
  open(`<div class="h"><h3>تأكيد</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px">${esc(msg)}</p><div class="f"><button class="btn pri" id="yes">نعم</button><button class="btn" data-act="close">إلغاء</button></div>`);
@@ -4898,7 +4927,8 @@ document.addEventListener('click',e=>{
   const f=$('#rowForm');const s=SM[f.dataset.s];const o={};s.cols.forEach(([k])=>o[k]=(f.elements[k].value||'').trim());
   if(!Object.values(o).some(Boolean)&&!(FA.add.length||FA.keep.length)){toast('النموذج فارغ');return}
   const idx=f.dataset.i;
-  const fin=()=>{let mg=false;if(idx===''){if(s.id==='visits')mg=!!addVisits([o]).merged;else st[s.id].push(o)}else st[s.id][+idx]=o;save();close();toast(mg?'حُفظت ودُمجت مع زيارة سابقة بنفس عنوان الدرس':'تم الحفظ');if(location.hash!=='#s-'+s.id)location.hash='#s-'+s.id;else render()};
+  if(s.id==='classes'&&!G1112(o.grade))o.subject='';
+  const fin=()=>{let mg=false;if(idx===''){if(s.id==='visits')mg=!!addVisits([o]).merged;else st[s.id].push(o)}else st[s.id][+idx]=o;save();close();toast(mg?'حُفظت ودُمجت مع زيارة سابقة بنفس عنوان الدرس':'تم الحفظ');if(s.id==='classes'){clsSort();save()}const tg=s.id==='lvisits'?'#s-lead':'#s-'+s.id;if(location.hash!==tg)location.hash=tg;else render()};
   if(ATT.includes(s.id)){b.disabled=true;storeAtts().then(att=>{if(att.length)o.att=att;fin()});return}
   fin();
  }
