@@ -2140,7 +2140,7 @@ async function readAny(file){
  try{
   if(/^image\//.test(t)||/\.(jpe?g|png|webp|gif|heic|heif|bmp)$/.test(n))return{images:[await toJpeg(file)],kind:'صورة'};
   if(/pdf/.test(t)||n.endsWith('.pdf')){const buf=await file.arrayBuffer();try{const L=await pdfLines(buf.slice(0));return{text:L.map(l=>l.map(c=>c.s).join(' | ')).join('\n'),kind:'PDF'}}catch(e){if(e.message==='scan')return{images:await pdfImages(buf,4),kind:'PDF ممسوح ضوئياً'};throw e}}
-  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');let x=await f.async('string');x=x.replace(/<w:sym\b[^>]*\/>/g,'<w:t>○</w:t>').replace(/<w:checkBox\b[\s\S]*?<\/w:checkBox>/g,'<w:t>☐</w:t>');const tbls=[];(x.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g)||[]).forEach(tb=>{const R=[];(tb.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)||[]).forEach(tr=>{const row=[];(tr.match(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc [\s\S]*?<\/w:tc>/g)||[]).forEach(tc=>{const sp=+((/<w:gridSpan w:val="(\d+)"/.exec(tc)||[])[1]||1);row.push(entDec(tc.replace(/<\/w:p>/g,'\n').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')).trim());for(let k=1;k<sp;k++)row.push('')});R.push(row)});tbls.push(R)});return{tables:tbls,text:entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
+  if(n.endsWith('.docx')||/wordprocessingml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const f=z.file('word/document.xml');if(!f)throw new Error('bad');let x=await f.async('string');x=x.replace(/<w:sym\b[^>]*w:char="F0([0-9A-Fa-f]{2})"[^>]*\/>/g,(m,h)=>{const k=parseInt(h,16);return k>=0x81&&k<=0x8A?'<w:t>'+String.fromCharCode(0x2460+k-0x81)+'</w:t>':k>=0x8C&&k<=0x95?'<w:t>'+String.fromCharCode(0x2776+k-0x8C)+'</w:t>':m}).replace(/<w:sym\b[^>]*\/>/g,'<w:t>○</w:t>').replace(/<w:checkBox\b[\s\S]*?<\/w:checkBox>/g,'<w:t>☐</w:t>');const tbls=[];(x.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g)||[]).forEach(tb=>{const R=[];(tb.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)||[]).forEach(tr=>{const row=[];(tr.match(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc [\s\S]*?<\/w:tc>/g)||[]).forEach(tc=>{const sp=+((/<w:gridSpan w:val="(\d+)"/.exec(tc)||[])[1]||1);row.push(entDec(tc.replace(/<\/w:p>/g,'\n').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')).trim());for(let k=1;k<sp;k++)row.push('')});R.push(row)});tbls.push(R)});return{tables:tbls,text:entDec(x.replace(/<\/w:p>\s*<\/w:tc>/g,'</w:tc>').replace(/<\/w:tc>/g,' | ').replace(/<\/w:tr>/g,'\n').replace(/<\/w:p>/g,'\n').replace(/<w:tab\/>/g,'\t').replace(/<w:br\/>/g,'\n').replace(/<[^>]+>/g,'')),kind:'Word'}}
   if(n.endsWith('.pptx')||/presentationml/.test(t)){await needZip();const z=await JSZip.loadAsync(file);const sl=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>+a.match(/\d+/)[0]-+b.match(/\d+/)[0]);let s='';for(const k of sl){const x=await z.file(k).async('string');s+='# شريحة '+k.match(/\d+/)[0]+'\n'+entDec(x.replace(/<\/a:p>/g,'\n').replace(/<[^>]+>/g,''))+'\n'}return{text:s,kind:'PowerPoint'}}
   if(/\.(xlsx|xlsm|xls|ods|csv)$/.test(n)||/sheet|excel|csv/.test(t)){await needXLSX();const buf=await file.arrayBuffer();const wb=/\.csv$/.test(n)||/csv/.test(t)?XLSX.read(decodeText(buf),{type:'string'}):XLSX.read(buf,{type:'array',cellDates:true,dateNF:'yyyy-mm-dd'});wb.SheetNames.forEach(s=>{const ws=wb.Sheets[s];(ws['!merges']||[]).forEach(m=>{const a=ws[XLSX.utils.encode_cell(m.s)];if(!a||a.v==null||a.v==='')return;for(let c=m.s.c+1;c<=m.e.c;c++){const k=XLSX.utils.encode_cell({r:m.s.r,c});if(!ws[k]||ws[k].v==null||ws[k].v==='')ws[k]={t:a.t,v:a.v,w:a.w}}})});return{tables:wb.SheetNames.map(s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'})),text:wb.SheetNames.map(s=>'# '+s+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s],{blankrows:false})).join('\n'),kind:'Excel'}}
   if(/\.(txt|md|json|html?|xml|rtf)$/.test(n)||/^text\//.test(t))return{text:decodeText(await file.arrayBuffer()).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]+>/g,' '),kind:'نص'};
@@ -3547,8 +3547,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-28';
+const APP_VER='2026.12.19-29';
 const CHANGES=[
+ ['2026.12.19-29','مراجعة الاختبار القصير',['التعرف على رقم المفردة بأي صيغة قبل السؤال: 1- 1) 1. (1) [1] 1/ س1، «السؤال الأول»، الرقم في دائرة أو مربع (① ❶ ➀ 1️⃣ ورموز Wingdings)، والرقم في خلية جدول','عدّ المفردات متسلسلاً لتجنّب احتساب أرقام داخل نص السؤال']],
  ['2026.12.19-28','مراجعة الاختبار القصير',['«✎ مراجعة المفردات وتعديلها يدوياً»: إدخال درجة المفردات غير محددة الدرجة وتعديل النمط والرسم والصعوبة وهدف التقويم، وإضافة مفردة أو حذفها','يتحدث جدول المواصفات والتغذية الراجعة والسجل المحفوظ فوراً']],
  ['2026.12.19-27','مزودو الذكاء الاصطناعي',['إضافة ChatGPT (OpenAI API) بنماذج GPT-6.2 وGPT-5.6 أو أي نموذج تكتبه','إضافة Microsoft Copilot عبر Azure OpenAI (العنوان + المفتاح + اسم النشر)','يعمل المزوّد المختار في كل قراءات الملفات والتوليد والمراجعة والمساعد']],
  ['2026.12.19-26','مراجعة الاختبار القصير',['التعرف على بدائل الاختيار من متعدد المكتوبة بمربعات صغيرة أو دوائر صغيرة (☐ ○ □ ◯ ● ( ) [ ]) ورموز Wingdings في Word وPDF']],
@@ -5116,9 +5117,21 @@ function qrMarks(b){const out=[];String(b).split('\n').forEach(l=>{let f=false;c
  if(!f){const m=l.match(/[(\[)\]]\s*(\d{1,2}(?:[.,]\d)?)\s*[)\](\[]\s*[.:؛،]?\s*$/);if(m&&parseFloat(m[1])<=10)add(m[1])}});return out}
 function qrOpts(b){const L=new Set();(b.match(/(?:^|[\s(\[])([أابجدهـ]|[a-eA-E])\s*[)(\].\-–:]\s*\S/g)||[]).forEach(x=>{const c=x.replace(/[^أابجدهـa-eA-E]/g,'').replace('ا','أ').toLowerCase();if(c)L.add(c)});const bul=(b.match(/[○◯●◦⚪⚫❍❏❐❑❒□■▢▣◻◼◽◾▫▪☐☑☒⬜⬛◇◆⭕🔲🔳\uF000-\uF0FF]|\(\s{0,3}\)|\[\s{0,3}\]/gu)||[]).length;return Math.max(L.size,bul)}
 const qrType=(opts,mk)=>opts>=4?'اختيار من متعدد':mk==null?'':mk<=2?'قصيرة':'طويلة';
+/* أرقام المفردات بأي صيغة: 1- 1) 1. (1) [1] 1/ س1 السؤال الأول، والأرقام في دائرة أو مربع (① ❶ ➀ ⓵ 1️⃣ ورموز Wingdings) */
+const ORDW={'الأول':1,'الاول':1,'الثاني':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,'العاشر':10,'الحادي عشر':11,'الثاني عشر':12};
+function qrCircled(t){return String(t).replace(/((?:[0-9]\uFE0F?\u20E3){1,2})/g,m=>m.replace(/[^0-9]/g,'')+') ').replace(/[\u2460-\u2473\u2474-\u2487\u2488-\u249B\u2776-\u277F\u2780-\u2789\u278A-\u2793\u24EB-\u24F4\u24F5-\u24FE]/g,c=>{const k=c.charCodeAt(0);const R=[[0x2460,1],[0x2474,1],[0x2488,1],[0x2776,1],[0x2780,1],[0x278A,1],[0x24F5,1],[0x24EB,11]];let n=0;for(const[a,b]of R)if(k>=a&&k<a+(a===0x24EB?10:a===0x24F5||a===0x2776||a===0x2780||a===0x278A?10:20)){n=k-a+b;break}return n?' '+n+') ':c})}
+function qrNum(l,last){
+ let m;const x=l.replace(/^[\s\u200f\u200e•▪◦\-–]*/,'');
+ if((m=/^(?:السؤال|سؤال)\s+(الحادي عشر|الثاني عشر|الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر)\s*[:：\-–)]?\s*(.*)$/.exec(x)))return{no:ORDW[m[1]],rest:m[2],strong:1};
+ if((m=/^(?:السؤال|سؤال|س)\s*[(\[]?\s*(\d{1,2})\s*[)\]]?\s*[:：\-–.)/]?\s*(.*)$/.exec(x)))return{no:+m[1],rest:m[2],strong:1};
+ if((m=/^[(\[{]\s*(\d{1,2})\s*[)\]}]\s*[:：\-–.]?\s*(.*)$/.exec(x)))return{no:+m[1],rest:m[2],strong:1};
+ if((m=/^(\d{1,2})\s*[)(\].\-–:/\\|]\s*(?!\d)(.*)$/.exec(x)))return{no:+m[1],rest:m[2],strong:1};
+ if((m=/^(\d{1,2})\s+([\u0600-\u06FFA-Za-z(«"].*)$/.exec(x))&&+m[1]===last+1)return{no:+m[1],rest:m[2],strong:0};
+ return null;
+}
 function qrItemsLocal(T){
- T=qrNorm(T);const lines=T.split('\n');const items=[];let cur=null;
- lines.forEach(l=>{const m=/^\s*(?:السؤال\s*)?[(\[]?\s*(\d{1,2})\s*[)(\].\-–:]\s*(.*)$/.exec(l);if(m&&+m[1]<=60&&!/^\s*\d{1,2}\s*[.\-–]\s*\d/.test(l)){cur={no:+m[1],text:m[2],body:[m[2]]};items.push(cur)}else if(cur)cur.body.push(l)});
+ T=qrCircled(qrNorm(T));const lines=T.split('\n');const items=[];let cur=null,last=0;
+ lines.forEach(l=>{const q=qrNum(l,last);const ok=q&&q.no>=1&&q.no<=60&&(q.strong?(q.no===last+1||(!items.length&&q.no<=3)||(q.no>last&&q.no<=last+3)):true);if(ok){cur={no:q.no,text:q.rest,body:[q.rest]};items.push(cur);last=q.no}else if(cur)cur.body.push(l)});
  const out=[];
  items.forEach(it=>{const b=it.body.join('\n');const opts=qrOpts(b),M=qrMarks(b);const fig=/الشكل|شكل\s*\(?\d|الرسم|المخطط|الجدول|الرسم البياني|المنحنى|الموضح[ةه]?\s*بالشكل/.test(b);
   if(opts>=4){out.push({no:String(it.no),type:'اختيار من متعدد',marks:M.length?M.reduce((a,c)=>a+c,0):null,fig,diff:'',ao:''});return}
@@ -5145,8 +5158,7 @@ function qrBpHTML(B,cls){
 function qrBpText(B,cls){const T=qrTargets(cls);return[`عدد المفردات ${B.N}، مجموع الدرجات ${B.tot||'—'}`,'الأنماط: '+B.types.map(x=>`${x.v} ${x.n} (${x.mk} درجة)`).join('، '),`الرسوم والأشكال: ${B.fig} مفردة`,...(B.hasAo?['أهداف التقويم: '+B.ao.map(x=>`${x.v} ${x.n} مفردة، ${x.mk} درجة (${x.pm}%${T[x.v]?'، المستهدف '+T[x.v]+'%':''})`).join('؛ ')]:[]),...(B.hasDiff?['الصعوبة: '+B.diff.map(x=>`${x.v} ${x.n} (${x.pm}%)`).join('، ')]:[])].join('\n')}
 function qrLocal(test,model,max){
  const T=AR(test||''),M=AR(model||''),out={specs:[],lang:[],sci:[],items:0};
- const qn=[...T.matchAll(/(?:^|\n)\s*(?:السؤال\s*)?(\d{1,2})\s*[-.)]/g)].map(m=>+m[1]);
- const nums=[...new Set(qn)];out.items=nums.length;
+ const nums=[...new Set(qrItemsLocal(T).map(i=>parseInt(i.no,10)))];out.items=nums.length;
  const has=re=>re.test(T);
  const head=[['المدرسة',/مدرس[ةه]/],['المادة',/الماد[ةه]/],['الصف',/الصف|الشعب[ةه]/],['الزمن',/الزمن|المد[ةه]/],['الدرجة',/الدرج[ةه]/],['اسم الطالب',/اسم\s*الطالب/]].filter(([,r])=>!has(r)).map(([l])=>l);
  out.specs.push({c:qrCrit()[0],ok:!head.length,note:head.length?'غير موجود: '+head.join('، '):'مكتمل'});
