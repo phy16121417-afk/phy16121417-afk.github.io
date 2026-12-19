@@ -542,7 +542,7 @@ function migVisit(v){
  }
  return v;
 }
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{}}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);if(Array.isArray(b.plan))b.plan=b.plan.map(migPlan);return b}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.wk=o.wk&&typeof o.wk==='object'?o.wk:{weeks:{}};b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{}}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);if(Array.isArray(b.plan))b.plan=b.plan.map(migPlan);return b}
 
 function demoData(){
  const o=blank();
@@ -580,7 +580,7 @@ let st,demo=false,ref=null,dbReady=false,saveT=null,syncState='local',pushing=fa
 try{const raw=LS.get(KEY);if(raw)st=fix(JSON.parse(raw))}catch(e){}
 if(!st&&window.__SEED){try{st=fix(window.__SEED);LS.set(KEY,JSON.stringify(st))}catch(e){}}
 if(!st){st=blank()}
-const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach','nr','comm','arch','archLog'];
+const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach','nr','comm','arch','archLog','wk'];
 const SNAME=k=>k==='meta'?'بيانات المدرسة':(SM[k]?SM[k].t:k);
 let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]))};snapAll();
 let pend=new Set((LS.get('sjl-pend')||'').split(',').filter(Boolean));
@@ -810,7 +810,7 @@ async function setPhoto(file){
 }
 function vHome(){
  const r=readiness();
- return demoBar()+instCard()+leadCard()+`<section class="hero">
+ return demoBar()+instCard()+leadCard()+wkHome()+`<section class="hero">
  <div style="font-size:14px;opacity:.85">جاهزية ملفك للزيارة الإشرافية · ${AC().length} بنداً</div>
  <div class="pct">${r.pct}٪</div><div class="bar"><i style="width:${r.pct}%"></i></div>
  <p>كل ما تُنجزه في المنصة يُحسب دليلاً تلقائياً: الزيارات، الاجتماعات، تحليل النتائج، النماذج، الاستبيانات.</p>
@@ -3546,8 +3546,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-20';
+const APP_VER='2026.12.19-21';
 const CHANGES=[
+ ['2026.12.19-21','الخطة الأسبوعية',['تبويب «الخطة الأسبوعية» في الأعمال: الفصل 5 أشهر والشهر 4 أسابيع','قالب يتنوّع حسب مرحلة الفصل وأسبوع الشهر وبيانات السجل (المعلمون الأقل زيارة، توصيات غير منفذة، خطة المادة، الجولات والمجتمعات، الإنماء المهني)','توليد بالذكاء الاصطناعي، وإنشاء خطط الفصل كاملاً، وترحيل المهام غير المنفذة والمؤجلة تلقائياً','مؤشرات الإنجاز، وطباعة الأسبوع والشهر وتقرير الفصل، وبطاقة «خطة هذا الأسبوع» في الرئيسية']],
  ['2026.12.19-20','توليد وطباعة',['«🤖 توليد أعمال المجال» في «المادة والطلبة» وفي كل نماذجه: بالذكاء الاصطناعي عند تفعيله، أو من بيانات السجل (التشكيلات، تحليل النتائج، الاختبارات القصيرة، تحليل الزيارات) دون اختراع أرقام','«📅 توليد متابعة الشهر» في متابعة أعمال المعلمين: سطر لكل معلم، والتحضير من منصة نور، وزيارات الشهر في الملاحظات، مع خيار البدء بتقييمات الشهر السابق','إصلاح «تقرير PDF» و«نموذج فارغ للطباعة»: معاينة ثم طباعة/حفظ PDF من نافذة التطبيق بخط عربي سليم، مع بقاء التنزيل المباشر','الطباعة في كل البرنامج صارت من نافذة التطبيق نفسها (تعمل على iPhone)']],
  ['2026.12.19-19','توليد الخطط من تحليل الزيارات',['«⚡ توليد من تحليل الزيارات» في خطة جولات التعلم وخطة مجتمع التعلم المهني، وفي صفحة تحليل الزيارات','تُبنى الخطة من أضعف بنود الاستمارة متوسطاً، ومحاور الجوانب التي تحتاج إلى تطوير، والتوصيات المتكررة، والمعلمين والشعب الأحوج','معاينة واختيار قبل الإضافة، وتعبئة النموذج اليدوي الجديد تلقائياً من التحليل']],
  ['2026.12.19-18','إصلاح تحليل التشكيلات',['عدم حساب الشعبة مرتين: توحيد أسماء الصفوف والشعب (11/1 و1 و١)، واستبعاد الأسطر المكررة، وعدم جمع سطر إجمالي الصف مع شعبه المفصّلة — في التحليل فقط دون تعديل البيانات','الشعبة الموزعة على المواد تُحسب شعبة واحدة بطلابها الفعليين','أسماء الشعب في الرسوم مع الصف (مثل 9/1)']],
@@ -4582,7 +4583,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='arIn'||
 
 
 /* ===== تنظيم التبويبات: مجموعات رئيسية وتبويبات فرعية دون تكرار ===== */
-const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['comm','التواصل المهني']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
+const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['week','الخطة الأسبوعية'],['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['comm','التواصل المهني']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
 const pageOf=v=>v.startsWith('s-')||v==='report'?'record':v.startsWith('arch-v-')?'arch':v.startsWith('van-')?'van':v.startsWith('tp-')?'tlist':/^(d-|t-)/.test(v)?'works':v==='new'?'home':v;
 function navSync(v){const p=pageOf(v),g=NAVG.find(x=>x[1].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===g[0]));const ta=document.querySelector('#tabs a.on');if(ta&&ta.scrollIntoView)try{ta.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
  const sb=$('#subtabs'),w=$('#subw');if(!sb)return;if(g[1].length<2){sb.hidden=true;return}sb.hidden=false;w.innerHTML=g[1].map(([k,l])=>`<a href="#${k}" class="${k===p?'on':''}">${l}</a>`).join('');const on=w.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
@@ -4945,6 +4946,117 @@ async function stuGen(only){
 function stuAdd(){if(!STUG)return;const L=STUG.L.filter((x,i)=>STUG.on[i]);if(!L.length){toast('لم تحدد شيئاً');return}st.works=st.works||[];L.forEach(x=>st.works.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),_t:Date.now(),tpl:x.tpl,...x.r}));STUG=null;save();close();toast(`✓ أُضيف ${L.length===1?'عمل واحد':L.length+' أعمال'} إلى «المادة والطلبة»`);render()}
 document.addEventListener('change',e=>{const t=e.target;if(STUG&&t.dataset&&t.dataset.stuc!=null)STUG.on[+t.dataset.stuc]=t.checked});
 
+/* ================= الخطة الأسبوعية للمعلم الأول (الشهر = 4 أسابيع) ================= */
+const WKT={'الأول':[['سبتمبر',9],['أكتوبر',10],['نوفمبر',11],['ديسمبر',12],['يناير',1]],'الثاني':[['فبراير',2],['مارس',3],['أبريل',4],['مايو',5],['يونيو',6]]};
+const WDAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس'];
+const WST=['مخطط','نُفّذ','لم يُنفّذ','أُجّل'];
+const WCAT=['الإشراف الفني','منصة نور','التخطيط','الإنماء المهني','الطلبة والنتائج','التواصل','إداري'];
+const AMN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WK=()=>{const w=st.wk=st.wk&&typeof st.wk==='object'?st.wk:{};w.weeks=w.weeks&&typeof w.weeks==='object'?w.weeks:{};return w};
+let WKSEL=null;
+function wkYear(){const y=st.meta.year&&/(\d{4})/.exec(AR(st.meta.year));return y?+y[1]:+(acYear(todayS())||'').slice(0,4)||new Date().getFullYear()}
+function wkList(term){
+ const y0=wkYear();const L=[];
+ (WKT[term]||[]).forEach(([mn,m],mi)=>{const y=term==='الأول'?(m>=8?y0:y0+1):y0+1;const f=new Date(y,m-1,1);const dw=f.getDay();let s=new Date(f);if(dw<=4)s.setDate(1-dw);else s.setDate(1+(7-dw));
+  for(let w=1;w<=4;w++){const a=new Date(s);a.setDate(s.getDate()+(w-1)*7);const e=new Date(a);e.setDate(a.getDate()+4);L.push({key:`${y0}|${term}|${mi}|${w}`,term,mi,mn,w,n:L.length+1,a:ymd(a),e:ymd(e)})}});
+ return L;
+}
+const wkCurTerm=()=>termOf(todayS())||'الأول';
+function wkCur(){const L=wkList(wkCurTerm()),t=todayS();return L.find(x=>addD(x.a,-1)<=t&&addD(x.a,5)>=t)||L.find(x=>x.a>=t)||L[L.length-1]}
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return ymd(x)};
+const fmtD=d=>{const x=new Date(d+'T00:00:00');return x.getDate()+' '+AMN[x.getMonth()]};
+const wkLabel=W=>`الأسبوع ${W.w} من ${W.mn} (${fmtD(W.a)} – ${fmtD(W.e)})`;
+function wkStage(W){const N=wkList(W.term).length;return W.n<=2?'الانطلاق والتهيئة':W.n>N-3?'التقويم والمراجعة الختامية':'التنفيذ والمتابعة'}
+const tk=(t,cat,day,src)=>({id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,cat,day:day||'',st:'مخطط',src:src||'قالب'});
+function wkTemplate(W){
+ const T=[],stage=wkStage(W),N=wkList(W.term).length,inW=d=>{d=normDate(d);return d&&d>=W.a&&d<=addD(W.a,6)};
+ const teach=(st.teachers||[]).map(t=>t.name).filter(Boolean);
+ /* زيارات: الأقل زيارة هذا الفصل أولاً */
+ const cnt=teach.map(n=>[n,(st.visits||[]).filter(v=>termOf(normDate(v.date))===W.term&&(sameP(v.teacher,n))).length]).sort((a,b)=>a[1]-b[1]);
+ const pick=cnt.length?[cnt[(W.n*2-2)%cnt.length],cnt[(W.n*2-1)%cnt.length]].filter((x,i,a)=>x&&a.findIndex(y=>y[0]===x[0])===i):[];
+ T.push(tk('متابعة تحضير المعلمين في منصة نور وتقديم التغذية الراجعة','منصة نور','الأحد'));
+ if(pick.length)pick.forEach((p,i)=>T.push(tk(`زيارة صفية إشرافية: ${p[0]} (زياراته هذا الفصل: ${p[1]})`,'الإشراف الفني',WDAYS[1+i*2])));else T.push(tk('زيارة صفية إشرافية (حسب جدول الزيارات)','الإشراف الفني','الإثنين'));
+ const pend=(st.visits||[]).filter(v=>v.recs&&(v.recStatus||'لم تُنفّذ')!=='نُفّذت').length;if(pend)T.push(tk(`متابعة تنفيذ توصيات الزيارات السابقة (${pend} توصية غير منفذة)`,'الإشراف الفني','الثلاثاء'));
+ T.push(tk('متابعة سجل التقويم وملفات أعمال الطلبة لمعلم أو أكثر','الطلبة والنتائج','الأربعاء'));
+ if(stage==='الانطلاق والتهيئة'){T.push(tk('توزيع الأنصبة والجداول والمهام على معلمي المادة','إداري','الأحد'));T.push(tk('إعداد خطة المادة / مراجعتها مع المعلمين','التخطيط','الإثنين'));T.push(tk('زيارات تشخيصية واستقبال المعلمين الجدد','الإشراف الفني','الثلاثاء'))}
+ if(W.w===1){T.push(tk(`اجتماع المادة الشهري: خطة شهر ${W.mn} ومتابعة الشهر السابق`,'التخطيط','الأحد'));}
+ if(W.w===2){const wp=(st.works||[]).filter(w=>w.tpl==='walkplan'&&String(w.schedule||'').split(/[،,\s]+/).some(inW));T.push(tk(wp.length?`جولة تعلم: ${wp[0].focus||wp[0].title||''}`:'جولة تعلم قصيرة أو تبادل زيارات بين المعلمين','الإشراف الفني','الأربعاء'))}
+ if(W.w===1||W.w===3){const pp=(st.works||[]).filter(w=>w.tpl==='plcplan');T.push(tk(pp.length?`لقاء مجتمع التعلم المهني: ${pp[0].group||pp[0].title||''}`:'لقاء مجتمع التعلم المهني','الإنماء المهني','الثلاثاء'))}
+ if(W.w===3)T.push(tk('متابعة البرامج العلاجية والإثرائية وحصص التقوية','الطلبة والنتائج','الإثنين'));
+ if(W.w===4){T.push(tk(`متابعة أعمال المعلمين الشهرية لشهر ${W.mn} (التحضير، الخطط، سجل التقويم، الملفات، الأنشطة)`,'الإشراف الفني','الأحد'));T.push(tk(`تحديث السجل وإعداد تقرير شهر ${W.mn}`,'إداري','الخميس'))}
+ if(W.n===6||W.n===13)T.push(tk(`تحليل نتائج الاختبار القصير ${W.n===6?'الأول':'الثاني'} ووضع الخطط العلاجية`,'الطلبة والنتائج','الأربعاء'));
+ if(W.n>N-4&&W.n<=N-1)T.push(tk('حصص مراجعة للصفوف الختامية ومراجعة الاختبارات','الطلبة والنتائج','الثلاثاء'));
+ if(W.n===N){T.push(tk('تحليل نتائج الفصل وإعداد التقرير الختامي','الطلبة والنتائج','الأحد'));T.push(tk('أرشفة الفصل في الأرشيف الأكاديمي','إداري','الخميس'))}
+ /* من السجل: بنود خطة المادة الجارية، والإنماء المهني، ومواعيد الجولات والمجتمعات المحددة */
+ (st.plan||[]).filter(p=>{const f=normDate(p.from),t=normDate(p.to)||f;return f&&f<=W.e&&t>=W.a}).slice(0,3).forEach(p=>T.push(tk('خطة المادة: '+String(p.act||'').split('\n')[0].replace(/^•\s*/,'').slice(0,90),'التخطيط','','خطة المادة')));
+ (st.pd||[]).filter(p=>inW(p.date)).forEach(p=>T.push(tk('إنماء مهني: '+(p.title||p.kind||''),'الإنماء المهني','','الإنماء المهني')));
+ const focus=wkFocus(W);
+ return{focus,tasks:T};
+}
+function wkFocus(W){let W2=[];try{W2=visitInsights().W}catch(e){}const F=['التخطيط وتوزيع المهام','متابعة التحضير والتغذية الراجعة','الزيارات الصفية','توظيف التقنية والمختبر','التقويم وتحليل النتائج','البرامج العلاجية والإثرائية','الإنماء المهني ومجتمعات التعلم','التواصل مع الإدارة والأسرة'];
+ const f=W2.length&&W.n>2?(IFOC[W2[(W.n-3)%W2.length].k]||W2[(W.n-3)%W2.length].t.split(/[،(]/)[0]):F[(W.n-1)%F.length];return wkStage(W)+' – '+f}
+function wkCarry(W,data){
+ const L=wkList(W.term),i=L.findIndex(x=>x.key===W.key);if(i<1)return;const P=WK().weeks[L[i-1].key];if(!P)return;
+ (P.tasks||[]).forEach(t=>{if((t.st==='لم يُنفّذ'||t.st==='أُجّل')&&!t.carried){t.carried=1;data.tasks.push({...tk(t.t,t.cat,'','مُرحّلة من '+L[i-1].mn+' أ'+L[i-1].w),carried:0})}});
+}
+function wkMake(W,force){const K=WK();if(K.weeks[W.key]&&!force)return K.weeks[W.key];const old=K.weeks[W.key];const d=wkTemplate(W);const data={focus:d.focus,notes:old?old.notes||'':'',tasks:[...(old?old.tasks.filter(t=>t.st==='نُفّذ'||t.src==='يدوي'):[]),...d.tasks.filter(t=>!(old&&old.tasks.some(o=>(o.st==='نُفّذ'||o.src==='يدوي')&&NORM(o.t)===NORM(t.t))))]};wkCarry(W,data);K.weeks[W.key]=data;return data}
+function wkStats(D){const T=(D&&D.tasks)||[],d=T.filter(t=>t.st==='نُفّذ').length,nd=T.filter(t=>t.st==='لم يُنفّذ').length,pp=T.filter(t=>t.st==='أُجّل').length;return{n:T.length,d,nd,pp,p:T.length?Math.round(d/T.length*100):0}}
+function wkHome(){const W=wkCur();if(!W)return'';const D=WK().weeks[W.key],S=wkStats(D);return`<a class="card" href="#week" style="display:block;padding:12px 16px;margin-bottom:12px;text-decoration:none;color:inherit"><b>🗓️ خطة هذا الأسبوع</b> · <span class="muted">${esc(wkLabel(W))}</span><div style="margin-top:4px;font-size:14px">${D?`${S.n} مهمة · نُفّذ ${S.d} · الإنجاز ${S.p}%${D.focus?' · 🎯 '+esc(D.focus):''}`:'لم تُنشأ بعد — اضغط لإنشائها'}</div></a>`}
+function vWeek(){
+ const term=WKSEL&&WKSEL.term||wkCurTerm(),L=wkList(term);let W=WKSEL&&L.find(x=>x.key===WKSEL.key)||wkCur();if(!L.find(x=>x.key===W.key))W=L[0];
+ const D=WK().weeks[W.key],S=wkStats(D);
+ const opt=L.map(x=>{const s=wkStats(WK().weeks[x.key]);return`<option value="${x.key}" ${x.key===W.key?'selected':''}>${esc(wkLabel(x))}${WK().weeks[x.key]?' · '+s.p+'%':''}</option>`}).join('');
+ const stc={'مخطط':'','نُفّذ':'on','لم يُنفّذ':'bad','أُجّل':'warn'};
+ const byDay=D?[...WDAYS,''].map(dy=>[dy,D.tasks.map((t,i)=>[t,i]).filter(([t])=>(t.day||'')===dy)]).filter(x=>x[1].length):[];
+ return CLS_CSS+`<div class="card wkh" style="padding:16px;margin-bottom:12px"><h2 style="margin:0 0 4px">🗓️ الخطة الأسبوعية للمعلم الأول</h2>
+ <p class="muted" style="margin:0 0 10px;font-size:14px">${esc(st.meta.year||acYear(todayS()))} — الفصل الدراسي ${esc(term)} · ${L.length} أسبوعاً (الشهر 4 أسابيع) · القالب يتنوّع حسب مرحلة الفصل ومهام المعلم الأول وبيانات السجل، والمهام غير المنفذة أو المؤجلة تُرحّل للأسبوع التالي تلقائياً.</p>
+ <div class="row" style="gap:6px;margin-bottom:8px"><select class="btn" data-wk="term" style="flex:0 0 auto">${Object.keys(WKT).map(t=>`<option ${t===term?'selected':''}>${t}</option>`).join('')}</select><button class="btn sm" data-act="wkprev">‹ السابق</button><select class="btn" data-wk="sel" style="flex:1 1 200px">${opt}</select><button class="btn sm" data-act="wknext">التالي ›</button></div>
+ <div class="row" style="gap:6px"><button class="btn pri" data-act="wkmake" data-k="${W.key}">＋ ${D?'إعادة إنشاء خطة الأسبوع من القالب':'إنشاء خطة الأسبوع'}</button><button class="btn" style="background:linear-gradient(90deg,#f0b23e,#e8743b);color:#fff;border:0" data-act="wkai" data-k="${W.key}">✨ توليد بالذكاء الاصطناعي</button><button class="btn" data-act="wkall">⧉ إنشاء خطط الفصل كاملاً</button><button class="btn" data-act="wkprint" data-k="${W.key}">🖨️ طباعة الأسبوع</button><button class="btn" data-act="wkmonth" data-k="${W.key}">🖨️ خطة شهر ${esc(W.mn)}</button><button class="btn" data-act="wkrep">⬇️ تقرير الفصل</button></div></div>
+ <div class="cak-g" style="margin-bottom:12px">${[[S.n,'مهام الأسبوع',''],[S.d,'نُفّذ','ok'],[S.nd+' / '+S.pp,'لم يُنفّذ / أُجّل',S.nd+S.pp?'bad':''],[S.p+'%','نسبة الإنجاز','']].map(([v,l,c])=>`<div class="card cak ${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="card" style="padding:14px 16px"><div class="sec-h" style="margin:0 0 6px"><div><h3 style="margin:0">الأسبوع ${W.n} · ${esc(wkLabel(W))}</h3>${D?`<div style="margin-top:4px">🎯 ${esc(D.focus||'')}</div>${D.notes?`<small class="muted">${esc(D.notes)}</small>`:''}`:''}</div>${D?`<span class="row" style="gap:6px"><button class="btn sm" data-act="wktask" data-k="${W.key}">＋ مهمة</button><button class="btn sm" data-act="wkfocus" data-k="${W.key}">✎ المحور والملاحظات</button><button class="btn sm" data-act="wkdel" data-k="${W.key}" aria-label="حذف خطة الأسبوع">🗑</button></span>`:''}</div>
+ ${D?byDay.map(([dy,A])=>`<h4 style="margin:12px 0 4px">${dy||'خلال الأسبوع'}</h4><div class="list">${A.map(([t,i])=>`<div class="item" style="gap:8px;flex-wrap:wrap"><button class="chipbtn" data-act="wkst" data-k="${W.key}" data-i="${i}" title="تغيير الحالة"><span class="chip ${stc[t.st]||''}">${t.st}</span></button><span class="t" style="flex:1 1 200px"><b style="font-weight:600">${esc(t.t)}</b><small>${esc(t.cat||'')}${t.src&&t.src!=='قالب'?' · '+esc(t.src):''}</small></span><span style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm" style="min-width:36px" data-act="wkedit" data-k="${W.key}" data-i="${i}" aria-label="تعديل">✎</button><button class="btn sm" style="min-width:36px" data-act="wkrm" data-k="${W.key}" data-i="${i}" aria-label="حذف">✕</button></span></div>`).join('')}</div>`).join(''):`<div class="empty">لا توجد خطة لهذا الأسبوع بعد. اضغط «إنشاء خطة الأسبوع» لتوليدها من القالب وبيانات السجل${SAMPLE?'، أو «توليد بالذكاء الاصطناعي»':''}.</div>`}</div>`;
+}
+function wkFind(k){for(const t of Object.keys(WKT)){const x=wkList(t).find(w=>w.key===k);if(x)return x}return null}
+async function wkAI(k){
+ const W=wkFind(k);if(!W)return;if(!SAMPLE){wkMake(W,true);save();render();toast('الذكاء الاصطناعي غير مفعّل؛ وُلّدت الخطة من القالب وبيانات السجل. فعّله من الإعدادات ← الذكاء الاصطناعي.');return}toast('جارٍ توليد خطة الأسبوع بالذكاء الاصطناعي…');
+ const base=wkTemplate(W);let I={W:[],V:[]};try{I=visitInsights()}catch(e){}
+ const ctx={الأسبوع:wkLabel(W),رقم_الأسبوع_في_الفصل:W.n,عدد_أسابيع_الفصل:wkList(W.term).length,المرحلة:wkStage(W),الفصل:W.term,المادة:st.meta.subject,المعلمون_وعدد_زياراتهم:(st.teachers||[]).map(t=>({الاسم:t.name,الزيارات:(st.visits||[]).filter(v=>sameP(v.teacher,t.name)&&termOf(normDate(v.date))===W.term).length})),بنود_الزيارات_الأضعف:I.W.map(w=>w.t),خطة_المادة_الجارية:(st.plan||[]).filter(p=>{const f=normDate(p.from),t=normDate(p.to)||f;return f&&f<=W.e&&t>=W.a}).map(p=>p.act),مهام_القالب:base.tasks.map(t=>t.t),مهام_مرحّلة:((WK().weeks[k]||{}).tasks||[]).filter(t=>/مُرحّلة/.test(t.src||'')).map(t=>t.t)};
+ try{
+  const out=await SAMPLE.json(`أنت تساعد معلماً أول لمادة ${st.meta.subject||'العلوم'} في سلطنة عُمان على تنظيم خطته الأسبوعية (الشهر 4 أسابيع). أعدّ خطة هذا الأسبوع من 8 إلى 12 مهمة عملية موزعة على أيام الدوام (الأحد–الخميس)، متوازنة بين: الإشراف الفني والزيارات، منصة نور، التخطيط، الإنماء المهني ومجتمعات التعلم، الطلبة والنتائج، التواصل، والمهام الإدارية. راعِ مرحلة الفصل، وقدّم المعلمين الأقل زيارة، واستهدف بنود الزيارات الأضعف، وأبقِ المهام المرحّلة. لا تخترع أرقاماً أو أسماء غير موجودة.\nأعد JSON فقط: {"focus":"محور الأسبوع (المرحلة – الموضوع)","tasks":[{"t":"المهمة","cat":"إحدى: ${WCAT.join('|')}","day":"إحدى: ${WDAYS.join('|')}"}]}\n\nالبيانات:\n${JSON.stringify(ctx)}`);
+  const T=(out&&Array.isArray(out.tasks)?out.tasks:[]).filter(x=>x&&x.t).slice(0,14).map(x=>tk(String(x.t).slice(0,200),WCAT.includes(x.cat)?x.cat:'إداري',WDAYS.includes(x.day)?x.day:'','ذكاء اصطناعي'));
+  if(!T.length){toast('لم يُرجع الذكاء الاصطناعي مهام');return}
+  const K=WK(),old=K.weeks[k];const keep=old?old.tasks.filter(t=>t.st==='نُفّذ'||t.src==='يدوي'||/مُرحّلة/.test(t.src||'')):[];
+  K.weeks[k]={focus:String(out.focus||base.focus).slice(0,140),notes:old?old.notes||'':'',tasks:[...keep,...T]};save();render();toast('✓ وُلّدت خطة الأسبوع بالذكاء الاصطناعي');
+ }catch(e){if(e&&e.code!=='cancelled')toast(aiErrMsg(e))}
+}
+function wkTaskForm(k,i){const D=WK().weeks[k];const t=i!=null?D.tasks[i]:{t:'',cat:'الإشراف الفني',day:'',st:'مخطط'};
+ open(`<div class="h"><h3>${i!=null?'تعديل مهمة':'مهمة جديدة'}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="wkForm" data-k="${k}" data-i="${i??''}" onsubmit="return false">
+ <label class="full">المهمة<textarea name="t" rows="2">${esc(t.t)}</textarea></label><label>المجال<select name="cat">${WCAT.map(c=>`<option ${c===t.cat?'selected':''}>${c}</option>`).join('')}</select></label><label>اليوم<select name="day"><option value="">خلال الأسبوع</option>${WDAYS.map(c=>`<option ${c===t.day?'selected':''}>${c}</option>`).join('')}</select></label><label>الحالة<select name="st">${WST.map(c=>`<option ${c===t.st?'selected':''}>${c}</option>`).join('')}</select></label></form>
+ <div class="f"><button class="btn pri" data-act="wksave">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`)}
+function wkFocusForm(k){const D=WK().weeks[k];open(`<div class="h"><h3>المحور والملاحظات</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="wkfForm" data-k="${k}" onsubmit="return false"><label class="full">محور الأسبوع<input name="focus" value="${esc(D.focus||'')}"></label><label class="full">ملاحظات<textarea name="notes" rows="3">${esc(D.notes||'')}</textarea></label></form><div class="f"><button class="btn pri" data-act="wkfsave">حفظ</button><button class="btn" data-act="close">إلغاء</button></div>`)}
+function wkTable(W,D){if(!D)return'<p class="none">لا توجد خطة.</p>';return`<h3 style="margin:10px 0 4px">الأسبوع ${W.n}: ${esc(wkLabel(W))}</h3><p style="margin:0 0 6px">🎯 ${esc(D.focus||'')}</p><table><thead><tr><th style="width:12%">اليوم</th><th>المهمة</th><th style="width:16%">المجال</th><th style="width:11%">الحالة</th></tr></thead><tbody>${[...D.tasks].sort((a,b)=>(WDAYS.indexOf(a.day)+1||9)-(WDAYS.indexOf(b.day)+1||9)).map(t=>`<tr><td>${esc(t.day||'خلال الأسبوع')}</td><td>${esc(t.t)}</td><td>${esc(t.cat||'')}</td><td>${esc(t.st)}</td></tr>`).join('')}</tbody></table>${D.notes?`<p><b>ملاحظات:</b> ${esc(D.notes)}</p>`:''}`}
+function wkRep(term){const L=wkList(term);const R=L.map(W=>[W,wkStats(WK().weeks[W.key])]);const tot=R.reduce((m,[,s])=>({n:m.n+s.n,d:m.d+s.d}),{n:0,d:0});
+ return`<h3>ملخص الفصل ${esc(term)}: ${tot.n} مهمة · نُفّذ ${tot.d} · نسبة الإنجاز ${tot.n?Math.round(tot.d/tot.n*100):0}%</h3><table><thead><tr><th>الأسبوع</th><th>المحور</th><th>المهام</th><th>نُفّذ</th><th>لم يُنفّذ</th><th>أُجّل</th><th>الإنجاز</th></tr></thead><tbody>${R.map(([W,s])=>`<tr><td>${W.n}. ${esc(W.mn)} أ${W.w}</td><td>${esc((WK().weeks[W.key]||{}).focus||'—')}</td><td>${s.n||'—'}</td><td>${s.d||''}</td><td>${s.nd||''}</td><td>${s.pp||''}</td><td>${s.n?s.p+'%':''}</td></tr>`).join('')}</tbody></table>`}
+function wkClick(a,b){
+ const k=b.dataset.k,i=b.dataset.i===undefined||b.dataset.i===''?null:+b.dataset.i;const K=WK();
+ if(a==='wkmake'){const W=wkFind(k);if(K.weeks[k]&&!confirm('إعادة إنشاء خطة الأسبوع من القالب؟ تبقى المهام المنفذة والمضافة يدوياً.'))return;wkMake(W,true);save();render();toast('✓ أُنشئت خطة الأسبوع')}
+ else if(a==='wkai')wkAI(k);
+ else if(a==='wkall'){const term=WKSEL&&WKSEL.term||wkCurTerm();let n=0;wkList(term).forEach(W=>{if(!K.weeks[W.key]){wkMake(W);n++}});save();render();toast(n?`✓ أُنشئت خطط ${n} أسبوعاً`:'كل أسابيع الفصل لها خطط')}
+ else if(a==='wkprev'||a==='wknext'){const term=WKSEL&&WKSEL.term||wkCurTerm(),L=wkList(term),cur=WKSEL&&L.find(x=>x.key===WKSEL.key)||wkCur();const j=L.findIndex(x=>x.key===cur.key)+(a==='wknext'?1:-1);if(L[j]){WKSEL={term,key:L[j].key};render()}}
+ else if(a==='wkst'){const t=K.weeks[k].tasks[i];t.st=WST[(WST.indexOf(t.st)+1)%WST.length];save();render()}
+ else if(a==='wkrm'){K.weeks[k].tasks.splice(i,1);save();render()}
+ else if(a==='wkdel'){if(confirm('حذف خطة هذا الأسبوع؟')){delete K.weeks[k];save();render()}}
+ else if(a==='wktask'||a==='wkedit')wkTaskForm(k,a==='wkedit'?i:null);
+ else if(a==='wksave'){const f=$('#wkForm');const o={t:f.elements.t.value.trim(),cat:f.elements.cat.value,day:f.elements.day.value,st:f.elements.st.value};if(!o.t){toast('اكتب المهمة');return}const D=K.weeks[f.dataset.k];if(f.dataset.i==='')D.tasks.push({...tk(o.t,o.cat,o.day,'يدوي'),st:o.st});else Object.assign(D.tasks[+f.dataset.i],o);save();close();render()}
+ else if(a==='wkfocus')wkFocusForm(k);
+ else if(a==='wkfsave'){const f=$('#wkfForm');Object.assign(K.weeks[f.dataset.k],{focus:f.elements.focus.value,notes:f.elements.notes.value});save();close();render()}
+ else if(a==='wkprint'){const W=wkFind(k);pdfSheet(printHead('الخطة الأسبوعية للمعلم الأول')+wkTable(W,K.weeks[k])+printSig(),'الخطة الأسبوعية - الأسبوع '+W.n+'.pdf',false)}
+ else if(a==='wkmonth'){const W=wkFind(k);const L=wkList(W.term).filter(x=>x.mi===W.mi);pdfSheet(printHead('الخطة الأسبوعية للمعلم الأول — شهر '+W.mn)+L.map(x=>wkTable(x,K.weeks[x.key])).join('')+printSig(),'خطة شهر '+W.mn+'.pdf',false)}
+ else if(a==='wkrep'){const term=WKSEL&&WKSEL.term||wkCurTerm();pdfSheet(printHead('تقرير الخطة الأسبوعية — الفصل '+term)+wkRep(term)+printSig(),'تقرير الخطة الأسبوعية - الفصل '+term+'.pdf',true)}
+ else return false;return true;
+}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.wk)return;if(t.dataset.wk==='term'){WKSEL={term:t.value,key:''};render()}else if(t.dataset.wk==='sel'){WKSEL={term:WKSEL&&WKSEL.term||wkCurTerm(),key:t.value};render()}});
+
 /* ---------- خطة المادة: دمج البنود المتشابهة والتنسيق حسب نموذج البوابة ---------- */
 const LAMFIX=[['خلل','خلال'],['السلمة','السلامة'],['سلمة','سلامة'],['الختبارات','الاختبارات'],['الختبار','الاختبار'],['الطلع','الاطلاع'],['الجتماع','الاجتماع'],['لخذ','لأخذ'],['النشطة','الأنشطة'],['الدوار','الأدوار'],['النصبة','الأنصبة'],['الحتياجات','الاحتياجات'],['الشرافية','الإشرافية'],['الستدامة','الاستدامة'],['والستدامة','والاستدامة'],['العلجية','العلاجية'],['السرة','الأسرة'],['ثلث فعاليات','ثلاث فعاليات'],['المن','الأمن'],['الدوات','الأدوات'],['لدوات','لأدوات'],['الصطناعي','الاصطناعي'],['الولية','الأولية'],['السعافات','الإسعافات'],['ليقل','لا يقل'],['ل يقل','لا يقل'],['الزمات','الأزمات'],['لسجلت','لسجلات'],['الستاذ','الأستاذ'],['البيانت','البيانات'],['خلله','خلاله'],['تدابيرمن','تدابير الأمن'],['لللتعليم','للتعليم'],['االاداء','الأداء'],['الول','الأول'],['الشرافي','الإشرافي'],['الجرائية','الإجرائية'],['والجرائية','والإجرائية'],['الساليب','الأساليب'],['علقات','علاقات'],['المور','الأمور'],['الرتقاء','الارتقاء'],['أخلقيات','أخلاقيات'],['الداء','الأداء'],['الجادة','الإجادة'],['اللتزام','الالتزام'],['ملئم','ملائم'],['الستفادة','الاستفادة'],['الستفاده','الاستفادة'],['عبدا','عبدالله'],['ا له','الله'],['السم','الاسم'],['عبدالسلم','عبدالسلام'],['طلل','طلال'],['ل يوجد','لا يوجد'],['الختبارات','الاختبارات'],['سجلت','سجلات'],['الفكار','الأفكار'],['والفكار','والأفكار'],['الملحظات','الملاحظات'],['والملحظات','والملاحظات'],['جارى','جاري']];
 function lamFix(s){if(!s)return s;let t=String(s);for(const[a,b]of LAMFIX)t=t.replace(new RegExp('(^|[\\s(\\-–•.،,])([وبفل]?)'+a.replace(/ /g,'\\s+')+'(?=$|[\\s).،,:؛])','g'),(m,p,q)=>p+q+b);return t}
@@ -5133,7 +5245,7 @@ function render(){
  const m=st.meta;$('#schoolLine').textContent=[m.school,m.year&&('العام الدراسي '+m.year)].filter(Boolean).join(' · ')||'جاهزية الزيارة الإشرافية';$('header.top h1').textContent=TITLE();
  navSync(v);
  const app=$('#app');
- app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='comm'?vComm():v==='arch'?vArch():v.startsWith('arch-v-')?vArchView(...decodeURIComponent(v.slice(7)).split('|')):v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
+ app.innerHTML=v==='week'?vWeek():v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='comm'?vComm():v==='arch'?vArch():v.startsWith('arch-v-')?vArchView(...decodeURIComponent(v.slice(7)).split('|')):v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
  if(v==='s-docs')fillGallery();
  if(!v.startsWith('arch-v-'))VIEWP=null;perUpdate();syncUI();if(v==='settings')storMeter();if(v==='convert')cvAfter();if(v!=='ach')vidStop();else achAfter();
@@ -5158,6 +5270,7 @@ document.addEventListener('click',e=>{
  else if(a==='aifill')aiFill(null,false);
  else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='vmerge')mergeDupVisits();
+ else if(a.startsWith('wk')&&wkClick(a,b)){}
  else if(a==='planmerge')planMerge();
  else if(a==='pdfprint'){const q=PDFQ;close();if(q)setTimeout(()=>printMain(q.body,q.land),120)}
  else if(a==='pdfdl'){const q=PDFQ;close();if(q){const o=st.meta.pOrient;st.meta.pOrient=q.land?'landscape':'portrait';doPdf(q.body,q.name).finally(()=>st.meta.pOrient=o)}}
