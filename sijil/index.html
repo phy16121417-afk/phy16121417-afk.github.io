@@ -69,8 +69,9 @@ nav.tabs a.on{background:#ffffff1f;color:#fff;font-weight:600}
 <span id="sync" class="sy" role="status"></span><button type="button" class="mtog" id="mtog" data-act="mtog" aria-label="الوضع النهاري/الليلي">🌙</button>
 </div><div class="perbar"><button type="button" id="perpill" class="perpill" data-ar="menu" aria-label="السنوات والفصول الدراسية"></button></div></header>
 <nav class="tabs"><div class="wrap" id="tabs">
-<a href="#home" data-v="home">الرئيسية</a><a href="#works" data-v="works">الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#record" data-v="record">السجل</a><a href="#reports" data-v="reports">التقارير</a><a href="#library" data-v="library">المكتبة</a><a href="#ai" data-v="ai">المساعد الذكي</a><a href="#import" data-v="import">الاستيراد من البوابة</a><a href="#doc" data-v="doc">الطباعة / PDF</a><a href="#convert" data-v="convert">📱 تحويل إلى تطبيق</a><a href="#settings" data-v="settings">الإعدادات</a><a href="#noor" data-v="noor">منصة نور</a><a href="#comm" data-v="comm">📨 التواصل المهني</a><a href="#arch" data-v="arch">🗂️ الأرشيف</a><a href="#ach" data-v="ach">🏆 منجزات المعلم الأول</a>
+<a href="#home" data-v="g-home">🏠 الرئيسية</a><a href="#record" data-v="g-rec">📘 السجل</a><a href="#works" data-v="g-works">🗂️ الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#noor" data-v="g-sup">👁️ المتابعة الإشرافية</a><a href="#reports" data-v="g-rep">📊 التقارير والإنجاز</a><a href="#ai" data-v="g-tools">🧰 الأدوات</a><a href="#settings" data-v="g-set">⚙️ الإعدادات</a>
 </div></nav>
+<nav class="subtabs" id="subtabs" hidden><div class="wrap" id="subw"></div></nav>
 <div class="net" id="net" role="status">لا يوجد اتصال بالإنترنت، يعمل التطبيق بآخر نسخة محفوظة</div>
 
 <style>
@@ -135,6 +136,8 @@ body.ib-on main{padding-bottom:24px}
 #sheet .f.cmact .btn{flex:1 1 auto;min-width:128px}
 .cmcal .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 10px 12px;text-align:center;font-size:13px}.cmcal .calg i{font-style:normal;color:var(--mut);font-size:11px}.cmcal .calg span{position:relative;padding:8px 0;border-radius:8px;background:var(--soft)}.cmcal .calg span.td{outline:2px solid var(--brand)}.cmcal .calg span.has{background:color-mix(in srgb,var(--warn) 25%,var(--soft));cursor:pointer;font-weight:700}.cmcal em{position:absolute;top:2px;left:4px;font-style:normal;font-size:10px;color:var(--bad)}
 .arc.cur{border-color:var(--brand)}.arc{display:grid;gap:4px;margin:0}
+.subtabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top) + 52px);z-index:4}.subtabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}.subtabs .wrap::-webkit-scrollbar{display:none}
+.subtabs a{flex:none;text-decoration:none;color:var(--mut);font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}.subtabs a.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
 .perbar{max-width:1100px;margin:0 auto;padding:0 16px 10px;display:flex}.perpill{font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:6px;background:#ffffff1a;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:6px 14px;cursor:pointer}.perpill b{font-weight:700}.pcar{opacity:.7;font-size:11px}
 .pdot{width:9px;height:9px;border-radius:50%;background:#9aa;flex:none}.pdot.on{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}.pdot.arc{background:#a78bfa}.pdot.end{background:#cbd5e1}
 .permenu{padding:0 16px 16px;display:grid;gap:8px}.pmy{display:flex;align-items:center;gap:10px;margin-top:6px}.pmy b{font-size:17px}
@@ -839,7 +842,7 @@ function vRecord(){
  return demoBar()+`<section class="rec-top">
  <div style="font-size:14px;opacity:.85">أقسام السجل تتعبّأ تلقائياً مما تُدخله في المنصة${eduOrder()?'، منظّمة في '+recGroups().length+' محاور تربوية':'، بنفس ترتيب «'+esc(TITLE())+'»'}.</div>
  <div style="display:flex;align-items:baseline;gap:10px;margin:12px 0 16px"><span class="n">${n}/${V.length}</span><span style="opacity:.85">قسماً فيه بيانات</span></div>
- <a class="btn lite" style="width:100%" href="#doc">طباعة السجل / حفظه PDF</a><a class="btn lite" style="width:100%;margin-top:8px" href="#arch">🗂️ أرشيف العام الدراسي حسب الفصول</a></section>
+ <a class="btn lite" style="width:100%" href="#doc">طباعة السجل / حفظه PDF</a></section>
  ${eduOrder()?recGroups().map((g,gi)=>{const f=g.S.filter(s=>filled(s.id)).length;return`<section class="rgrp"><div class="rgh"><span class="rgn">${gi+1}</span><div><small>المحور ${AR_ORD[gi]||gi+1}</small><b>${esc(g.t)}</b>${g.d?`<span>${esc(g.d)}</span>`:''}</div><span class="chip ${f===g.S.length?'on':''}">${f}/${g.S.length}</span></div>
  <div class="card list">${g.S.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>
  ${g.ln.length?`<div class="rgl">${g.ln.map(([l,h])=>`<a href="${h}">${esc(l)}</a>`).join('')}</div>`:''}</section>`}).join(''):`<div class="card list">${V.map(s=>`<a class="item" href="#s-${s.id}"><span class="ico">${ICON}</span><span class="t"><b>${esc(s.t)}</b><small>${esc(subOf(s.id))}</small></span><span class="chip ${filled(s.id)?'on':''}">${filled(s.id)?'فيه بيانات':'فارغ'}</span></a>`).join('')}</div>`}
@@ -1900,15 +1903,6 @@ function vWorks(){
  return `<div class="sec-h"><div><h2>أعمال المعلم الأول</h2><small class="muted">كل مجال قسم رئيسي، وكل عمل نموذج جاهز للتوثيق والمرفقات والتقرير</small></div></div>
  <div class="kpis"><div><b>${W.length}</b>كل الأعمال</div><div><b>${c('منجز')}</b>منجز</div><div><b>${c('قيد التنفيذ')}</b>قيد التنفيذ</div><div><b>${c('مخطط')}</b>مخطط</div></div>
  <div class="dgrid">${DOMV().map((d,i)=>{const s=domStats(d),p=s.all?Math.round(s.done/s.all*100):0;return`<a class="dcard" href="#d-${d.id}"><small class="muted">المجال ${i+1}</small><b>${esc(d.t)}</b><span class="muted">${esc(d.d)}</span><div class="bar"><i style="width:${p}%"></i></div><small>${s.all} عملاً · منجز ${s.done} · ${p}٪</small></a>`}).join('')}
- <a class="dcard alt" href="#t-walk"><b>جولات التعلم</b><span class="muted">خطة الجولات، سجل كل جولة بأدلتها وفرص التحسين، ونماذج جاهزة للطباعة</span></a>
- <a class="dcard alt" href="#t-plc"><b>مجتمعات التعلم المهنية</b><span class="muted">خطة المجتمع، لقاءات ببروتوكولات جاهزة (تحليل أعمال الطلبة، دراسة الدرس…) وأثرها</span></a>
- <a class="dcard alt" href="#van"><b>تحليل الزيارات الإشرافية</b><span class="muted">تحليل كمي ونوعي وتحليل الأثر على أداء المعلم وتعلّم الطلبة</span></a>
- <a class="dcard alt" href="#ach"><b>منجزات المعلم الأول</b><span class="muted">السجل وإنستجرام ومنصة X في مكان واحد، مع فيديو للإبداع والتميّز</span></a>
- <a class="dcard alt" href="#reports"><b>التقارير والتحليل</b><span class="muted">مؤشرات ورسوم بيانية، مقارنة الفصول والأعوام، تصدير PDF وExcel</span></a>
- <a class="dcard alt" href="#library"><b>مكتبة الموارد والأرشيف</b><span class="muted">كل الملفات والروابط مصنّفة حسب العام والمجال والنوع، مع بحث سريع</span></a>
- <a class="dcard alt" href="#s-docs"><b>الإنجازات</b><span class="muted">إنجازات المعلمين والطلبة، الجوائز والمسابقات والمشاريع، مع معرض الصور</span></a>
- <a class="dcard alt" href="#tlist"><b>سجل المعلمين</b><span class="muted">سجل لكل معلم: الزيارات، التوصيات وتتبع تنفيذها، المسؤوليات</span></a>
- <a class="dcard alt" href="#ai"><b>المساعد الذكي</b><span class="muted">اختبار، أسئلة إثرائية، خطة علاجية، تقرير زيارة، تلخيص النتائج، نشرة</span></a>
  </div>`;
 }
 function vDomain(id){
@@ -1980,7 +1974,7 @@ function reportBody(forPrint){
  return h;
 }
 function vReports(){
- return `<div class="sec-h"><div><h2>التقارير والتحليل</h2><small class="muted">تُحسب تلقائياً من بيانات السجل والأعمال</small></div><div class="row"><a class="btn sm" href="#van">تحليل الزيارات</a><button class="btn sm" data-act="rptpdf">PDF</button><button class="btn sm" data-act="xlsx">Excel</button></div></div>${reportBody(false)}`;
+ return `<div class="sec-h"><div><h2>التقارير والتحليل</h2><small class="muted">تُحسب تلقائياً من بيانات السجل والأعمال</small></div><div class="row"><button class="btn sm" data-act="rptpdf">PDF</button><button class="btn sm" data-act="xlsx">Excel</button></div></div>${reportBody(false)}`;
 }
 
 /* ----- resource library & smart archive ----- */
@@ -3442,8 +3436,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-7';
+const APP_VER='2026.12.19-8';
 const CHANGES=[
+ ['2026.12.19-8','تنظيم التبويبات',['سبعة تبويبات رئيسية مرتبة منطقياً (الرئيسية، السجل، الأعمال، المتابعة الإشرافية، التقارير والإنجاز، الأدوات، الإعدادات) وتحت كل منها تبويبات فرعية','إزالة الأقسام والروابط المكررة']],
  ['2026.12.19-7','الأرشيف الأكاديمي',['شريط السنة والفصل أعلى البرنامج وقائمة السنوات والفصول','صفحة «الأرشيف الأكاديمي» بحالة كل فصل وتواريخه وعدد سجلاته وملخص PDF وExcel للفصل والسنة وسجل عمليات الأرشفة','الفصل الأول من سبتمبر إلى يناير والثاني من فبراير إلى يوليو']],
  ['2026.12.19-6','التواصل المهني والأرشيف',['تبويب «التواصل المهني والمخاطبات»: الشكر والتقدير والشهادات، التوجيه، التنبيهات، المخاطبات الرسمية ومسار الاعتماد، 15 استمارة، 100 قالب، مركز واتساب، السجل والمتابعة والتقارير','ربطه بملف المعلم والزيارات الإشرافية وملف الإنجاز','أرشيف العام الدراسي حسب الفصل الأول والثاني مع الطباعة والاستعادة']],
  ['2026.12.19-5','تبسيط',['حذف قسم «محول الملفات» من البرنامج، وتبقى قراءة الملفات بالذكاء الاصطناعي في نماذج الأقسام']],
@@ -4413,7 +4408,7 @@ function arYears(){const c=curPer(),Y=new Set([c.y]);Object.values(arGroups()).f
 function perPillHTML(){const p=VIEWP||curPer(),[s,k]=arStat(p.y,p.t);return`<span class="pdot ${k}"></span>📅 <b>${esc(p.y)}</b> • الفصل ${esc(p.t)} • ${esc(s)}<span class="pcar">▾</span>`}
 function perUpdate(){const b=$('#perpill');if(b)b.innerHTML=perPillHTML()}
 function perMenu(){const c=curPer(),p=VIEWP||c;
- open(`<div class="h"><h3>السنوات والفصول الدراسية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="permenu">${arYears().map(y=>{const yc=y===c.y;return`<div class="pmy"><b>📚 ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':ARC().some(z=>z.y===y)?'<span class="chip arcb">مؤرشفة</span>':''}</div>${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),n=arCount(arTermData(y,t)),sel=p.y===y&&p.t===t;return`<button class="pmt ${k} ${sel?'sel':''}" data-ar="pick" data-y="${esc(y)}" data-t="${t}" ${k==='fut'?'disabled':''}><span>${k==='on'?'🟢':k==='arc'?'🗄️':k==='fut'?'⏳':'⚪'} الفصل الدراسي ${t}</span><small>${esc(s)} • ${n} سجل</small></button>`}).join('')}`}).join('')}<a class="btn" href="#arch" data-act="close" style="margin-top:10px;width:100%">🗂️ الأرشيف الأكاديمي</a></div>`)}
+ open(`<div class="h"><h3>السنوات والفصول الدراسية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="permenu">${arYears().map(y=>{const yc=y===c.y;return`<div class="pmy"><b>📚 ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':ARC().some(z=>z.y===y)?'<span class="chip arcb">مؤرشفة</span>':''}</div>${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),n=arCount(arTermData(y,t)),sel=p.y===y&&p.t===t;return`<button class="pmt ${k} ${sel?'sel':''}" data-ar="pick" data-y="${esc(y)}" data-t="${t}" ${k==='fut'?'disabled':''}><span>${k==='on'?'🟢':k==='arc'?'🗄️':k==='fut'?'⏳':'⚪'} الفصل الدراسي ${t}</span><small>${esc(s)} • ${n} سجل</small></button>`}).join('')}`}).join('')}<a class="btn" href="#arch" data-act="close" style="margin-top:10px;width:100%">إدارة الأرشيف الأكاديمي</a></div>`)}
 function vArch(){
  const c=curPer(),L=ARLOG();
  return`<div class="sec-h"><div><h2 class="argt">الأرشيف الأكاديمي</h2><span class="arsave"><i></i> محفوظ على هذا الجهاز</span></div></div>
@@ -4462,6 +4457,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!
 });
 document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='arIn'||!t.files[0])return;try{const j=JSON.parse(await t.files[0].text());if(!j.sjlArchive||!j.data)throw 0;const A=ARC();if(A.some(z=>z.y===j.y&&z.t===j.t)){toast('هذا الفصل موجود في الأرشيف');return}A.push({id:'ar'+Date.now().toString(36),y:j.y,t:j.t,at:j.at||new Date().toISOString(),data:j.data});save();render();toast('استُورد أرشيف الفصل '+j.t+' '+j.y)}catch(er){toast('ملف أرشيف غير صالح')}});
 
+
+/* ===== تنظيم التبويبات: مجموعات رئيسية وتبويبات فرعية دون تكرار ===== */
+const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['comm','التواصل المهني']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
+const pageOf=v=>v.startsWith('s-')||v==='report'?'record':v.startsWith('arch-v-')?'arch':v.startsWith('van-')?'van':v.startsWith('tp-')?'tlist':/^(d-|t-)/.test(v)?'works':v==='new'?'home':v;
+function navSync(v){const p=pageOf(v),g=NAVG.find(x=>x[1].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===g[0]));const ta=document.querySelector('#tabs a.on');if(ta&&ta.scrollIntoView)try{ta.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+ const sb=$('#subtabs'),w=$('#subw');if(!sb)return;if(g[1].length<2){sb.hidden=true;return}sb.hidden=false;w.innerHTML=g[1].map(([k,l])=>`<a href="#${k}" class="${k===p?'on':''}">${l}</a>`).join('');const on=w.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+
 /* ---------- modal ---------- */
 function open(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on');const f=$('#sheet input,#sheet select,#sheet textarea');if(f)setTimeout(()=>f.focus(),50)}
 function close(){$('#ov').classList.remove('on');pendingFile=null;if(attURL){const u=attURL;attURL=null;setTimeout(()=>URL.revokeObjectURL(u),1000)}if(pendingReload){pendingReload=false;location.reload()}}
@@ -4498,8 +4500,7 @@ function ask(msg,fn){
 function render(){
  const v=(location.hash||'#home').slice(1);
  const m=st.meta;$('#schoolLine').textContent=[m.school,m.year&&('العام الدراسي '+m.year)].filter(Boolean).join(' · ')||'جاهزية الزيارة الإشرافية';$('header.top h1').textContent=TITLE();
- const top=v==='van'||v.startsWith('van-')?'reports':v.startsWith('s-')?'record':v==='new'||v==='report'?'home':/^(d-|t-|tp-|tlist)/.test(v)?'works':v;
- document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));
+ navSync(v);
  const app=$('#app');
  app.innerHTML=v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='comm'?vComm():v==='arch'?vArch():v.startsWith('arch-v-')?vArchView(...decodeURIComponent(v.slice(7)).split('|')):v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
