@@ -693,7 +693,7 @@ function subOf(id){
  switch(id){
   case 'lead':{const m=LEADF.filter(f=>!st.lead[f[0]]).length;return m?`ناقصة ${m} من ${LEADF.length} حقول`:'مكتملة'}
   case 'teachers':return `${a.filter(t=>t.file&&t.hire&&t.qual).length} من ${a.length} معلم/ة اكتملت بياناتهم`;
-  case 'classes':return a.length?`${new Set(a.map(c=>c.grade)).size} صفوف · ${clsCount(a)} شعبة · ${sum(a,'students')} طالب/ة`:'لم تُدخل';
+  case 'classes':{if(!a.length)return'لم تُدخل';const M=clsModel(a);return`${M.grades.length} صفوف · ${M.nsec} شعبة · ${M.total} طالب/ة`}
   case 'plan':return `${a.length} نشاطاً · انتهت فترة ${a.filter(p=>p.to&&p.to<todayS()).length}`;
   case 'visits':return `${a.length} زيارة`;
   case 'lvisits':{const lv=a.flatMap(r=>LITEMS.map((x,k)=>+r['l'+(k+1)]).filter(Boolean));return `${a.length} ${a.length===1?'زيارة':'زيارات'}${lv.length?' · متوسط المستوى '+(lv.reduce((x,y)=>x+y,0)/lv.length).toFixed(2):''}`}
@@ -3548,8 +3548,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-17';
+const APP_VER='2026.12.19-18';
 const CHANGES=[
+ ['2026.12.19-18','إصلاح تحليل التشكيلات',['عدم حساب الشعبة مرتين: توحيد أسماء الصفوف والشعب (11/1 و1 و١)، واستبعاد الأسطر المكررة، وعدم جمع سطر إجمالي الصف مع شعبه المفصّلة — في التحليل فقط دون تعديل البيانات','الشعبة الموزعة على المواد تُحسب شعبة واحدة بطلابها الفعليين','أسماء الشعب في الرسوم مع الصف (مثل 9/1)']],
  ['2026.12.19-17','تحليل التشكيلات الصفية',['مؤشرات: إجمالي الطلبة، عدد الشعب، متوسط الكثافة، نسبة الشعب المكتظة (حد قابل للتعديل)، الطلبة لكل معلم، النمو عن العام السابق','رسوم: الطلبة حسب الصف وحسب الشعبة، والإقبال على المواد في 11 و12 بنسب الاختيار','توازن الشعب داخل الصف، ومقارنة اختيارات الحادي عشر والثاني عشر، والكثافة مقابل التحصيل من تحليل النتائج','تنبيهات وتوصيات تلقائية، وطباعة التحليل']],
  ['2026.12.19-16','التشكيلات الصفية',['إدخال كل شعبة: الصف، الشعبة، عدد الطلبة، والمادة للصفين الحادي عشر والثاني عشر فقط (يظهر حقل المادة عند اختيارهما)','ثلاثة تصنيفات تلقائية: حسب الصف، حسب الصف والشعبة، حسب المادة (11 و12) مع عدد الشعب والطلبة','تظهر التصنيفات في الطباعة، وتُحسب من قائمة الطلبة أو ملف التشكيلات المستورد']],
  ['2026.12.19-15','زياراتي الإشرافية',['زيارات المدير والمشرف للمعلم الأول صارت داخل «بيانات المعلم الأول» باسم «زياراتي الإشرافية»: إضافة، قراءة الاستمارة من ملف، طباعة، Excel بشكل الاستمارة، ومتوسط المستوى','تُطبع مع بيانات المعلم الأول في السجل (جدول ملخص ثم الاستمارات)']],
@@ -4675,20 +4676,53 @@ async function visitsXlsx(id,idx){
 
 /* ---------- التشكيلات الصفية: حسب الصف، والصف والشعبة، والمادة (للحادي عشر والثاني عشر) ---------- */
 const clsN=c=>c.section?1:Math.max(1,parseInt(AR(c.sections),10)||1);
-const clsCount=a=>new Set(a.filter(c=>c.section).map(c=>c.grade+'|'+c.section)).size+a.filter(c=>!c.section).reduce((m,c)=>m+clsN(c),0);
+const clsCount=a=>clsModel(a).nsec;
+/* نموذج موحّد للتشكيلات: يوحّد أسماء الصفوف والشعب، ويستبعد المكرر وأسطر الإجمالي المتداخلة مع تفصيل الشعب، دون تعديل البيانات المحفوظة */
+const gCanon=g=>{const raw=String(g||'').trim();const t=NORM(raw).replace(/^الصف\s*/,'').trim();let i=GRADES.findIndex(x=>NORM(x)===t);if(i<0){const d=parseInt(AR(t),10);if(d>=1&&d<=12&&/^\d+$/.test(AR(t).trim()))i=d-1}return i>-1?GRADES[i]:raw||'—'};
+const secKey=s=>{const t=AR(String(s||'')).trim();const m=t.match(/(\d+)\s*$/);return m?String(+m[1]):NORM(t).replace(/\s+/g,'')};
+function clsModel(list){
+ const A=(list||st.classes||[]).filter(c=>c&&c.grade);const MX=parseInt(st.meta.maxClass,10)||30;const num=v=>parseInt(AR(v),10)||0;
+ const subs=c=>String(c.subject||'').split(/[،,\/+]+|\s+و\s*/).map(t=>t.trim()).filter(Boolean);
+ const G=new Map(),notes={dup:0,agg:0,dupRows:[],aggRows:[]};
+ const gx=g=>{if(!G.has(g))G.set(g,{g,secs:new Map(),agg:[]});return G.get(g)};
+ const seen=new Set();
+ A.forEach(c=>{const g=gCanon(c.grade);const x=gx(g);
+  if(!String(c.section||'').trim()){x.agg.push(c);return}
+  const k=secKey(c.section);const sig=g+'|'+k+'|'+subs(c).map(NORM).sort().join(',')+'|'+num(c.students);
+  if(seen.has(sig)){notes.dup++;notes.dupRows.push(c);return}seen.add(sig);
+  const S=x.secs.get(k)||{g,key:k,label:/[\/\-]/.test(String(c.section))?AR(String(c.section)).replace(/\s+/g,''):(gIdx(g)<99?(gIdx(g)+1)+'/'+k:k),rows:[]};S.rows.push(c);x.secs.set(k,S)});
+ const grades=[...G.values()].map(x=>{
+  const secs=[...x.secs.values()].map(S=>{const R=S.rows;let n;
+   if(R.length===1)n=num(R[0].students);
+   else{const sums=R.reduce((m,r)=>m+num(r.students),0),mx=Math.max(...R.map(r=>num(r.students)));const distinct=new Set(R.map(r=>subs(r).map(NORM).sort().join(','))).size===R.length;n=distinct&&sums<=Math.max(MX+10,40)?sums:mx}
+   /* تسجيل المواد: سطر بعدة مواد يُحسب طلابه لكل مادة؛ والأسطر المقسومة لكل مادة عددها */
+   const sub=new Map();R.forEach(r=>subs(r).forEach(sb=>{const kk=NORM(sb).replace(/^ال/,'');const y=sub.get(kk)||{sb,n:0};y.n=Math.max(y.n,0)+num(r.students);sub.set(kk,y)}));
+   return{g:x.g,key:S.key,label:S.label,n,subs:[...sub.values()]}}).sort((a,b)=>String(a.key).localeCompare(String(b.key),'ar',{numeric:true}));
+  const useAgg=!secs.length;if(!useAgg&&x.agg.length){notes.agg+=x.agg.length;notes.aggRows.push(...x.agg)}
+  const n=useAgg?x.agg.reduce((m,c)=>m+clsN(c),0):secs.length,stt=useAgg?x.agg.reduce((m,c)=>m+num(c.students),0):secs.reduce((m,s)=>m+s.n,0);
+  return{g:x.g,n,st:stt,secs,agg:useAgg}}).sort((a,b)=>gIdx(a.g)-gIdx(b.g));
+ const S=new Map();grades.forEach(x=>{if(!G1112(x.g))return;x.secs.forEach(s=>s.subs.forEach(y=>{const k=x.g+'|'+NORM(y.sb).replace(/^ال/,'');const z=S.get(k)||{g:x.g,sb:y.sb,n:0,secs:[]};z.n+=y.n;z.secs.push(s.label);S.set(k,z)}))});
+ return{grades,subjects:[...S.values()].sort((a,b)=>gIdx(a.g)-gIdx(b.g)||a.sb.localeCompare(b.sb,'ar')),notes,
+  total:grades.reduce((m,x)=>m+x.st,0),nsec:grades.reduce((m,x)=>m+x.n,0)};
+}
+function clsDups(){const N=clsModel().notes;const row=c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.section||'—')}</td><td>${esc(c.subject||'')}</td><td>${esc(c.students||'')}</td><td>${esc(c.sections||'')}</td></tr>`;
+ open(`<div class="h"><h3>أسطر مستبعدة من التحليل</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 12px;font-size:14px">
+ <p class="muted">لم يُحذف شيء من بياناتك. هذه الأسطر لا تُحسب في التحليل حتى لا تتكرر الأعداد.</p>
+ ${N.dupRows.length?`<b>مكررة (نفس الصف والشعبة والمادة والعدد):</b><div class="scroll"><table class="grid"><thead><tr><th>الصف</th><th>الشعبة</th><th>المادة</th><th>الطلبة</th><th>عدد الشعب</th></tr></thead><tbody>${N.dupRows.map(row).join('')}</tbody></table></div>`:''}
+ ${N.aggRows.length?`<b style="display:block;margin-top:10px">إجمالي صف أُدخلت شعبه تفصيلياً:</b><div class="scroll"><table class="grid"><thead><tr><th>الصف</th><th>الشعبة</th><th>المادة</th><th>الطلبة</th><th>عدد الشعب</th></tr></thead><tbody>${N.aggRows.map(row).join('')}</tbody></table></div>`:''}
+ </div><div class="f">${N.dupRows.length?'<button class="btn" data-act="clsdupdel">حذف الأسطر المكررة فقط</button>':''}<button class="btn pri" data-act="close">إغلاق</button></div>`)}
 function clsSort(){st.classes.sort((a,b)=>gIdx(a.grade)-gIdx(b.grade)||String(a.section||'').localeCompare(String(b.section||''),'ar',{numeric:true})||String(a.subject||'').localeCompare(String(b.subject||''),'ar'))}
 function clsGroups(){
- const A=st.classes||[];const byG=new Map(),byS=new Map();
- A.forEach(c=>{const g=c.grade||'—';const x=byG.get(g)||{n:0,st:0,secs:new Set()};if(c.section){if(!x.secs.has(c.section))x.n++}else x.n+=clsN(c);x.st+=parseInt(AR(c.students),10)||0;if(c.section)x.secs.add(c.section);byG.set(g,x);
-  if(G1112(g)&&c.subject){String(c.subject).split(/[،,\/]+/).map(t=>t.trim()).filter(Boolean).forEach(sb=>{const k=g+'|'+sb;const y=byS.get(k)||{g,sb,n:0,st:0,secs:[]};if(!c.section||!y.secs.includes(c.section))y.n+=clsN(c);y.st+=parseInt(AR(c.students),10)||0;if(c.section&&!y.secs.includes(c.section))y.secs.push(c.section);byS.set(k,y)})}});
- const G=[...byG].sort((a,b)=>gIdx(a[0])-gIdx(b[0]));const S=[...byS.values()].sort((a,b)=>gIdx(a.g)-gIdx(b.g)||a.sb.localeCompare(b.sb,'ar'));
- return{G,S,A:[...A].sort((a,b)=>gIdx(a.grade)-gIdx(b.grade)||String(a.section||'').localeCompare(String(b.section||''),'ar',{numeric:true}))};
+ const M=clsModel();const G=M.grades.map(x=>[x.g,{n:x.n,st:x.st}]);
+ const S=M.subjects.map(y=>({g:y.g,sb:y.sb,n:y.secs.length,st:y.n,secs:y.secs}));
+ const A=[];M.grades.forEach(x=>x.secs.forEach(sc=>A.push({grade:x.g,section:sc.label,students:String(sc.n),subject:sc.subs.map(z=>z.sb).join('، ')})));
+ return{G,S,A,M};
 }
 function clsTables(print){
- const{G,S,A}=clsGroups();if(!A.length)return'';const T=print?'':' class="grid"';const wrap=x=>print?x:`<div class="card scroll" style="margin-bottom:12px">${x}</div>`;
+ const{G,S,A,M}=clsGroups();if(!G.length)return'';const T=print?'':' class="grid"';const wrap=x=>print?x:`<div class="card scroll" style="margin-bottom:12px">${x}</div>`;
  const tot=G.reduce((m,[,x])=>m+x.st,0),totN=G.reduce((m,[,x])=>m+x.n,0);
  let h=`<h4 style="margin:8px 0">١) حسب الصف</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>عدد الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${G.map(([g,x])=>`<tr><td>${esc(g)}</td><td>${x.n}</td><td>${x.st||''}</td></tr>`).join('')}<tr><th>المجموع</th><th>${totN}</th><th>${tot||''}</th></tr></tbody></table>`);
- const D=A.filter(c=>c.section);
+ const D=A;
  if(D.length)h+=`<h4 style="margin:8px 0">٢) حسب الصف والشعبة</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>الشعبة</th><th>عدد الطلبة</th>${D.some(c=>G1112(c.grade)&&c.subject)?'<th>المادة (11 و12)</th>':''}</tr></thead><tbody>${D.map(c=>`<tr><td>${esc(c.grade)}</td><td>${esc(c.section)}</td><td>${esc(c.students||'')}</td>${D.some(x=>G1112(x.grade)&&x.subject)?`<td>${G1112(c.grade)?esc(c.subject||''):'—'}</td>`:''}</tr>`).join('')}</tbody></table>`);
  if(S.length)h+=`<h4 style="margin:8px 0">٣) حسب المادة (الحادي عشر والثاني عشر)</h4>`+wrap(`<table${T}><thead><tr><th>الصف</th><th>المادة</th><th>عدد الشعب</th><th>الشعب</th><th>عدد الطلبة</th></tr></thead><tbody>${S.map(y=>`<tr><td>${esc(y.g)}</td><td>${esc(y.sb)}</td><td>${y.n}</td><td>${esc(y.secs.join('، '))}</td><td>${y.st||''}</td></tr>`).join('')}</tbody></table>`);
  return h;
@@ -4700,23 +4734,19 @@ document.addEventListener('change',e=>{if(e.target&&e.target.name==='grade'&&e.t
 function clsAnalysis(print){
  const A=(st.classes||[]).filter(c=>c.grade);if(!A.length)return'';
  const MX=parseInt(st.meta.maxClass,10)||30,num=v=>parseInt(AR(v),10)||0,pct=(a,b)=>b?Math.round(a/b*100):0,f1=x=>(Math.round(x*10)/10).toString();
- /* الشعب الفعلية (صف+شعبة) مع تجميع الأسطر المقسومة على المواد */
- const secM=new Map();A.filter(c=>c.section).forEach(c=>{const k=c.grade+'|'+c.section;const x=secM.get(k)||{g:c.grade,s:c.section,n:0};x.n+=num(c.students);secM.set(k,x)});
- const SECS=[...secM.values()].sort((a,b)=>gIdx(a.g)-gIdx(b.g)||a.s.localeCompare(b.s,'ar',{numeric:true}));
- const gr=new Map();A.forEach(c=>{const x=gr.get(c.grade)||{g:c.grade,st:0,n:0,secs:[]};x.st+=num(c.students);gr.set(c.grade,x)});
- SECS.forEach(s=>{gr.get(s.g).secs.push(s)});A.filter(c=>!c.section).forEach(c=>{gr.get(c.grade).n+=clsN(c)});gr.forEach(x=>x.n+=x.secs.length);
- const G=[...gr.values()].sort((a,b)=>gIdx(a.g)-gIdx(b.g));
- const TOT=G.reduce((m,x)=>m+x.st,0),NS=G.reduce((m,x)=>m+x.n,0),AVG=NS?TOT/NS:0;
+ const M=clsModel();
+ const G=M.grades.map(x=>({g:x.g,st:x.st,n:x.n,secs:x.secs.map(sc=>({g:x.g,s:sc.label,n:sc.n}))}));
+ const SECS=G.flatMap(x=>x.secs);const gr=new Map(G.map(x=>[x.g,x]));
+ const TOT=M.total,NS=M.nsec,AVG=NS?TOT/NS:0;
  const crowd=SECS.filter(s=>s.n>MX),small=SECS.filter(s=>s.n&&s.n<Math.max(10,Math.round(MX*.5)));
  const imb=G.filter(x=>x.secs.length>1).map(x=>{const v=x.secs.map(s=>s.n);return{g:x.g,mx:Math.max(...v),mn:Math.min(...v),d:Math.max(...v)-Math.min(...v),big:x.secs.find(s=>s.n===Math.max(...v)).s,sm:x.secs.find(s=>s.n===Math.min(...v)).s}});
  const T=st.teachers.filter(t=>t.name).length;
  /* اختيار المواد في 11 و12: نسبة المسجلين من إجمالي طلبة الصف (المؤهلين) */
- const sub=new Map();A.filter(c=>G1112(c.grade)&&c.subject).forEach(c=>String(c.subject).split(/[،,\/]+/).map(t=>t.trim()).filter(Boolean).forEach(sb=>{const k=c.grade+'|'+sb;const y=sub.get(k)||{g:c.grade,sb,n:0,secs:new Set()};y.n+=num(c.students);if(c.section)y.secs.add(c.section);sub.set(k,y)}));
- const SUB=[...sub.values()].map(y=>({...y,el:(gr.get(y.g)||{}).st||0,p:pct(y.n,(gr.get(y.g)||{}).st||0),avg:y.secs.size?y.n/y.secs.size:0})).sort((a,b)=>gIdx(a.g)-gIdx(b.g)||b.n-a.n);
+ const SUB=M.subjects.map(y=>({g:y.g,sb:y.sb,n:y.n,secs:new Set(y.secs),el:(gr.get(y.g)||{}).st||0,p:pct(y.n,(gr.get(y.g)||{}).st||0),avg:y.secs.length?y.n/y.secs.length:0})).sort((a,b)=>gIdx(a.g)-gIdx(b.g)||b.n-a.n);
  const MYS=NORM(st.meta.subject||'فيزياء').replace(/^ال/,'');const mine=SUB.filter(y=>NORM(y.sb).replace(/^ال/,'').includes(MYS.slice(0,5)));
  /* الكثافة والتحصيل من «تحليل النتائج» */
  const RS=(st.results||[]).filter(r=>r.cls&&r.avg!==''&&r.avg!=null);
- const link=SECS.map(s=>{const k=NORM(s.s).replace(/\s/g,'');const R=RS.filter(r=>NORM(r.cls).replace(/\s/g,'').endsWith(k)||NORM(r.cls).replace(/\s/g,'')===k);if(!R.length)return null;const av=R.reduce((m,r)=>m+(+AR(r.avg)||0),0)/R.length;const ps=R.filter(r=>r.pass!==''&&r.pass!=null);return{...s,avg:av,pass:ps.length?ps.reduce((m,r)=>m+(+AR(r.pass)||0),0)/ps.length:null}}).filter(Boolean);
+ const link=SECS.map(s=>{const gi=gIdx(s.g)+1,sk=secKey(s.s);const R=RS.filter(r=>{const t=AR(String(r.cls));const m=t.match(/(\d+)\s*[\/\-]\s*(\d+)/);if(m)return +m[1]===gi&&String(+m[2])===sk;return gCanon(t.replace(/\d+\s*$/,'').trim())===s.g&&secKey(t)===sk});if(!R.length)return null;const av=R.reduce((m,r)=>m+(+AR(r.avg)||0),0)/R.length;const ps=R.filter(r=>r.pass!==''&&r.pass!=null);return{...s,avg:av,pass:ps.length?ps.reduce((m,r)=>m+(+AR(r.pass)||0),0)/ps.length:null}}).filter(Boolean);
  let corr=null;if(link.length>=4){const xs=link.map(l=>l.n),ys=link.map(l=>l.avg),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2});corr=sxx&&syy?sxy/Math.sqrt(sxx*syy):null}
  /* المقارنة مع الأعوام السابقة من الأرشيف */
  const yrs=new Map();(st.arch||[]).forEach(x=>{if(!x||!x.data||!Array.isArray(x.data.classes)||!x.data.classes.length||x.y===st.meta.year)return;const t=x.data.classes.reduce((m,c)=>m+num(c.students),0);if(!yrs.has(x.y)||t>yrs.get(x.y))yrs.set(x.y,t)});
@@ -4727,6 +4757,7 @@ function clsAnalysis(print){
  const kpi=(v,l,c)=>`<div class="cak ${c||''}"><b>${v}</b><span>${l}</span></div>`;
  let h=`<div class="${print?'':'card '}caw"${print?'':' style="padding:14px 16px;margin-bottom:12px"'}><div class="sec-h" style="margin:0 0 8px"><h3 style="margin:0">📊 تحليل التشكيلات الصفية</h3>${print?'':`<span class="row" style="gap:6px"><label class="muted" style="font-size:13px">الحد المعتمد للشعبة <input type="number" min="10" max="60" value="${MX}" data-cls="max" style="width:60px" class="btn sm"></label><button class="btn sm" data-act="clsprint">🖨️ طباعة التحليل</button></span>`}</div>
  <div class="cak-g">${kpi(TOT,'إجمالي الطلبة')}${kpi(NS,'عدد الشعب')}${kpi(f1(AVG),'متوسط كثافة الشعبة')}${SECS.length?kpi(pct(crowd.length,SECS.length)+'%','شعب تتجاوز '+MX+' طالباً',crowd.length?'bad':'ok'):''}${prev?kpi((TOT>=prev[1]?'+':'')+pct(TOT-prev[1],prev[1])+'%','النمو مقارنة بـ '+prev[0],TOT>=prev[1]?'ok':'bad'):''}</div>`;
+ if(M.notes.dup||M.notes.agg)h+=`<p style="font-size:13px;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(230,126,34,.12)">ℹ️ للدقة استُبعد من التحليل فقط (دون حذف من بياناتك): ${M.notes.dup?M.notes.dup+' سطر مكرر لنفس الشعبة':''}${M.notes.dup&&M.notes.agg?' و':''}${M.notes.agg?M.notes.agg+' سطر إجمالي لصف أُدخلت شعبه تفصيلياً':''}. <button class="btn sm" data-act="clsdups">عرضها</button></p>`;
  h+=`<h4>أعداد الطلبة حسب الصف</h4><div class="cabs">${G.map(x=>bar(x.g+' ('+x.n+' شعب)',x.st,maxG)).join('')}</div>`;
  if(SECS.length)h+=`<h4>أعداد الطلبة في الشعب <small class="muted">(الأحمر يتجاوز ${MX}، والبرتقالي أقل من ${Math.max(10,Math.round(MX*.5))})</small></h4><div class="cabs">${SECS.map(s=>bar(s.s,s.n,maxS,s.n>MX?'hi':small.includes(s)?'lo':'')).join('')}</div>`;
  if(imb.length)h+=`<h4>توازن الشعب داخل الصف</h4><div class="cax"><table class="${print?'':'grid'} cat2"><thead><tr><th>الصف</th><th>الأكبر</th><th>الأصغر</th><th>الفرق</th><th>الحكم</th></tr></thead><tbody>${imb.map(x=>`<tr><td>${esc(x.g)}</td><td>${esc(x.big)} (${x.mx})</td><td>${esc(x.sm)} (${x.mn})</td><td>${x.d}</td><td>${x.d>=6?'🟠 غير متوازن':'🟢 متوازن'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -4966,6 +4997,8 @@ document.addEventListener('click',e=>{
  else if(a==='vfill')fillVisitsFromAtts(b);
  else if(a==='vmerge')mergeDupVisits();
  else if(a==='planmerge')planMerge();
+ else if(a==='clsdups')clsDups();
+ else if(a==='clsdupdel'){const D=new Set(clsModel().notes.dupRows);const n=D.size;ask(`حذف ${n} سطر مكرر من التشكيلات؟ تبقى نسخة واحدة من كل شعبة.`,()=>{st.classes=st.classes.filter(c=>!D.has(c));save();close();render();toast(`حُذف ${n} سطر مكرر`)})}
  else if(a==='clsprint')cmPrint(printHead('تحليل التشكيلات الصفية')+CLS_CSS+clsAnalysis(true)+clsTables(true)+printSig());
  else if(a==='lvprint'){const r=st.lvisits[i];if(r)cmPrint(leadVisitForm(r))}
  else if(a==='lvprintall'){const L=[...(st.lvisits||[])].sort((x,y)=>(normDate(x.date)||'').localeCompare(normDate(y.date)||''));if(L.length)cmPrint(L.map(leadVisitForm).join(''))}
