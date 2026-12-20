@@ -69,7 +69,7 @@ nav.tabs a.on{background:#ffffff1f;color:#fff;font-weight:600}
 <span id="sync" class="sy" role="status"></span><button type="button" class="mtog" id="mtog" data-act="mtog" aria-label="الوضع النهاري/الليلي">🌙</button>
 </div><div class="perbar"><button type="button" id="perpill" class="perpill" data-ar="menu" aria-label="السنوات والفصول الدراسية"></button></div></header>
 <nav class="tabs"><div class="wrap" id="tabs">
-<a href="#home" data-v="g-home">🏠 الرئيسية</a><a href="#record" data-v="g-rec">📘 السجل</a><a href="#works" data-v="g-works">🗂️ الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#noor" data-v="g-sup">👁️ المتابعة الإشرافية</a><a href="#reports" data-v="g-rep">📊 التقارير والإنجاز</a><a href="#ai" data-v="g-tools">🧰 الأدوات</a><a href="#settings" data-v="g-set">⚙️ الإعدادات</a>
+<a href="#home" data-v="g-home">🏠 الرئيسية</a><a href="#record" data-v="g-rec">📘 السجل</a><a href="#works" data-v="g-works">🗂️ الأعمال <span class="bdg" id="bdg" hidden></span></a><a href="#noor" data-v="g-sup">👁️ المتابعة الإشرافية</a><a href="#stat" data-v="g-stat">📈 التحليل الإحصائي</a><a href="#reports" data-v="g-rep">📊 التقارير والإنجاز</a><a href="#ai" data-v="g-tools">🧰 الأدوات</a><a href="#settings" data-v="g-set">⚙️ الإعدادات</a>
 </div></nav>
 <nav class="subtabs" id="subtabs" hidden><div class="wrap" id="subw"></div></nav>
 <div class="net" id="net" role="status">لا يوجد اتصال بالإنترنت، يعمل التطبيق بآخر نسخة محفوظة</div>
@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.20-2';
+const APP_VER='2026.12.20-3';
 const CHANGES=[
+ ['2026.12.20-3','قسم مستقل للتحليل الإحصائي',['«📈 التحليل الإحصائي» أصبح قسماً مستقلاً في الشريط العلوي بدل أن يكون تبويباً داخل التقارير']],
  ['2026.12.20-2','مركز التحليل الإحصائي',['تبويب «التحليل الإحصائي للتحصيل» في التقارير والإنجاز: لوحة تحكم بمرشحات (العام، الفصل، الصف، المادة)','استيراد كشوف التقويم المستمر والامتحان النهائي ودرجات الأسئلة (Excel/CSV/PDF/Word/صورة) مع معاينة وربط الأعمدة والدرجة العظمى والغياب والتكرار، وقوالب Excel جاهزة','المتوسط والوسيط والمنوال والتباين والانحراف ومعامل الاختلاف والربيعات والمئينات والتوزيع ونسب النجاح والإتقان مع طريقة الحساب','تحليل الورقة الامتحانية: السهولة والصعوبة والتمييز وألفا كرونباخ وإتقان المهارات والمستويات المعرفية','مقارنة الشعب والتقويم المستمر بالنهائي (الارتباط والفجوات)، واستنتاجات ذكية، وخطط علاجية وإثرائية، وتقارير PDF وExcel وCSV','الإعدادات: النجاح والإتقان (قابل للتعديل) والمستويات وسياسة الغياب وحدود جودة الأسئلة']],
  ['2026.12.20-1','التعاميم والزيارات',['تعاميم داخلية للفصل كامل (10 لكل فصل) بتعليمات مرقمة واضحة ومواعيد تنفيذ وترقيم م.أ/العام/التسلسل، مع خطة تنفيذ مرتبطة بكل تعميم','زر 🟢 لإرسال التعميم لمجموعة المادة أو لكل معلم عبر واتساب مع تتبع من فُتح له، وزر 🖨️ لطباعته','مهمة «زيارة إشرافية» في الخطة الأسبوعية هي استمارة الزيارة نفسها: زر 📝 يفتح الاستمارة للمعلم، وتُعلَّم المهمة منفذة تلقائياً عند تسجيل زيارته في ذلك الأسبوع']],
  ['2026.12.19-33','التوليد الذاتي لمجال الإدارة',['«⚡ توليد ذاتي للفصل»: 6 أعمال على الأقل لكل نوع (الاجتماعات، التعاميم، خطة التنفيذ، الحلقات النقاشية، البوابة التعليمية) بتواريخ متنوعة تغطي أشهر الفصل','قوالب ذاتية متنوعة حسب مرحلة الفصل، والحلقات النقاشية تبدأ بأحوج بنود الزيارات','خيار التوليد التلقائي كل شهر عند فتح البرنامج، دون تكرار']],
@@ -4609,7 +4610,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='arIn'||
 
 
 /* ===== تنظيم التبويبات: مجموعات رئيسية وتبويبات فرعية دون تكرار ===== */
-const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['week','الخطة الأسبوعية'],['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['comm','التواصل المهني']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول',['stat','التحليل الإحصائي للتحصيل']]]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
+const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['week','الخطة الأسبوعية'],['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['comm','التواصل المهني']]],['g-stat',[['stat','التحليل الإحصائي للتحصيل']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
 const pageOf=v=>v.startsWith('s-')||v==='report'?'record':v.startsWith('arch-v-')?'arch':v.startsWith('van-')?'van':v.startsWith('tp-')?'tlist':/^(d-|t-)/.test(v)?'works':v==='new'?'home':v;
 function navSync(v){const p=pageOf(v),g=NAVG.find(x=>x[1].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===g[0]));const ta=document.querySelector('#tabs a.on');if(ta&&ta.scrollIntoView)try{ta.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
  const sb=$('#subtabs'),w=$('#subw');if(!sb)return;if(g[1].length<2){sb.hidden=true;return}sb.hidden=false;w.innerHTML=g[1].map(([k,l])=>`<a href="#${k}" class="${k===p?'on':''}">${l}</a>`).join('');const on=w.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
