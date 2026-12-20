@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.20-4';
+const APP_VER='2026.12.20-5';
 const CHANGES=[
+ ['2026.12.20-5','قوائم ثابتة في التحليل الإحصائي',['المرشحات ونموذج اعتماد الكشف: قائمة للعام الدراسي، والصفوف من الخامس إلى الثاني عشر، والمواد (التربية الإسلامية، اللغة العربية، اللغة الإنجليزية، الرياضيات الأساسية والمتقدمة، الفيزياء، الكيمياء، الأحياء، العلوم، العلوم البيئية، الدراسات الاجتماعية، التاريخ، الجغرافيا)','توحيد كتابة الصف والمادة والعام تلقائياً (11 = الحادي عشر، فيزياء = الفيزياء)']],
  ['2026.12.20-4','قوالب Excel للتحليل الإحصائي',['قالب الدرجات: عمود للتقويم المستمر وعمود للامتحان النهائي والمجموع يُحسب تلقائياً، ويُعتمد ككشف موحد يُنشئ تلقائياً كشف المستمر والنهائي والنتيجة الكلية','قالب درجات الأسئلة يتسع لأربعين سؤالاً مع صف للدرجة العظمى لكل سؤال ومجموع تلقائي']],
  ['2026.12.20-3','قسم مستقل للتحليل الإحصائي',['«📈 التحليل الإحصائي» أصبح قسماً مستقلاً في الشريط العلوي بدل أن يكون تبويباً داخل التقارير']],
  ['2026.12.20-2','مركز التحليل الإحصائي',['تبويب «التحليل الإحصائي للتحصيل» في التقارير والإنجاز: لوحة تحكم بمرشحات (العام، الفصل، الصف، المادة)','استيراد كشوف التقويم المستمر والامتحان النهائي ودرجات الأسئلة (Excel/CSV/PDF/Word/صورة) مع معاينة وربط الأعمدة والدرجة العظمى والغياب والتكرار، وقوالب Excel جاهزة','المتوسط والوسيط والمنوال والتباين والانحراف ومعامل الاختلاف والربيعات والمئينات والتوزيع ونسب النجاح والإتقان مع طريقة الحساب','تحليل الورقة الامتحانية: السهولة والصعوبة والتمييز وألفا كرونباخ وإتقان المهارات والمستويات المعرفية','مقارنة الشعب والتقويم المستمر بالنهائي (الارتباط والفجوات)، واستنتاجات ذكية، وخطط علاجية وإثرائية، وتقارير PDF وExcel وCSV','الإعدادات: النجاح والإتقان (قابل للتعديل) والمستويات وسياسة الغياب وحدود جودة الأسئلة']],
@@ -5534,14 +5535,21 @@ function stItems(sh,C){
 }
 
 /* ================= مركز التحليل الإحصائي — الواجهة والاستيراد والتقارير ================= */
-const STT=()=>{const s=st.stat=st.stat&&typeof st.stat==='object'?st.stat:{};s.sheets=Array.isArray(s.sheets)?s.sheets:[];s.cfg=s.cfg||{};s.f=s.f||{};return s};
+const STT=()=>{const s=st.stat=st.stat&&typeof st.stat==='object'?st.stat:{};s.sheets=Array.isArray(s.sheets)?s.sheets:[];if(!s.canon){s.sheets.forEach(x=>{x.grade=stGradeC(x.grade)||x.grade||'';x.subj=stSubjC(x.subj);x.year=stYearC(x.year)});s.canon=1}s.cfg=s.cfg||{};s.f=s.f||{};return s};
 const stN=n=>n===1?'طالب واحد':n===2?'طالبان':n>=3&&n<=10?n+' طلاب':n+' طالباً';
 const STK={cont:'تقويم مستمر',final:'امتحان نهائي',total:'النتيجة الكلية (مستمر + نهائي)',items:'درجات الأسئلة (تحليل الورقة الامتحانية)'};
 let STV='dash',STIMP=null;
 const f2=(x,d)=>x==null||!isFinite(x)?'—':(+x).toFixed(d==null?stCfg().dec:d).replace(/\.0+$/,'').replace(/(\.\d*?)0+$/,'$1');
 const pc=x=>x==null?'—':f2(x,1)+'%';
 const shLabel=sh=>[sh.grade&&('الصف '+sh.grade),sh.sec&&('الشعبة '+sh.sec),sh.subj,STK[sh.kind]].filter(Boolean).join(' · ')||sh.title||'كشف';
-function stFiltered(){const S=STT(),F=S.f;return S.sheets.filter(sh=>(!F.year||sh.year===F.year)&&(!F.term||sh.term===F.term)&&(!F.subj||sh.subj===F.subj)&&(!F.grade||sh.grade===F.grade))}
+const STG=GRADES.slice(4);
+const STSUBJ=['التربية الإسلامية','اللغة العربية','اللغة الإنجليزية','الرياضيات الأساسية','الرياضيات المتقدمة','الفيزياء','الكيمياء','الأحياء','العلوم','العلوم البيئية','الدراسات الاجتماعية','التاريخ','الجغرافيا'];
+const stKey=t=>NORM(String(t||'')).replace(/\bال/g,'').replace(/^ال/,'').replace(/[\sـ]+/g,'').replace(/ه$/,'ة');
+const stSubjC=t=>{t=String(t||'').trim();if(!t)return'';const en={physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',english:'اللغة الإنجليزية',arabic:'اللغة العربية',science:'العلوم',history:'التاريخ',geography:'الجغرافيا'}[t.toLowerCase()];if(en)return en;const k=stKey(t);const x=STSUBJ.find(s=>stKey(s)===k)||(k==='علومبيئة'||k==='علومالبيئة'?'العلوم البيئية':k==='اسلامية'||k==='تربيةاسلامية'?'التربية الإسلامية':k==='عربي'||k==='لغةعربية'?'اللغة العربية':k==='انجليزي'||k==='لغةانجليزية'?'اللغة الإنجليزية':k==='احياء'?'الأحياء':k==='دراساتاجتماعية'||k==='اجتماعيات'?'الدراسات الاجتماعية':k==='رياضياتاساسية'?'الرياضيات الأساسية':k==='رياضياتمتقدمة'?'الرياضيات المتقدمة':null);return x||t};
+const stGradeC=g=>{const c=gCanon(g);return c==='—'?'':c};
+const stYearC=y=>{const t=AR(String(y||''));const m=t.match(/(\d{4})\D+(\d{2,4})/);if(m){const b=m[2].length===2?m[1].slice(0,2)+m[2]:m[2];return m[1]+'/'+b}const o=t.match(/\d{4}/);return o?o[0]+'/'+(+o[0]+1):t.trim()};
+const stYears=()=>{const cur=stYearC(st.meta.year||acYear(todayS())||String(new Date().getFullYear()));const a=parseInt(cur,10)||new Date().getFullYear();const L=[];for(let y=a+1;y>=a-4;y--)L.push(y+'/'+(y+1));(STT().sheets||[]).forEach(s=>{const v=stYearC(s.year);if(v&&!L.includes(v))L.push(v)});return L.sort().reverse()};
+function stFiltered(){const S=STT(),F=S.f;return S.sheets.filter(sh=>(!F.year||stYearC(sh.year)===F.year)&&(!F.term||sh.term===F.term)&&(!F.subj||stSubjC(sh.subj)===F.subj)&&(!F.grade||stGradeC(sh.grade)===F.grade))}
 /* ---------- الرسوم البيانية (SVG) ---------- */
 function svgBars(D,o){o=o||{};const W=o.w||520,bh=22,gap=6,lw=o.lw||130,H=D.length*(bh+gap)+10;const mx=o.max||Math.max(1,...D.map(d=>d.v||0));
  return`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;direction:ltr" role="img">${D.map((d,i)=>{const y=5+i*(bh+gap),w=Math.max(0,(W-lw-60)*(d.v||0)/mx);return`<text x="${W-4}" y="${y+15}" text-anchor="end" font-size="12" fill="currentColor">${esc(d.l)}</text><rect x="${W-lw-8-w}" y="${y}" width="${w}" height="${bh}" rx="4" fill="${d.c||'#0e7c86'}"/><text x="${W-lw-12-w}" y="${y+15}" text-anchor="end" font-size="11.5" fill="currentColor">${esc(d.t!=null?d.t:f2(d.v,1))}</text>`}).join('')}${o.line!=null?`<line x1="${W-lw-8-(W-lw-60)*o.line/mx}" x2="${W-lw-8-(W-lw-60)*o.line/mx}" y1="0" y2="${H}" stroke="#c0392b" stroke-dasharray="4 3"/>`:''}</svg>`}
@@ -5577,15 +5585,15 @@ function stImpForm(){
  open(`<div class="h"><h3>معاينة الكشف قبل الاعتماد ${STIMP.parts.length>1?`(${STIMP.i+1} من ${STIMP.parts.length})`:''}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 10px">
  <p class="muted" style="font-size:13px;margin:0 0 6px">الملف: ${esc(P.file)} · ${stN(P.rows.length)}${P.dups.length?` · <b style="color:var(--bad)">${P.dups.length} صف مكرر حُذف</b>`:''}${P.miss.length?` · <b style="color:#b9770e">${P.miss.length} بدرجات ناقصة</b>`:''}${P.ocr?' · <b style="color:#b9770e">مقروء من صورة: راجع الدرجات</b>':''}</p>
  <form class="form" id="stImpF" onsubmit="return false"><label>نوع الكشف<select name="kind">${[['mix','كشف موحد: تقويم مستمر + امتحان نهائي'],...Object.entries(STK)].map(([k,v])=>`<option value="${k}" ${k===(P.kind||'final')?'selected':''}>${v}</option>`).join('')}</select></label>
- <label>الصف<input name="grade" value="${esc(P.grade||F.grade||'')}" placeholder="مثل: الحادي عشر أو 11"></label><label>الشعبة<input name="sec" value="${esc(P.sec||'')}" placeholder="مثل: 11/1"></label><label>المادة<input name="subj" value="${esc(P.subj||F.subj||st.meta.subject||'')}"></label>
- <label>العام الدراسي<input name="year" value="${esc(F.year||yr)}"></label><label>الفصل<select name="term">${['الأول','الثاني'].map(t=>`<option ${t===(F.term||tm)?'selected':''}>${t}</option>`).join('')}</select></label></form>
+ <label>الصف<select name="grade">${(g=>`<option value="">— اختر —</option>`+STG.map(x=>`<option ${x===g?'selected':''}>${x}</option>`).join('')+(g&&!STG.includes(g)?`<option selected>${esc(g)}</option>`:''))(stGradeC(P.grade)||F.grade||'')}</select></label><label>الشعبة<input name="sec" value="${esc(P.sec||'')}" placeholder="مثل: 11/1"></label><label>المادة<select name="subj">${(v=>`<option value="">— اختر —</option>`+STSUBJ.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')+(v&&!STSUBJ.includes(v)?`<option selected>${esc(v)}</option>`:''))(stSubjC(P.subj)||F.subj||stSubjC(st.meta.subject)||'')}</select></label>
+ <label>العام الدراسي<select name="year">${(v=>stYears().map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join(''))(F.year||stYearC(yr))}</select></label><label>الفصل<select name="term">${['الأول','الثاني'].map(t=>`<option ${t===(F.term||tm)?'selected':''}>${t}</option>`).join('')}</select></label></form>
  <b style="font-size:14px">الأعمدة (اربطها وصحّح الدرجة العظمى):</b><div class="scroll"><table class="grid" style="font-size:13px"><thead><tr><th>تضمين</th><th>العمود</th><th>العظمى</th><th>المهارة / المخرج</th><th>المستوى المعرفي</th></tr></thead><tbody>${P.cols.map((c,j)=>`<tr${c.guess?' style="background:rgba(230,126,34,.08)"':''}><td><input type="checkbox" data-stc="${j}" data-f="on" ${c.on?'checked':''}></td><td><input data-stc="${j}" data-f="l" value="${esc(c.l)}" class="btn sm" style="width:110px">${c.tot?' <small class="muted">مجموع</small>':''}</td><td><input data-stc="${j}" data-f="max" value="${c.max}" inputmode="decimal" class="btn sm" style="width:58px">${c.guess?'<small style="color:#b9770e"> تقديري</small>':''}</td><td><input data-stc="${j}" data-f="skill" value="${esc(c.skill||'')}" placeholder="اختياري" class="btn sm" style="width:120px"></td><td><select data-stc="${j}" data-f="lvl" class="btn sm"><option value="">—</option>${['المعرفة','التطبيق','الاستدلال','AO1','AO2'].map(x=>`<option ${x===c.lvl?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
  <details style="margin-top:6px"><summary style="cursor:pointer;font-size:13px">عرض أول 8 طلاب</summary><div class="scroll"><table class="grid" style="font-size:12.5px"><thead><tr><th>الاسم</th>${P.cols.filter(c=>c.on).map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${P.rows.slice(0,8).map(r=>`<tr><td>${esc(r.n)}</td>${P.cols.filter(c=>c.on).map(c=>`<td>${r.v[c.k]??'<span style="color:var(--bad)">؟</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
  <p class="muted" style="font-size:12px;margin:6px 0 0">«غ» غائب و«م» معفى. الأعمدة البرتقالية درجتها العظمى تقديرية: صحّحها. لا تُنشأ أي درجة غير موجودة في الملف.</p></div>
  <div class="f"><button class="btn pri" data-act="stimpok">اعتماد الكشف</button><button class="btn" data-act="close">إلغاء</button></div>`);
 }
 function stImpOk(){
- const P=STIMP.parts[STIMP.i],f=$('#stImpF');const m={};['kind','grade','sec','subj','year','term'].forEach(k=>m[k]=f.elements[k].value.trim());
+ const P=STIMP.parts[STIMP.i],f=$('#stImpF');const m={};['kind','grade','sec','subj','year','term'].forEach(k=>m[k]=f.elements[k].value.trim());m.grade=stGradeC(m.grade)||m.grade;m.subj=stSubjC(m.subj);m.year=stYearC(m.year);if(!m.grade||!m.subj){toast('اختر الصف والمادة');return}
  const cols=P.cols.filter(c=>c.on).map(({k,l,max,skill,lvl})=>({k,l,max:+max||0,skill:skill||'',lvl:lvl||''}));if(!cols.length){toast('اختر عموداً واحداً على الأقل');return}
  if(cols.some(c=>!c.max)){toast('أدخل الدرجة العظمى لكل عمود');return}
  const S=STT();const mk=(kind,cs)=>{const key={...m,kind};const ex=STIMP.edit&&kind===m.kind?S.sheets.find(s=>s.id===STIMP.edit):S.sheets.find(s=>s.kind===kind&&s.grade===m.grade&&s.sec===m.sec&&s.subj===m.subj&&s.year===m.year&&s.term===m.term);
@@ -5616,10 +5624,10 @@ async function stTemplate(kind){
 function vStat(){
  const S=STT(),F=S.f,L=stFiltered(),C=stCfg();const all=S.sheets;
  const uniq=k=>[...new Set(all.map(s=>s[k]).filter(Boolean))];
- const sel=(k,lab,opts)=>`<select class="btn sm" data-stf="${k}"><option value="">${lab}: الكل</option>${opts.map(o=>`<option ${F[k]===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ const sel=(k,lab,opts)=>`<select class="btn sm" data-stf="${k}"><option value="">${lab}: الكل</option>${opts.map(o=>`<option value="${esc(o)}" ${F[k]===o?'selected':''}>${lab}: ${esc(o)}</option>`).join('')}</select>`;
  const tabs=[['dash','لوحة التحكم'],['sheets','الكشوف والاستيراد'],['an','تحليل الكشف'],['items','الورقة الامتحانية والمهارات'],['cmp','المقارنات'],['smart','التحليل الذكي والخطط'],['rep','التقارير'],['cfg','الإعدادات']];
  let h=CLS_CSS+`<div class="sec-h"><div><h2 style="margin:0">📈 مركز التحليل الإحصائي الذكي والتحصيل الدراسي</h2><small class="muted">تحليل كشوف التقويم المستمر والامتحان النهائي والورقة الامتحانية: النجاح والإتقان والفجوات والخطط العلاجية والتقارير</small></div></div>
- <div class="row" style="gap:6px;margin:8px 0">${sel('year','العام',uniq('year'))}${sel('term','الفصل',['الأول','الثاني'])}${sel('grade','الصف',uniq('grade'))}${sel('subj','المادة',uniq('subj'))}</div>
+ <div class="row" style="gap:6px;margin:8px 0">${sel('year','العام',stYears())}${sel('term','الفصل',['الأول','الثاني'])}${sel('grade','الصف',[...STG,...uniq('grade').map(stGradeC).filter(g=>g&&!STG.includes(g))])}${sel('subj','المادة',[...STSUBJ,...[...new Set(uniq('subj').map(stSubjC))].filter(x=>x&&!STSUBJ.includes(x))])}</div>
  <div class="row" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px">${tabs.map(([k,l])=>`<button class="btn sm ${STV===k?'pri':''}" data-act="stv" data-v="${k}" style="flex:0 0 auto">${l}</button>`).join('')}</div>`;
  h+=({dash:stDash,sheets:stSheetsV,an:stAnV,items:stItemsV,cmp:stCmpV,smart:stSmartV,rep:stRepV,cfg:stCfgV}[STV]||stDash)(L,C);
  return h;
