@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.20-5';
+const APP_VER='2026.12.20-6';
 const CHANGES=[
+ ['2026.12.20-6','أعوام التحليل الإحصائي',['قائمة العام الدراسي في التحليل الإحصائي من 2026/2027 إلى 2049/2050']],
  ['2026.12.20-5','قوائم ثابتة في التحليل الإحصائي',['المرشحات ونموذج اعتماد الكشف: قائمة للعام الدراسي، والصفوف من الخامس إلى الثاني عشر، والمواد (التربية الإسلامية، اللغة العربية، اللغة الإنجليزية، الرياضيات الأساسية والمتقدمة، الفيزياء، الكيمياء، الأحياء، العلوم، العلوم البيئية، الدراسات الاجتماعية، التاريخ، الجغرافيا)','توحيد كتابة الصف والمادة والعام تلقائياً (11 = الحادي عشر، فيزياء = الفيزياء)']],
  ['2026.12.20-4','قوالب Excel للتحليل الإحصائي',['قالب الدرجات: عمود للتقويم المستمر وعمود للامتحان النهائي والمجموع يُحسب تلقائياً، ويُعتمد ككشف موحد يُنشئ تلقائياً كشف المستمر والنهائي والنتيجة الكلية','قالب درجات الأسئلة يتسع لأربعين سؤالاً مع صف للدرجة العظمى لكل سؤال ومجموع تلقائي']],
  ['2026.12.20-3','قسم مستقل للتحليل الإحصائي',['«📈 التحليل الإحصائي» أصبح قسماً مستقلاً في الشريط العلوي بدل أن يكون تبويباً داخل التقارير']],
@@ -5548,7 +5549,7 @@ const stKey=t=>NORM(String(t||'')).replace(/\bال/g,'').replace(/^ال/,'').rep
 const stSubjC=t=>{t=String(t||'').trim();if(!t)return'';const en={physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',english:'اللغة الإنجليزية',arabic:'اللغة العربية',science:'العلوم',history:'التاريخ',geography:'الجغرافيا'}[t.toLowerCase()];if(en)return en;const k=stKey(t);const x=STSUBJ.find(s=>stKey(s)===k)||(k==='علومبيئة'||k==='علومالبيئة'?'العلوم البيئية':k==='اسلامية'||k==='تربيةاسلامية'?'التربية الإسلامية':k==='عربي'||k==='لغةعربية'?'اللغة العربية':k==='انجليزي'||k==='لغةانجليزية'?'اللغة الإنجليزية':k==='احياء'?'الأحياء':k==='دراساتاجتماعية'||k==='اجتماعيات'?'الدراسات الاجتماعية':k==='رياضياتاساسية'?'الرياضيات الأساسية':k==='رياضياتمتقدمة'?'الرياضيات المتقدمة':null);return x||t};
 const stGradeC=g=>{const c=gCanon(g);return c==='—'?'':c};
 const stYearC=y=>{const t=AR(String(y||''));const m=t.match(/(\d{4})\D+(\d{2,4})/);if(m){const b=m[2].length===2?m[1].slice(0,2)+m[2]:m[2];return m[1]+'/'+b}const o=t.match(/\d{4}/);return o?o[0]+'/'+(+o[0]+1):t.trim()};
-const stYears=()=>{const cur=stYearC(st.meta.year||acYear(todayS())||String(new Date().getFullYear()));const a=parseInt(cur,10)||new Date().getFullYear();const L=[];for(let y=a+1;y>=a-4;y--)L.push(y+'/'+(y+1));(STT().sheets||[]).forEach(s=>{const v=stYearC(s.year);if(v&&!L.includes(v))L.push(v)});return L.sort().reverse()};
+const stYears=()=>{const L=[];for(let y=2026;y<2050;y++)L.push(y+'/'+(y+1));(STT().sheets||[]).forEach(s=>{const v=stYearC(s.year);if(v&&!L.includes(v))L.push(v)});return L.sort()};
 function stFiltered(){const S=STT(),F=S.f;return S.sheets.filter(sh=>(!F.year||stYearC(sh.year)===F.year)&&(!F.term||sh.term===F.term)&&(!F.subj||stSubjC(sh.subj)===F.subj)&&(!F.grade||stGradeC(sh.grade)===F.grade))}
 /* ---------- الرسوم البيانية (SVG) ---------- */
 function svgBars(D,o){o=o||{};const W=o.w||520,bh=22,gap=6,lw=o.lw||130,H=D.length*(bh+gap)+10;const mx=o.max||Math.max(1,...D.map(d=>d.v||0));
