@@ -1898,7 +1898,7 @@ const TPL=[
  {id:'supsheet',d:'sup',t:'ورقة عمل مع المشرف',f:[TOP,['sup','المشرف']]},
  {id:'plangrow',d:'sup',t:'مراجعة خطة المادة والإنماء المهني',f:[['item','البند'],['outcome','المخرجات','area']]},
  {id:'recs',d:'sup',t:'متابعة تنفيذ التوصيات',f:[['source','المصدر','select',['زيارة المشرف','زيارة صفية','اجتماع','تعميم','أخرى']],['rec','التوصية','area'],['owner','المسؤول'],['recStatus','حالة التنفيذ','select',RST]]},
- {id:'circ',d:'adm',t:'متابعة التعاميم وتطبيقها',f:[['no','رقم التعميم'],['subj','الموضوع'],['action','الإجراء المتخذ','area']]},
+ {id:'circ',d:'adm',t:'متابعة التعاميم وتطبيقها',f:[['no','رقم التعميم'],['subj','الموضوع'],['action','التعليمات / الإجراء المتخذ','area'],['due','موعد التنفيذ','date']]},
  {id:'circplan',d:'adm',t:'خطة تنفيذ التعميم',f:[['no','رقم التعميم'],['steps','الخطوات','area'],['owner','المسؤول'],['due','موعد الإنجاز','date']]},
  {id:'schoolact',d:'oth',t:'المشاركة في أنشطة المدرسة',f:[['act','النشاط'],['role','الدور']]},
  {id:'community',d:'oth',t:'أنشطة تعزز مكانة المادة في المجتمع',f:[['act','النشاط'],['partner','الجهة / الفئة'],NN('عدد المستفيدين')]},
@@ -1964,7 +1964,7 @@ function vTpl(id){
  <div class="row" style="margin-bottom:12px">${genBtns(id)}<button class="btn ${genBtns(id)?'':'pri'}" data-act="wadd" data-t="${id}">+ إضافة</button>${smBtn('work:'+id,'استيراد ذكي من ملف')}<button class="btn" data-act="tplpdf" data-t="${id}">تقرير PDF</button><button class="btn" data-act="tplcsv" data-t="${id}">CSV</button></div>
  ${wplBar(id)}<label class="drop vdrop" id="wdrop" data-t="${id}"><input type="file" id="wfile" multiple><b>اضغط لاختيار ملف أو اسحبه وأفلته هنا</b><small>PDF أو Word أو صور… تُرفق بسجل جديد في «${esc(t.t)}»</small></label>
  <div class="seg2" style="margin-bottom:12px">${[['','الكل'],...WS.map(x=>[x,x])].map(([v,l])=>`<button data-act="wfilter" data-v="${v}" class="${wFilter===v?'on':''}">${l}</button>`).join('')}</div>
- ${L.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${C.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th>المرفقات والروابط</th><th></th></tr></thead><tbody>${L.map((w,i)=>`<tr><td>${i+1}</td>${C.map(c=>`<td>${c[0]==='status'?`<button class="chipbtn" data-act="wcycle" data-w="${esc(w.id)}" title="تغيير الحالة">${chipS(w.status)}</button>`:c[0]==='recStatus'?chipS(w.recStatus):esc(w[c[0]])}</td>`).join('')}<td>${(w.att||[]).length||safeLink(w.link)?`<div class="atts">${(w.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}${safeLink(w.link)?`<a class="achip" href="${esc(safeLink(w.link))}" target="_blank" rel="noopener"><span>رابط</span></a>`:''}</div>`:''}</td><td class="acts"><button data-act="wedit" data-w="${esc(w.id)}" aria-label="تعديل">✎</button><button data-act="wdel" data-w="${esc(w.id)}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card empty">${all?'لا سجلات بهذه الحالة.':'لا سجلات بعد. اضغط «إضافة» أو ارفع ملفاً.'}</div>`}`;
+ ${L.length?`<div class="card scroll"><table class="grid stack"><thead><tr><th>م</th>${C.map(c=>`<th>${esc(c[1])}</th>`).join('')}<th>المرفقات والروابط</th><th></th></tr></thead><tbody>${L.map((w,i)=>`<tr><td>${i+1}</td>${C.map(c=>`<td>${c[0]==='status'?`<button class="chipbtn" data-act="wcycle" data-w="${esc(w.id)}" title="تغيير الحالة">${chipS(w.status)}</button>`:c[0]==='recStatus'?chipS(w.recStatus):esc(w[c[0]])}</td>`).join('')}<td>${(w.att||[]).length||safeLink(w.link)?`<div class="atts">${(w.att||[]).map(a=>`<button class="achip" data-act="attopen" data-a="${esc(a.id)}">${CLIP}<span>${esc(a.name)}</span></button>`).join('')}${safeLink(w.link)?`<a class="achip" href="${esc(safeLink(w.link))}" target="_blank" rel="noopener"><span>رابط</span></a>`:''}</div>`:''}</td><td class="acts">${w.tpl==='circ'?`<button data-act="ciwa" data-w="${esc(w.id)}" aria-label="واتساب" title="إرسال للمعلمين عبر واتساب">🟢</button><button data-act="ciprint" data-w="${esc(w.id)}" aria-label="طباعة">🖨️</button>`:''}<button data-act="wedit" data-w="${esc(w.id)}" aria-label="تعديل">✎</button><button data-act="wdel" data-w="${esc(w.id)}" aria-label="حذف">✕</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="card empty">${all?'لا سجلات بهذه الحالة.':'لا سجلات بعد. اضغط «إضافة» أو ارفع ملفاً.'}</div>`}`;
 }
 function editWork(tid,wid,files,pre){
  const t=TPLM[tid];if(!t)return;
@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.19-33';
+const APP_VER='2026.12.20-1';
 const CHANGES=[
+ ['2026.12.20-1','التعاميم والزيارات',['تعاميم داخلية للفصل كامل (10 لكل فصل) بتعليمات مرقمة واضحة ومواعيد تنفيذ وترقيم م.أ/العام/التسلسل، مع خطة تنفيذ مرتبطة بكل تعميم','زر 🟢 لإرسال التعميم لمجموعة المادة أو لكل معلم عبر واتساب مع تتبع من فُتح له، وزر 🖨️ لطباعته','مهمة «زيارة إشرافية» في الخطة الأسبوعية هي استمارة الزيارة نفسها: زر 📝 يفتح الاستمارة للمعلم، وتُعلَّم المهمة منفذة تلقائياً عند تسجيل زيارته في ذلك الأسبوع']],
  ['2026.12.19-33','التوليد الذاتي لمجال الإدارة',['«⚡ توليد ذاتي للفصل»: 6 أعمال على الأقل لكل نوع (الاجتماعات، التعاميم، خطة التنفيذ، الحلقات النقاشية، البوابة التعليمية) بتواريخ متنوعة تغطي أشهر الفصل','قوالب ذاتية متنوعة حسب مرحلة الفصل، والحلقات النقاشية تبدأ بأحوج بنود الزيارات','خيار التوليد التلقائي كل شهر عند فتح البرنامج، دون تكرار']],
  ['2026.12.19-32','توليد مجال الإدارة',['«🤖 توليد تقارير المجال» في الإدارة، وزر توليد في كل نموذج وفي قسم الاجتماعات','الاجتماعات: جدول أعمال وقرارات مقترحة من بيانات السجل (خطة المادة، تحليل الزيارات، التوصيات غير المنفذة)','الحلقات النقاشية من أضعف بنود الزيارات، ومهام دورية للبوابة التعليمية','متابعة التعميم وخطة تنفيذه من ملف التعميم المرفوع (دون اختراع رقم أو موضوع)','بالذكاء الاصطناعي عند تفعيله، أو من بيانات السجل دونه، مع معاينة قبل الإضافة']],
  ['2026.12.19-31','مراجعة الواجب',['نموذج «مراجعة الواجب» في المادة والطلبة بنفس خصائص مراجعة الاختبار القصير: رفع الواجب ونموذجه، والمواصفات الفنية الخاصة بالواجب (قابلة للتعديل)، وجدول المواصفات وأهداف التقويم، والمراجعة العلمية واللغوية، والتعديل اليدوي للمفردات، والتغذية الراجعة عبر واتساب، وإرفاق الواجب بالسجل والطباعة']],
@@ -4999,7 +5000,7 @@ function wkTemplate(W){
  const cnt=teach.map(n=>[n,(st.visits||[]).filter(v=>termOf(normDate(v.date))===W.term&&(sameP(v.teacher,n))).length]).sort((a,b)=>a[1]-b[1]);
  const pick=cnt.length?[cnt[(W.n*2-2)%cnt.length],cnt[(W.n*2-1)%cnt.length]].filter((x,i,a)=>x&&a.findIndex(y=>y[0]===x[0])===i):[];
  T.push(tk('متابعة تحضير المعلمين في منصة نور وتقديم التغذية الراجعة','منصة نور','الأحد'));
- if(pick.length)pick.forEach((p,i)=>T.push(tk(`زيارة صفية إشرافية: ${p[0]} (زياراته هذا الفصل: ${p[1]})`,'الإشراف الفني',WDAYS[1+i*2])));else T.push(tk('زيارة صفية إشرافية (حسب جدول الزيارات)','الإشراف الفني','الإثنين'));
+ if(pick.length)pick.forEach((p,i)=>T.push({...tk(`زيارة إشرافية: ${p[0]} (زياراته هذا الفصل: ${p[1]})`,'الإشراف الفني',WDAYS[1+i*2]),vt:p[0]}));else T.push({...tk('زيارة إشرافية (حسب جدول الزيارات)','الإشراف الفني','الإثنين'),vt:''});
  const pend=(st.visits||[]).filter(v=>v.recs&&(v.recStatus||'لم تُنفّذ')!=='نُفّذت').length;if(pend)T.push(tk(`متابعة تنفيذ توصيات الزيارات السابقة (${pend} توصية غير منفذة)`,'الإشراف الفني','الثلاثاء'));
  T.push(tk('متابعة سجل التقويم وملفات أعمال الطلبة لمعلم أو أكثر','الطلبة والنتائج','الأربعاء'));
  if(stage==='الانطلاق والتهيئة'){T.push(tk('توزيع الأنصبة والجداول والمهام على معلمي المادة','إداري','الأحد'));T.push(tk('إعداد خطة المادة / مراجعتها مع المعلمين','التخطيط','الإثنين'));T.push(tk('زيارات تشخيصية واستقبال المعلمين الجدد','الإشراف الفني','الثلاثاء'))}
@@ -5026,9 +5027,13 @@ function wkCarry(W,data){
 function wkMake(W,force){const K=WK();if(K.weeks[W.key]&&!force)return K.weeks[W.key];const old=K.weeks[W.key];const d=wkTemplate(W);const data={focus:d.focus,notes:old?old.notes||'':'',tasks:[...(old?old.tasks.filter(t=>t.st==='نُفّذ'||t.src==='يدوي'):[]),...d.tasks.filter(t=>!(old&&old.tasks.some(o=>(o.st==='نُفّذ'||o.src==='يدوي')&&NORM(o.t)===NORM(t.t))))]};wkCarry(W,data);K.weeks[W.key]=data;return data}
 function wkStats(D){const T=(D&&D.tasks)||[],d=T.filter(t=>t.st==='نُفّذ').length,nd=T.filter(t=>t.st==='لم يُنفّذ').length,pp=T.filter(t=>t.st==='أُجّل').length;return{n:T.length,d,nd,pp,p:T.length?Math.round(d/T.length*100):0}}
 function wkHome(){const W=wkCur();if(!W)return'';const D=WK().weeks[W.key],S=wkStats(D);return`<a class="card" href="#week" style="display:block;padding:12px 16px;margin-bottom:12px;text-decoration:none;color:inherit"><b>🗓️ خطة هذا الأسبوع</b> · <span class="muted">${esc(wkLabel(W))}</span><div style="margin-top:4px;font-size:14px">${D?`${S.n} مهمة · نُفّذ ${S.d} · الإنجاز ${S.p}%${D.focus?' · 🎯 '+esc(D.focus):''}`:'لم تُنشأ بعد — اضغط لإنشائها'}</div></a>`}
+/* مهمة «زيارة» في الخطة الأسبوعية = استمارة زيارة إشرافية: تُعلَّم منفذة تلقائياً عند تسجيل زيارة للمعلم في ذلك الأسبوع */
+const wkVT=t=>t.vt!==undefined?t.vt:((/^زيارة (?:صفية )?إشرافية[:：]\s*(.+?)\s*\(/.exec(t.t)||[])[1]??(/^زيارة (?:صفية )?إشرافية/.test(t.t)?'':null));
+function wkVisitOf(W,t){const vt=wkVT(t);if(vt===null)return null;const end=addD(W.a,6);return(st.visits||[]).find(v=>{const d=normDate(v.date);return d&&d>=addD(W.a,-1)&&d<=end&&(!vt||sameP(v.teacher,vt))})||null}
+function wkSyncVisits(W,D){if(!D)return;let ch=false;D.tasks.forEach(t=>{const v=wkVisitOf(W,t);if(v&&t.st!=='نُفّذ'){t.st='نُفّذ';t.vlink=normDate(v.date);ch=true}});if(ch)save()}
 function vWeek(){
  const term=WKSEL&&WKSEL.term||wkCurTerm(),L=wkList(term);let W=WKSEL&&L.find(x=>x.key===WKSEL.key)||wkCur();if(!L.find(x=>x.key===W.key))W=L[0];
- const D=WK().weeks[W.key],S=wkStats(D);
+ const D=WK().weeks[W.key];wkSyncVisits(W,D);const S=wkStats(D);
  const opt=L.map(x=>{const s=wkStats(WK().weeks[x.key]);return`<option value="${x.key}" ${x.key===W.key?'selected':''}>${esc(wkLabel(x))}${WK().weeks[x.key]?' · '+s.p+'%':''}</option>`}).join('');
  const stc={'مخطط':'','نُفّذ':'on','لم يُنفّذ':'bad','أُجّل':'warn'};
  const byDay=D?[...WDAYS,''].map(dy=>[dy,D.tasks.map((t,i)=>[t,i]).filter(([t])=>(t.day||'')===dy)]).filter(x=>x[1].length):[];
@@ -5038,7 +5043,7 @@ function vWeek(){
  <div class="row" style="gap:6px"><button class="btn pri" data-act="wkmake" data-k="${W.key}">＋ ${D?'إعادة إنشاء خطة الأسبوع من القالب':'إنشاء خطة الأسبوع'}</button><button class="btn" style="background:linear-gradient(90deg,#f0b23e,#e8743b);color:#fff;border:0" data-act="wkai" data-k="${W.key}">✨ توليد بالذكاء الاصطناعي</button><button class="btn" data-act="wkall">⧉ إنشاء خطط الفصل كاملاً</button><button class="btn" data-act="wkprint" data-k="${W.key}">🖨️ طباعة الأسبوع</button><button class="btn" data-act="wkmonth" data-k="${W.key}">🖨️ خطة شهر ${esc(W.mn)}</button><button class="btn" data-act="wkrep">⬇️ تقرير الفصل</button></div></div>
  <div class="cak-g" style="margin-bottom:12px">${[[S.n,'مهام الأسبوع',''],[S.d,'نُفّذ','ok'],[S.nd+' / '+S.pp,'لم يُنفّذ / أُجّل',S.nd+S.pp?'bad':''],[S.p+'%','نسبة الإنجاز','']].map(([v,l,c])=>`<div class="card cak ${c}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  <div class="card" style="padding:14px 16px"><div class="sec-h" style="margin:0 0 6px"><div><h3 style="margin:0">الأسبوع ${W.n} · ${esc(wkLabel(W))}</h3>${D?`<div style="margin-top:4px">🎯 ${esc(D.focus||'')}</div>${D.notes?`<small class="muted">${esc(D.notes)}</small>`:''}`:''}</div>${D?`<span class="row" style="gap:6px">${D.tasks.some(t=>t.st!=='نُفّذ')?`<button class="btn sm pri" data-act="wkalldone" data-k="${W.key}">✓ نُفّذ الكل</button>`:''}${WKUNDO&&WKUNDO.k===W.key?`<button class="btn sm" data-act="wkundo" data-k="${W.key}">↶ تراجع</button>`:''}<button class="btn sm" data-act="wktask" data-k="${W.key}">＋ مهمة</button><button class="btn sm" data-act="wkfocus" data-k="${W.key}">✎ المحور والملاحظات</button><button class="btn sm" data-act="wkdel" data-k="${W.key}" aria-label="حذف خطة الأسبوع">🗑</button></span>`:''}</div>
- ${D?byDay.map(([dy,A])=>`<h4 style="margin:12px 0 4px">${dy||'خلال الأسبوع'}</h4><div class="list">${A.map(([t,i])=>`<div class="item" style="gap:8px;flex-wrap:wrap"><button class="chipbtn" data-act="wkst" data-k="${W.key}" data-i="${i}" title="تغيير الحالة"><span class="chip ${stc[t.st]||''}">${t.st}</span></button><span class="t" style="flex:1 1 200px"><b style="font-weight:600">${esc(t.t)}</b><small>${esc(t.cat||'')}${t.src&&t.src!=='قالب'?' · '+esc(t.src):''}</small></span><span style="display:flex;gap:4px;flex:0 0 auto">${t.st!=='نُفّذ'?`<button class="btn sm" style="min-width:36px" data-act="wkdone" data-k="${W.key}" data-i="${i}" aria-label="نُفّذ" title="نُفّذ">✓</button>`:''}<button class="btn sm" style="min-width:36px" data-act="wkedit" data-k="${W.key}" data-i="${i}" aria-label="تعديل">✎</button><button class="btn sm" style="min-width:36px" data-act="wkrm" data-k="${W.key}" data-i="${i}" aria-label="حذف">✕</button></span></div>`).join('')}</div>`).join(''):`<div class="empty">لا توجد خطة لهذا الأسبوع بعد. اضغط «إنشاء خطة الأسبوع» لتوليدها من القالب وبيانات السجل${SAMPLE?'، أو «توليد بالذكاء الاصطناعي»':''}.</div>`}</div>`;
+ ${D?byDay.map(([dy,A])=>`<h4 style="margin:12px 0 4px">${dy||'خلال الأسبوع'}</h4><div class="list">${A.map(([t,i])=>`<div class="item" style="gap:8px;flex-wrap:wrap"><button class="chipbtn" data-act="wkst" data-k="${W.key}" data-i="${i}" title="تغيير الحالة"><span class="chip ${stc[t.st]||''}">${t.st}</span></button><span class="t" style="flex:1 1 200px"><b style="font-weight:600">${esc(t.t)}</b><small>${esc(t.cat||'')}${t.src&&t.src!=='قالب'?' · '+esc(t.src):''}${t.vlink?' · ✓ مرتبطة باستمارة زيارة '+esc(t.vlink):wkVT(t)!==null?' · تُعلَّم منفذة عند تسجيل استمارة الزيارة':''}</small></span><span style="display:flex;gap:4px;flex:0 0 auto">${wkVT(t)!==null?`<button class="btn sm" style="min-width:36px" data-act="wkvisit" data-k="${W.key}" data-i="${i}" title="استمارة الزيارة الإشرافية" aria-label="استمارة الزيارة">📝</button>`:''}${t.st!=='نُفّذ'?`<button class="btn sm" style="min-width:36px" data-act="wkdone" data-k="${W.key}" data-i="${i}" aria-label="نُفّذ" title="نُفّذ">✓</button>`:''}<button class="btn sm" style="min-width:36px" data-act="wkedit" data-k="${W.key}" data-i="${i}" aria-label="تعديل">✎</button><button class="btn sm" style="min-width:36px" data-act="wkrm" data-k="${W.key}" data-i="${i}" aria-label="حذف">✕</button></span></div>`).join('')}</div>`).join(''):`<div class="empty">لا توجد خطة لهذا الأسبوع بعد. اضغط «إنشاء خطة الأسبوع» لتوليدها من القالب وبيانات السجل${SAMPLE?'، أو «توليد بالذكاء الاصطناعي»':''}.</div>`}</div>`;
 }
 function wkFind(k){for(const t of Object.keys(WKT)){const x=wkList(t).find(w=>w.key===k);if(x)return x}return null}
 async function wkAI(k){
@@ -5069,6 +5074,7 @@ function wkClick(a,b){
  else if(a==='wkprev'||a==='wknext'){const term=WKSEL&&WKSEL.term||wkCurTerm(),L=wkList(term),cur=WKSEL&&L.find(x=>x.key===WKSEL.key)||wkCur();const j=L.findIndex(x=>x.key===cur.key)+(a==='wknext'?1:-1);if(L[j]){WKSEL={term,key:L[j].key};render()}}
  else if(a==='wkalldone'){const T=K.weeks[k].tasks;const n=T.filter(t=>t.st!=='نُفّذ').length;if(!n)return true;WKUNDO={k,s:T.map(t=>t.st)};T.forEach(t=>t.st='نُفّذ');save();render();toast(`✓ نُفّذت ${n} ${n===1?'مهمة':n===2?'مهمتان':n<=10?'مهام':'مهمة'} — يمكنك التراجع`)}
  else if(a==='wkundo'){if(WKUNDO&&WKUNDO.k===k){const T=K.weeks[k].tasks;WKUNDO.s.forEach((v,j)=>{if(T[j])T[j].st=v});WKUNDO=null;save();render();toast('أُعيدت الحالات السابقة')}}
+ else if(a==='wkvisit'){const W=wkFind(k),t=K.weeks[k].tasks[i];const v=wkVisitOf(W,t);if(v){const j=st.visits.indexOf(v);editRow('visits',j)}else{const vt=wkVT(t);const td=todayS();const d=td>=W.a&&td<=W.e?td:(WDAYS.indexOf(t.day)>-1?addD(W.a,WDAYS.indexOf(t.day)):W.a);editRow('visits',null,null,{teacher:vt||'',date:d})}}
  else if(a==='wkdone'){K.weeks[k].tasks[i].st='نُفّذ';save();render()}
  else if(a==='wkst'){const t=K.weeks[k].tasks[i];t.st=WST[(WST.indexOf(t.st)+1)%WST.length];save();render()}
  else if(a==='wkrm'){K.weeks[k].tasks.splice(i,1);save();render()}
@@ -5383,6 +5389,48 @@ function admAdd(){if(!ADMG||!ADMG.L)return;const L=ADMG.L.filter((x,i)=>ADMG.on[
  ADMG=null;save();close();render();toast(`✓ أُضيف ${L.length===1?'سجل واحد':L.length+' سجلات'} إلى مجال الإدارة`)}
 document.addEventListener('change',e=>{const t=e.target;if(!ADMG)return;if(t.id==='admCf'&&t.files[0]){ADMG.file=t.files[0];const n=$('#admCn');if(n)n.textContent='التعميم: '+t.files[0].name}else if(t.dataset&&t.dataset.admc!=null&&ADMG.on)ADMG.on[+t.dataset.admc]=t.checked});
 
+/* ---------- تعاميم داخلية للفصل (تعليمات واضحة) + إرسالها للمعلمين عبر واتساب ---------- */
+const CIRC_BANK={'الأول':[
+ ['تسليم الخطط الفصلية وتوزيع المنهج',0,['تسليم الخطة الفصلية للمادة لكل صف تدرّسه، موضحاً فيها توزيع الدروس على الأسابيع.','رفع الخطة على البوابة التعليمية بعد اعتمادها.','الالتزام بالتوزيع الزمني، وإبلاغ المعلم الأول بأي تأخير مع مبرراته.'],7],
+ ['التحضير اليومي في منصة نور',0,['إعداد تحضير الدروس في منصة نور قبل موعد الحصة بيوم على الأقل.','تضمين الأهداف والاستراتيجيات وأدوات التقويم في كل تحضير.','الاطلاع على التغذية الراجعة من المعلم الأول والعمل بها.'],3],
+ ['ضوابط الاختبارات القصيرة ومواصفاتها',1,['إعداد الاختبار القصير وفق وثيقة التقويم وجدول المواصفات (المستويات وأهداف التقويم).','تسليم الاختبار ونموذج إجابته للمعلم الأول للمراجعة قبل موعد التطبيق بأسبوع.','عدم تطبيق الاختبار إلا بعد اعتماده، ورصد الدرجات خلال أسبوع من التطبيق.'],7],
+ ['الأمن والسلامة في المختبر المدرسي',1,['شرح تعليمات الأمن والسلامة للطلبة قبل أي نشاط عملي.','التأكد من جاهزية أدوات السلامة (طفاية، صندوق إسعافات، نظارات واقية).','تسجيل أي ملاحظة أو حادث في سجل المختبر وإبلاغ المعلم الأول فوراً.'],5],
+ ['رصد درجات التقويم المستمر في البوابة',2,['رصد درجات التقويم المستمر لكل شعبة في البوابة التعليمية أولاً بأول.','مطابقة الدرجات المرصودة مع سجل التقويم الورقي.','الانتهاء من الرصد في الموعد المحدد، وإبلاغ المعلم الأول بأي إشكال تقني.'],7],
+ ['البرامج العلاجية والإثرائية',2,['تحديد الطلبة المحتاجين للدعم والمتفوقين من نتائج الاختبار القصير الأول.','إعداد خطة علاجية وخطة إثرائية لكل شعبة وتسليمهما للمعلم الأول.','توثيق تنفيذ البرامج وقياس أثرها في الاختبار التالي.'],10],
+ ['جولات التعلم وتبادل الزيارات',3,['المشاركة في جولات التعلم وفق الجدول المعلن.','تنفيذ زيارة تبادلية واحدة على الأقل لزميل خلال الشهر وتعبئة استمارتها.','مشاركة ممارسة متميزة في اجتماع المادة القادم.'],14],
+ ['سجل التقويم وملفات إنجاز الطلبة',3,['تحديث سجل التقويم لكل شعبة أسبوعياً.','حفظ نماذج من أعمال الطلبة (المتميز، المتوسط، المحتاج للدعم) في ملف الإنجاز.','إحضار السجل والملفات للمتابعة الشهرية.'],7],
+ ['الاستعداد للاختبارات النهائية وحصص المراجعة',4,['إعداد خطة مراجعة نهائية لكل صف وتسليمها للمعلم الأول.','تنفيذ حصص المراجعة والتقوية وفق الجدول، مع حل نماذج اختبارات سابقة.','تسليم مقترحات أسئلة الاختبار النهائي وفق المواصفات في الموعد المحدد.'],7],
+ ['تسليم الأعمال الختامية للفصل',4,['رصد الدرجات النهائية في البوابة التعليمية ومراجعتها.','تسليم سجل التقويم وملفات الإنجاز والتقارير الختامية للمعلم الأول.','تقديم مقترحات التطوير للفصل القادم.'],5]],
+'الثاني':[
+ ['انطلاقة الفصل الثاني وتحديث الخطط',0,['تسليم الخطة الفصلية للفصل الثاني لكل صف.','مراجعة نتائج الفصل الأول وتحديد الطلبة المحتاجين للمتابعة.','رفع الخطة على البوابة التعليمية بعد اعتمادها.'],7],
+ ['التحضير في منصة نور والتغذية الراجعة',0,['الاستمرار في التحضير المسبق في منصة نور.','العمل بالتغذية الراجعة السابقة وتوثيق التحسين.','إبلاغ المعلم الأول بأي صعوبة تقنية.'],3],
+ ['ضوابط الاختبارات القصيرة (الفصل الثاني)',1,['إعداد الاختبار القصير وفق وثيقة التقويم وجدول المواصفات.','تسليمه مع نموذج الإجابة للمراجعة قبل التطبيق بأسبوع.','رصد الدرجات خلال أسبوع من التطبيق.'],7],
+ ['توظيف التقنية والمختبرات الافتراضية',1,['توظيف المختبر الافتراضي أو المحاكاة في درس واحد على الأقل أسبوعياً.','توثيق الدرس بصور أو رابط النشاط.','مشاركة التجربة مع الزملاء.'],14],
+ ['رصد الدرجات ومتابعة الحضور',2,['رصد درجات التقويم المستمر والحضور في البوابة أولاً بأول.','التواصل مع أولياء أمور الطلبة المتكرر غيابهم.','إبلاغ المعلم الأول بالحالات التي تحتاج تدخلاً.'],7],
+ ['البرامج العلاجية للطلبة المتأخرين',2,['تحديث خطط الدعم بناءً على نتائج الاختبار القصير.','تنفيذ حصص التقوية وتوثيق الحضور والأثر.','إشراك أولياء الأمور في متابعة الطلبة.'],10],
+ ['المسابقات والأنشطة العلمية',3,['ترشيح الطلبة المتميزين للمسابقات العلمية.','الإشراف على المشاريع والأنشطة وفق الجدول.','توثيق المشاركات والنتائج.'],14],
+ ['سجل التقويم وملفات الإنجاز',3,['تحديث سجل التقويم أسبوعياً.','استكمال ملفات إنجاز الطلبة.','إحضارها للمتابعة الشهرية.'],7],
+ ['الاستعداد للامتحانات النهائية',4,['تنفيذ خطة المراجعة النهائية وحصص التقوية.','تسليم مقترحات أسئلة الامتحان وفق المواصفات.','تهيئة الطلبة لنظام الامتحان وتعليماته.'],7],
+ ['إغلاق العام الدراسي',4,['رصد الدرجات النهائية ومراجعتها.','تسليم السجلات والملفات والتقارير الختامية.','تقديم مقترحات التطوير للعام القادم.'],5]]};
+function circText(w){const m=st.meta;return[`*تعميم داخلي رقم ${w.no||''}*`,`${m.school?m.school+' — ':''}قسم ${m.subject||'المادة'}`,`التاريخ: ${(normDate(w.date)||w.date||'').split('-').reverse().join('/')}`,'',`الأخوة والأخوات معلمي ${m.subject||'المادة'} المحترمين،`,`الموضوع: *${w.subj||w.title||''}*`,'',String(w.action||'').trim(),w.due?`\nموعد التنفيذ: ${(normDate(w.due)||w.due).split('-').reverse().join('/')}`:'','',`مع خالص الشكر والتقدير،`,`${st.lead.name||''} — المعلم الأول`].filter((x,i,a)=>!(x===''&&a[i-1]==='')).join('\n')}
+function circWA(id){
+ const w=(st.works||[]).find(x=>x.id===id);if(!w)return;const txt=circText(w);const T=(st.teachers||[]).filter(t=>t.name);
+ open(`<div class="h"><h3>🟢 إرسال التعميم عبر واتساب</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 12px">
+ <textarea id="ciTxt" rows="10" style="width:100%">${esc(txt)}</textarea>
+ <div class="row" style="gap:6px;margin:8px 0"><button class="btn pri" data-act="ciall" data-w="${esc(id)}">👥 إرسال لمجموعة المادة / جهة اختيارية</button><button class="btn" data-act="cicopy">نسخ</button></div>
+ <b style="font-size:14px">أو لكل معلم على حدة:</b><div class="list" style="margin-top:6px">${T.map(t=>{const n=waNum(t.wa||t.phone);const s=(w.sentTo||{})[t.name];return`<div class="item" style="font-size:14px"><span class="t">${esc(t.name)}<small>${n?'+'+n:'لا يوجد رقم واتساب'}${s?' · فُتح '+esc(s):''}</small></span>${n?`<button class="btn sm" data-act="cione" data-w="${esc(id)}" data-n="${n}" data-t="${esc(t.name)}">إرسال</button>`:''}</div>`}).join('')||'<div class="empty">أضف المعلمين وأرقامهم في «بيانات المعلمين».</div>'}</div>
+ <p class="muted" style="font-size:12px;margin:8px 0 0">يفتح واتساب برسالة جاهزة وأنت من يضغط «إرسال». بعد الإرسال للجميع حدّد حالة التعميم «منجز».</p></div>`);
+}
+function circClick(a,b){
+ const w=(st.works||[]).find(x=>x.id===b.dataset.w);const txt=()=>($('#ciTxt')||{}).value||(w?circText(w):'');
+ if(a==='ciwa')circWA(b.dataset.w);
+ else if(a==='ciall'){winOpen('https://wa.me/?text='+encodeURIComponent(txt()));if(w){w.sentAll=todayS();save()}}
+ else if(a==='cione'){winOpen('https://wa.me/'+b.dataset.n+'?text='+encodeURIComponent(txt()));if(w){(w.sentTo=w.sentTo||{})[b.dataset.t]=todayS();save();const s=b.closest('.item').querySelector('small');if(s&&!/فُتح/.test(s.textContent))s.textContent+=' · فُتح '+todayS()}}
+ else if(a==='cicopy'){(navigator.clipboard?navigator.clipboard.writeText(txt()):Promise.reject()).then(()=>toast('نُسخ التعميم')).catch(()=>toast('تعذّر النسخ'))}
+ else if(a==='ciprint'){if(w)pdfSheet(printHead('تعميم داخلي')+`<div style="white-space:pre-wrap;line-height:2;font-size:14px">${esc(circText(w)).replace(/\*/g,'')}</div>`,'تعميم '+(w.no||'').replace(/\//g,'-')+'.pdf',false)}
+ else return false;return true;
+}
+
 /* ---------- التوليد الذاتي لمجال الإدارة على مدى الفصل (قوالب ذاتية، تواريخ متنوعة، 6 على الأقل لكل نوع) ---------- */
 const ADM_MEET=[
  ['الاجتماع الأول: التهيئة للفصل وتوزيع المهام','• مراجعة الأنصبة والجداول وتوزيع المهام والمسؤوليات\n• اعتماد خطة المادة للفصل وتوزيع بنودها على المعلمين\n• الاتفاق على مواعيد الاختبارات القصيرة والواجبات\n• التعريف بآلية الزيارات الصفية وجولات التعلم'],
@@ -5407,8 +5455,14 @@ function admTerm(term,n,kinds){
  if(kinds.includes('meetings')){const D=admSpread(term,n,0);D.forEach((x,i)=>{const M=ADM_MEET[Math.min(ADM_MEET.length-1,Math.round(i*(ADM_MEET.length-1)/Math.max(1,n-1)))];const title=`${M[0]} — ${x.mn}`;if(!exists('meetings',title,x.date))out.push({tpl:'meetings',r:{date:x.date,topic:title,attend:'',decisions:'جدول الأعمال (قالب؛ تُكتب القرارات بعد الانعقاد):\n'+M[1]}})})}
  if(kinds.includes('discuss')){const tops=[...I.W.map(w=>w.t.split(/[،(]/)[0].trim()),...ADM_DISC].filter((x,i,a)=>x&&a.indexOf(x)===i);admSpread(term,n,1).forEach((x,i)=>{const tp=tops[i%tops.length];const title='حلقة نقاشية: '+tp;if(!exists('discuss',title,x.date))out.push({tpl:'discuss',r:{title,status:st0(x.date),date:x.date,topic:tp,n:T.length?String(T.length):'',outcome:`المخرجات المتوقعة: تبادل الممارسات حول «${tp}»، والاتفاق على إجراءين يُطبّقان في الصف، ومتابعة أثرهما في الزيارات.`,notes:`قالب ذاتي — شهر ${x.mn}${I.W.some(w=>tp&&w.t.startsWith(tp))?' (من البنود الأحوج للتطوير في تحليل الزيارات)':''}`}})})}
  if(kinds.includes('portal')){const D=admSpread(term,Math.max(n,ADM_PORT.length),2);const ms=[...new Set(D.map(x=>x.mi))];D.forEach((x,i)=>{const stage=Math.min(4,Math.round(ms.indexOf(x.mi)*4/Math.max(1,ms.length-1)));const cand=ADM_PORT.filter(p=>p[1]===stage);const P=cand.length?cand[i%cand.length]:ADM_PORT[i%ADM_PORT.length];const title=P[0]+' — '+x.mn;if(!exists('portal',title,x.date))out.push({tpl:'portal',r:{title,status:st0(x.date),date:x.date,task:P[0],teacher:'',notes:T.length?'معلمو المادة: '+T.join('، '):''}})});}
- if(kinds.includes('circ')){admSpread(term,n,3).forEach(x=>{const title='متابعة التعاميم الواردة — '+x.mn+' '+x.date.slice(8,10);if(!exists('circ',title,x.date))out.push({tpl:'circ',r:{title,status:st0(x.date),date:x.date,no:'',subj:'(يُكتب رقم التعميم وموضوعه عند وروده)',action:'• اطلاع معلمي المادة على التعاميم الواردة وتوقيعهم بالعلم\n• مناقشة متطلباتها في اجتماع المادة\n• متابعة التطبيق وتوثيق الأدلة',notes:'قالب ذاتي لمتابعة تعاميم الشهر'}})})}
- if(kinds.includes('circplan')){admSpread(term,n,4).forEach(x=>{const title='خطة تنفيذ تعاميم — '+x.mn+' '+x.date.slice(8,10);if(!exists('circplan',title,x.date))out.push({tpl:'circplan',r:{title,status:st0(x.date),date:x.date,no:'',steps:'1. قراءة التعميم وتحديد المتطلبات والمستهدفين\n2. تعميمه على معلمي المادة وأخذ التوقيع بالعلم\n3. توزيع المهام والمسؤوليات\n4. التنفيذ والمتابعة الميدانية\n5. توثيق الأدلة ورفع تقرير التنفيذ',owner:lead,due:addD(x.date,14),notes:'قالب ذاتي — يُكتب رقم التعميم عند وروده'}})})}
+ if(kinds.includes('circ')||kinds.includes('circplan')){
+  const B=CIRC_BANK[term]||CIRC_BANK['الأول'];const nn=Math.max(n,10),pick=Array.from({length:Math.min(nn,B.length)},(_,i)=>B[Math.round(i*(B.length-1)/Math.max(1,Math.min(nn,B.length)-1))]);
+  const D=admSpread(term,pick.length,3).sort((p,q)=>p.date.localeCompare(q.date));const yr=(st.meta.year||acYear(todayS())||'').replace(/\s/g,'');
+  let seq=(st.works||[]).filter(w=>w.tpl==='circ'&&/^م\.أ\//.test(w.no||'')).length;
+  pick.forEach((c,i)=>{const x=D[i];const title='تعميم داخلي: '+c[0];if((st.works||[]).some(w=>w.tpl==='circ'&&w.title===title))return;seq++;const no=`م.أ/${yr}/${String(seq).padStart(2,'0')}`;const due=addD(x.date,c[3]);
+   if(kinds.includes('circ'))out.push({tpl:'circ',r:{title,status:'مخطط',date:x.date,no,subj:c[0],action:c[2].map((t,k)=>(k+1)+'. '+t).join('\n'),due,notes:'تعميم داخلي من المعلم الأول (قالب ذاتي) — يُرسل للمعلمين عبر واتساب'}});
+   if(kinds.includes('circplan'))out.push({tpl:'circplan',r:{title:'خطة تنفيذ التعميم '+no,status:'مخطط',date:x.date,no,steps:'1. إرسال التعميم للمعلمين عبر واتساب والتأكد من الاطلاع\n2. مناقشته في اجتماع المادة/اللقاء الأسبوعي\n'+c[2].map((t,k)=>(k+3)+'. متابعة: '+t).join('\n')+'\n'+(c[2].length+3)+'. توثيق الأدلة وتحديث حالة التعميم',owner:lead,due}})});
+ }
  return out;
 }
 function admTermOpen(){
@@ -5649,6 +5703,7 @@ document.addEventListener('click',e=>{
  else if(a==='vmerge')mergeDupVisits();
  else if(a.startsWith('wk')&&wkClick(a,b)){}
  else if(a.startsWith('qr')&&qrClick(a,b)){}
+ else if(a.startsWith('ci')&&circClick(a,b)){}
  else if(a==='qropen')qrOpen(null,b.dataset.k||'quiz');
  else if(a==='planmerge')planMerge();
  else if(a==='admopen')admOpen(b.dataset.t||'');
