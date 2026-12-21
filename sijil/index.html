@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.21-8';
+const APP_VER='2026.12.21-9';
 const CHANGES=[
+ ['2026.12.21-9','منصة نور: دمج عدة ملفات',['استيراد عدة ملفات استخدام من نور دفعة واحدة مع تحديد المعلم لكل ملف','دمج الإحصاءات للحصول على الإجمالي لكل صف ولكل صف وشعبة، مع معاينة مدمجة قبل الاعتماد','تحديث الحصص المكررة دون تكرار']],
  ['2026.12.21-8','منصة نور: استخدام المنصة',['استيراد تقرير «إحصاءات الاستخدام لكل حصة» من نور (table_export): التحاضير، الاختبارات، المهام الإلكترونية، المحاضرات، المرفقات، المكتبات، الرصد، الفصول الافتراضية','تطابق الأعمدة تلقائياً، واستبعاد صف المجموع والتحقق منه، وقراءة PDF والصور بالذكاء الاصطناعي','تبويب «استخدام المنصة»: ملخص ورسوم وتوصيات، وإنشاء تغذية راجعة للمعلم من البيانات']],
  ['2026.12.21-7','تبسيط الإعدادات',['حذف قائمة «ما الجديد» من الإعدادات']],
  ['2026.12.21-6','الأرشيف الأكاديمي: عام واحد بفصلين',['يعرض الأرشيف العام الدراسي المحدد في الإعدادات فقط بفصليه الأول والثاني دون تكرار','عند تغيير العام الدراسي في الإعدادات يظهر العام الجديد، وينتقل العام السابق إلى «أعوام سابقة لها بيانات» المطوية','توحيد كتابة العام (2026/2027 = ٢٠٢٦ - ٢٠٢٧ م) لمنع ظهور العام نفسه مرتين']],
@@ -3894,7 +3895,7 @@ function nrLink(){const c=NR().cfg;
  <div class="card pad" style="margin-top:12px"><b>بيانات تجريبية</b><p class="muted" style="margin:6px 0">لاستكشاف القسم ببيانات وهمية غير حقيقية، ثم حذفها بلمسة دون المساس ببياناتك.</p><div class="row"><button class="btn" data-n="demo">تحميل بيانات تجريبية</button><button class="btn" data-n="undemo">حذف البيانات التجريبية</button></div></div>`}
 const NSYN={teacher:/اسم المعلم|المعلم|المعلمة|اسم الموظف|teacher/i,lesson:/عنوان الدرس|الدرس|الموضوع|lesson/i,date:/تاريخ الدرس|التاريخ|date/i,cls:/^الصف|الصف الدراسي|grade/i,fasl:/الشعبة|الفصل|section/i,status:/حالة التحضير|الحالة|status/i,content:/محتوى|التحضير$|النواتج|الأهداف/,review:/تاريخ المراجعة/,type:/نوع المهمة/,desc:/وصف المهمة|المهمة|task/i,due:/موعد الإنجاز|تاريخ الاستحقاق|الموعد|due/i,pct:/نسبة الإنجاز|الإنجاز|%/,file:/رقم الملف|الرقم المدني/,grades:/الصفوف/,periods:/الحصص|النصاب/};
 const normSt=v=>{v=String(v||'');return/مكتمل|معتمد|منجز|تم/.test(v)&&!/غير/.test(v)?'مكتمل':/مراجع/.test(v)?'قيد المراجعة':/لم/.test(v)?'لم يُعدّ':v?'غير مكتمل':''};
-async function nrImport(files){const rest=[];for(const f of files){if(await nuTry(f))continue;rest.push(f)}if(rest.length)return nrImportStd(rest)}
+async function nrImport(files){const rest=[],items=[];for(const f of files){const x=await nuParseFile(f);if(x)items.push(x);else rest.push(f)}if(items.length){NUIMP={items};nuForm()}if(rest.length)return nrImportStd(rest)}
 async function nrImportStd(files){
  const N=NR();let np=0,nt=0,nT=0,skip=0;toast('جارٍ قراءة ملفات نور…');
  for(const file of files){let R;try{R=await fxParse(file)}catch(e){toast(ferr(e));continue}
@@ -3926,6 +3927,7 @@ document.addEventListener('click',e=>{
  const P=()=>N.preps.find(x=>x.id===k),F=()=>N.fb.find(x=>x.id===k);
  if(a==='view'){NRV=v;render()}
  else if(a==='nuok')nuOk();
+ else if(a==='nuall'){const S=[...document.querySelectorAll('[data-nut]')];S.forEach(x=>x.value=S[0].value)}
  else if(a==='nufb')nuFb(v);
  else if(a==='nudel')ask('حذف إحصاءات استخدام المنصة للمعلم '+v+'؟ (لا يمس بقية بيانات نور)',()=>{NR().use=NUN().filter(u=>!sameP(u.teacher,v));save();nrRe()});
  else if(a==='tprep'){NRT=v;NRV='prep';render()}
@@ -5946,28 +5948,39 @@ const nuLab=(k,L)=>{for(const u of(L||[]))if(u.lab&&u.lab[k])return u.lab[k];con
 const nuSum=(o,k)=>(o.m[k]||[0])[0]||0;
 const nuLib=o=>NULIB.reduce((s,k)=>s+nuSum(o,k),0);
 const nuCalcTot=o=>Object.values(o.m).reduce((s,v)=>s+(v[0]||0),0)+Object.values(o.ex||{}).reduce((s,v)=>s+(v[0]||0),0);
-async function nuTry(file){let r;try{r=await readAny(file)}catch(e){return false}
+async function nuParseFile(file){let r;try{r=await readAny(file)}catch(e){return null}
  let P=null;for(const t of(r.tables||[])){P=nuParse(t);if(P&&P.rows.length)break}
- if((!P||!P.rows.length)&&r.text&&/الحص[ةه]/.test(r.text)&&/تحاضير|مكتبة/.test(r.text)){const tt=textTables(r.text);for(const t of tt){P=nuParse(t);if(P&&P.rows.length)break}}
- if((!P||!P.rows.length)&&SAMPLE&&((r.images&&r.images.length)||(r.text&&/الحص[ةه]/.test(r.text)&&/تحاضير|مكتبة/.test(r.text)))){
-  try{toast('جارٍ قراءة تقرير نور بالذكاء الاصطناعي…');let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const im=r.images&&lim&&lim.images?r.images.slice(0,lim.images.maxCount||4):[];
+ const looks=r.text&&/الحص[ةه]/.test(r.text)&&/تحاضير|مكتبة/.test(r.text);
+ if((!P||!P.rows.length)&&looks){for(const t of textTables(r.text)){P=nuParse(t);if(P&&P.rows.length)break}}
+ if((!P||!P.rows.length)&&SAMPLE&&((r.images&&r.images.length)||looks)){
+  try{toast('جارٍ قراءة '+file.name+' بالذكاء الاصطناعي…');let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const im=r.images&&lim&&lim.images?r.images.slice(0,lim.images.maxCount||4):[];
    const o=await SAMPLE.json('هذا تقرير «إحصاءات استخدام منصة نور» لكل حصة. انسخ الجدول حرفياً دون أي تخمين أو حساب. أعد JSON فقط: {"header":["الحصة","نوع الحصة","التحاضير",...كما هي في الملف],"rows":[["الفيزياء - 1 - أ","حصة أساسية","11 / 0",...]]}. احتفظ بصيغة «عدد / عدد» كما هي، واترك الخلية غير المقروءة فارغة.'+(r.text?'\n\nنص الملف:\n'+r.text.slice(0,12000):''),{images:im});
    if(o&&o.header&&o.rows){P=nuParse([o.header,...o.rows]);if(P)P.ai=1}}catch(e){toast(aiErrMsg(e))}}
- if(!P||!P.rows.length)return false;NUIMP={P,file:file.name};nuForm();return true}
-function nuForm(){const{P,file}=NUIMP,c=curPer();const lead=st.lead&&st.lead.name;const T=nrTeachers();const def=NRT||'';
- const cols=P.cols.filter(k=>P.rows.some(r=>r.m[k]));const calc=P.rows.reduce((s,r)=>s+nuCalcTot(r),0);const tf=P.totRow&&P.totRow.tot;
- open(`<div class="h"><h3>استيراد إحصاءات استخدام منصة نور</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 8px">
- <p class="muted" style="font-size:13px;margin:0 0 6px">الملف: ${esc(file)} · ${P.rows.length} ${P.rows.length>2&&P.rows.length<11?'حصص':'حصة'} · ${P.cols.length+P.extra.length} مؤشراً${P.ai?' · <b style="color:#b9770e">مقروء بالذكاء الاصطناعي: راجع القيم</b>':''}${P.totRow?' · صف «المجموع» يُحسب تلقائياً ولا يُخزَّن':''}</p>
- ${tf!=null&&Math.abs(tf-calc)>0.01?`<p style="font-size:12.5px;color:#b9770e;margin:0 0 6px">⚠️ مجموع الملف (${tf}) يختلف عن مجموع الأعمدة المقروءة (${calc}).</p>`:tf!=null?`<p style="font-size:12.5px;color:var(--ok,#1e8449);margin:0 0 6px">✓ تطابق مجموع الملف (${tf}) مع مجموع الأعمدة المقروءة.</p>`:''}
- <form class="form" id="nuF" onsubmit="return false"><label class="full">المعلم صاحب الحساب (لا يتضمن الملف اسمه)<select name="teacher"><option value="">— اختر —</option>${lead?`<option ${def&&sameP(def,lead)?'selected':''}>${esc(lead)}</option>`:''}${T.filter(n=>!lead||!sameP(n,lead)).map(n=>`<option ${def&&sameP(def,n)?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
- <label>العام الدراسي<input name="year" value="${esc(c.y)}" readonly></label><label>الفصل<select name="term">${['الأول','الثاني'].map(t=>`<option ${t===c.t?'selected':''}>${t}</option>`).join('')}</select></label><label>تاريخ التصدير من نور<input type="date" name="at" value="${todayS()}"></label></form>
- <div class="scroll"><table class="grid" style="font-size:12px"><thead><tr><th>الحصة</th><th>النوع</th>${cols.map(k=>`<th>${esc(P.lab[k]||nuLab(k))}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td>${esc(r.cls)}</td><td>${esc(r.ctype)}</td>${cols.map(k=>`<td dir="ltr">${r.m[k]?r.m[k].filter(x=>x!=null).join(' / '):'—'}</td>`).join('')}<td><b>${nuCalcTot(r)}</b></td></tr>`).join('')}</tbody></table></div>
- <p class="muted" style="font-size:12px;margin:6px 0 0">تُعرض المؤشرات التي فيها قيم فقط (${P.cols.length-cols.length} مؤشراً كله أصفار). القيمة الأولى في «عدد / عدد» هي المحتسبة في المجموع كما في نور. إعادة استيراد الفصل نفسه للمعلم نفسه تحدّث بياناته دون تكرار.</p></div>
- <div class="f"><button class="btn pri" data-n="nuok">اعتماد</button><button class="btn" data-act="close">إلغاء</button></div>`)}
-function nuOk(){const f=$('#nuF');const teacher=f.elements.teacher.value.trim();if(!teacher){toast('اختر المعلم صاحب الحساب');return}const year=f.elements.year.value,term=f.elements.term.value,at=f.elements.at.value||todayS();
- const U=NUN();const keep=U.filter(u=>!(sameP(u.teacher,teacher)&&u.year===year&&u.term===term));const rep=U.length-keep.length;NR().use=keep;
- NUIMP.P.rows.forEach(r=>NR().use.push({id:nid(),teacher,year,term,at,file:NUIMP.file,cls:r.cls,ctype:r.ctype,m:r.m,ex:r.ex,lab:NUIMP.P.lab,tot:nuCalcTot(r)}));
- NR().cfg.lastImp=new Date().toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});nrAddTeachers();save();close();NUIMP=null;NRV='use';NRT=teacher;nrRe();toast(rep?`✓ حُدّثت إحصاءات ${teacher} للفصل ${term}`:`✓ استُوردت إحصاءات ${teacher}`)}
+ return P&&P.rows.length?{P,file:file.name}:null}
+async function nuTry(file){const x=await nuParseFile(file);if(!x)return false;NUIMP={items:[x]};nuForm();return true}
+/* تفكيك اسم الحصة: «المادة - الصف - الشعبة» */
+function nuCls(cls){const p=String(cls||'').split(/\s+[-–]\s+|\s*[-–]\s*(?=\S)/).map(x=>x.trim()).filter(Boolean);return p.length>=3?{subj:p[0],grade:p[1],sec:p.slice(2).join(' - ')}:p.length===2?{subj:p[0],grade:p[1],sec:''}:{subj:'',grade:p[0]||'',sec:''}}
+const nuKey=(u,by)=>{const c=nuCls(u.cls);return by==='grade'?[c.subj,c.grade].filter(Boolean).join(' - '):[c.subj,c.grade,c.sec].filter(Boolean).join(' - ')};
+function nuMerge(L,by){const G={};L.forEach(u=>{const k=nuKey(u,by);const g=G[k]=G[k]||{k,m:{},tot:0,n:0,T:new Set()};g.n++;g.T.add(u.teacher||'');g.tot+=u.tot||nuCalcTot(u);Object.entries(u.m).forEach(([kk,v])=>g.m[kk]=(g.m[kk]||0)+(v[0]||0))});return Object.values(G).sort((a,b)=>a.k.localeCompare(b.k,'ar',{numeric:true}))}
+function nuMergeTbl(L,by,title,lab){const G=nuMerge(L,by);const cols=NUSE.map(d=>d[0]).filter(k=>G.some(g=>g.m[k]));if(!G.length)return'';
+ return`<div class="card scroll" style="padding:4px 8px;margin-bottom:10px"><b style="display:block;padding:6px">${title}</b><table class="grid" style="font-size:12px"><thead><tr><th>${by==='grade'?'المادة - الصف':'المادة - الصف - الشعبة'}</th><th>المعلمون</th>${by==='grade'?'<th>الحصص</th>':''}${cols.map(k=>`<th>${esc(lab?lab(k):nuLab(k,L))}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${G.map(g=>`<tr><td><b>${esc(g.k)}</b></td><td>${g.T.size}</td>${by==='grade'?`<td>${g.n}</td>`:''}${cols.map(k=>`<td>${g.m[k]||0}</td>`).join('')}<td><b>${g.tot}</b></td></tr>`).join('')}<tr><th>الإجمالي</th><th>${new Set(L.map(u=>u.teacher||'')).size}</th>${by==='grade'?`<th>${L.length}</th>`:''}${cols.map(k=>`<th>${G.reduce((a,g)=>a+(g.m[k]||0),0)}</th>`).join('')}<th>${G.reduce((a,g)=>a+g.tot,0)}</th></tr></tbody></table></div>`}
+function nuForm(){const I=NUIMP.items,c=curPer();const lead=st.lead&&st.lead.name;const T=nrTeachers();const def=NRT||'';
+ const opts=v=>`<option value="">— اختر —</option>${lead?`<option ${v&&sameP(v,lead)?'selected':''}>${esc(lead)}</option>`:''}${T.filter(n=>!lead||!sameP(n,lead)).map(n=>`<option ${v&&sameP(v,n)?'selected':''}>${esc(n)}</option>`).join('')}`;
+ const rows=I.flatMap(x=>x.P.rows.map(r=>({...r,tot:nuCalcTot(r),teacher:x.teacher||''})));
+ open(`<div class="h"><h3>استيراد إحصاءات استخدام منصة نور ${I.length===2?'(ملفان)':I.length>2?`(${I.length} ملفات)`:''}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 16px 8px">
+ <form class="form" id="nuF" onsubmit="return false"><label>العام الدراسي<input name="year" value="${esc(c.y)}" readonly></label><label>الفصل<select name="term">${['الأول','الثاني'].map(t=>`<option ${t===c.t?'selected':''}>${t}</option>`).join('')}</select></label><label>تاريخ التصدير من نور<input type="date" name="at" value="${todayS()}"></label></form>
+ <b style="font-size:14px">الملفات والمعلم صاحب كل حساب (الملف لا يتضمن الاسم):</b>
+ ${I.map((x,j)=>{const calc=x.P.rows.reduce((s,r)=>s+nuCalcTot(r),0),tf=x.P.totRow&&x.P.totRow.tot;return`<div class="card" style="padding:8px 10px;margin:6px 0"><div style="font-size:13px"><b>${j+1}. ${esc(x.file)}</b> · ${x.P.rows.length} ${x.P.rows.length>2&&x.P.rows.length<11?'حصص':'حصة'} · المجموع ${calc} ${tf!=null?(Math.abs(tf-calc)>0.01?`<span style="color:#b9770e">⚠️ يختلف عن مجموع الملف (${tf})</span>`:'<span style="color:var(--ok,#1e8449)">✓ مطابق لمجموع الملف</span>'):''}${x.P.ai?' · <b style="color:#b9770e">بالذكاء الاصطناعي: راجع</b>':''}<br><small class="muted">${esc(x.P.rows.map(r=>r.cls).join('، '))}</small></div><select class="btn sm" data-nut="${j}" style="width:100%;margin-top:6px">${opts(x.teacher||(I.length===1?def:''))}</select></div>`}).join('')}
+ ${I.length>1?`<button class="btn sm" data-n="nuall">تطبيق معلم الملف الأول على كل الملفات</button>`:''}
+ <div style="margin-top:8px">${nuMergeTbl(rows,'grade','المعاينة المدمجة: الإجمالي لكل صف',k=>NUSE.find(d=>d[0]===k)[1])}${nuMergeTbl(rows,'sec','المعاينة المدمجة: الإجمالي لكل صف وشعبة',k=>NUSE.find(d=>d[0]===k)[1])}</div>
+ <p class="muted" style="font-size:12px;margin:4px 0 0">يُجمع الرقم الأول من «عدد / عدد» كما في نور. صف «المجموع» في كل ملف لا يُخزَّن. إعادة استيراد حصة المعلم نفسه في الفصل نفسه تحدّثها دون تكرار.</p></div>
+ <div class="f"><button class="btn pri" data-n="nuok">اعتماد ${I.length>1?'ودمج الملفات':''}</button><button class="btn" data-act="close">إلغاء</button></div>`)}
+function nuOk(){const f=$('#nuF');const I=NUIMP.items;document.querySelectorAll('[data-nut]').forEach(s=>I[+s.dataset.nut].teacher=s.value.trim());
+ const miss=I.findIndex(x=>!x.teacher);if(miss>-1){toast('اختر المعلم صاحب الملف رقم '+(miss+1));return}
+ const year=f.elements.year.value,term=f.elements.term.value,at=f.elements.at.value||todayS();let add=0,upd=0;
+ I.forEach(x=>x.P.rows.forEach(r=>{const U=NUN();const j=U.findIndex(u=>sameP(u.teacher,x.teacher)&&u.year===year&&u.term===term&&NORM(u.cls)===NORM(r.cls));const o={id:j>-1?U[j].id:nid(),teacher:x.teacher,year,term,at,file:x.file,cls:r.cls,ctype:r.ctype,m:r.m,ex:r.ex,lab:x.P.lab,tot:nuCalcTot(r)};if(j>-1){U[j]=o;upd++}else{U.push(o);add++}}));
+ NR().cfg.lastImp=new Date().toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});nrAddTeachers();save();close();const ts=[...new Set(I.map(x=>x.teacher))];NUIMP=null;NRV='use';NRT=ts.length===1?ts[0]:'';nrRe();
+ toast(`✓ دُمجت ${I.length===1?'ملف واحد':I.length===2?'ملفان':I.length+' ملفات'}: ${add} حصة جديدة${upd?`، ${upd} محدّثة`:''}`)}
 function nuInsights(L){const out=[];if(!L.length)return out;const by={};L.forEach(u=>{(by[u.teacher]=by[u.teacher]||[]).push(u)});
  Object.entries(by).forEach(([t,R])=>{const n=R.length;const s=k=>R.reduce((a,u)=>a+nuSum(u,k),0);const z=k=>R.filter(u=>!nuSum(u,k)).map(u=>u.cls);
   const pr=R.map(u=>nuSum(u,'prep'));if(s('prep'))out.push(['🟢',t,`${s('prep')} تحضيراً في ${n} ${n>2&&n<11?'حصص':'حصة'} (من ${Math.min(...pr)} إلى ${Math.max(...pr)} لكل حصة).`]);else out.push(['🔴',t,'لا توجد تحاضير مسجلة على المنصة.']);
@@ -5986,6 +5999,7 @@ function nrUse(){const c=curPer();const all=NUN();const L=all.filter(u=>(!NRT||s
  return up+`<div class="kpis nrk"><div><b>${L.length}</b>حصة</div><div><b>${tot('prep')}</b>تحضيراً</div><div><b>${tot('tests')}</b>اختباراً إلكترونياً</div><div><b>${tot('etask')}</b>مهمة إلكترونية</div><div><b>${tot('lect')+tot('att')}</b>محاضرة ومرفقاً</div><div><b>${lib}</b>عنصراً من المكتبات</div>${has('rasd')?`<div><b>${tot('rasd')}</b>مرة رصد</div>`:''}${has('vcls')?`<div><b>${tot('vcls')}</b>فصلاً افتراضياً</div>`:''}</div>
  <p class="muted" style="font-size:12.5px;margin:4px 0 10px">${esc(Ys.join('، '))} · آخر تصدير: ${esc([...new Set(L.map(u=>u.at))].sort().pop()||'')}</p>
  ${Object.keys(by).length>1?`<div class="card scroll" style="padding:4px 8px;margin-bottom:10px"><b style="display:block;padding:6px">ملخص المعلمين</b><table class="grid" style="font-size:12.5px"><thead><tr><th>المعلم</th><th>الحصص</th><th>التحاضير</th><th>الاختبارات</th><th>المهام</th><th>المكتبات</th><th>المجموع</th></tr></thead><tbody>${Object.entries(by).map(([t,R])=>`<tr><td>${esc(t)}</td><td>${R.length}</td><td>${R.reduce((a,u)=>a+nuSum(u,'prep'),0)}</td><td>${R.reduce((a,u)=>a+nuSum(u,'tests'),0)}</td><td>${R.reduce((a,u)=>a+nuSum(u,'etask'),0)}</td><td>${R.reduce((a,u)=>a+nuLib(u),0)}</td><td><b>${R.reduce((a,u)=>a+u.tot,0)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+ ${nuMergeTbl(L,'grade','الإجمالي لكل صف (مدمج من كل الملفات والمعلمين)')}${nuMergeTbl(L,'sec','الإجمالي لكل صف وشعبة')}
  <div class="card scroll" style="padding:4px 8px;margin-bottom:10px"><b style="display:block;padding:6px">التفاصيل لكل حصة</b><table class="grid" style="font-size:12px"><thead><tr>${Object.keys(by).length>1?'<th>المعلم</th>':''}<th>الحصة</th><th>النوع</th>${cols.map(k=>`<th>${esc(nuLab(k,L))}</th>`).join('')}<th>المجموع</th></tr></thead><tbody>${L.map(u=>`<tr>${Object.keys(by).length>1?`<td>${esc(u.teacher)}</td>`:''}<td>${esc(u.cls)}</td><td>${esc(u.ctype||'')}</td>${cols.map(k=>`<td dir="ltr">${u.m[k]?u.m[k].filter(x=>x!=null).join(' / '):'0'}</td>`).join('')}<td><b>${u.tot}</b></td></tr>`).join('')}<tr><th colspan="${Object.keys(by).length>1?3:2}">المجموع</th>${cols.map(k=>`<th>${tot(k)}</th>`).join('')}<th>${L.reduce((a,u)=>a+u.tot,0)}</th></tr></tbody></table><small class="muted" style="display:block;padding:4px 6px">المؤشرات التي كلها أصفار مخفية. القيمة الأولى في «عدد / عدد» هي المحتسبة كما في نور.</small></div>
  <div class="card" style="padding:12px 14px;margin-bottom:10px"><b>مجموع الاستخدام لكل حصة</b>${svgBars(L.map(u=>({l:(Object.keys(by).length>1?u.teacher.split(' ')[0]+' · ':'')+u.cls,v:u.tot,t:String(u.tot)})),{lw:150})}
  <b>توزيع الاستخدام حسب النوع</b>${svgBars([['التحاضير',tot('prep')],['الاختبارات',tot('tests')],['المهام الإلكترونية',tot('etask')],['محاضرات ومرفقات',tot('lect')+tot('att')],['المكتبات',lib]].map(([l,v])=>({l,v,t:String(v),c:v?'#0e7c86':'#c0392b'})),{lw:130})}</div>
