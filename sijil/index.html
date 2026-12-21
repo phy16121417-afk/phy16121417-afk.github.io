@@ -715,14 +715,14 @@ const CHECKS=[
  ['خطة المادة: 5 فعاليات على الأقل','plan',()=>st.plan.length>=5],
  ['الخطة تغطي المجالات الخمسة','plan',()=>AX.every(a=>st.plan.some(p=>p.axis===a))],
  ['تحديد فترة التنفيذ وآليته والأهداف لكل الفعاليات','plan',()=>st.plan.length>0&&st.plan.every(p=>p.from&&p.how&&p.goals)],
- ['زيارة إشرافية واحدة على الأقل','visits',()=>st.visits.length>0],
- ['زيارة كل معلم/ة مرة على الأقل','visits',()=>st.teachers.length>0&&st.teachers.every(t=>st.visits.some(v=>v.teacher===t.name))],
+ ['الزيارات الإشرافية للمعلم الأول: زيارة كل معلم/ة مرة على الأقل','visits',()=>{const c=visCover();return c.n>0&&c.done===c.n},()=>{const c=visCover();return (c.n?`تمت زيارة ${c.done} من ${c.n} معلم/ة · `:'')+`عدد الزيارات: ${st.visits.length}`}],
  ['جدول تبادل الزيارات','exchange',()=>st.exchange.length>0],
  ['متابعة أعمال المعلمين','follow',()=>st.follow.length>0],
  ['محاضر الاجتماعات','meetings',()=>st.meetings.length>0],
  ['الإنماء المهني','pd',()=>st.pd.length>0],
  ['تحليل النتائج','results',()=>st.results.length>0]
 ];
+const visCover=()=>{const T=(st.teachers||[]).filter(t=>t.name);const seen=new Set();(st.visits||[]).forEach(v=>{const i=vOwner(v);if(i>-1)seen.add(i)});return{n:T.length,done:T.filter(t=>seen.has(st.teachers.indexOf(t))).length}};
 const AC=()=>CHECKS.filter(c=>!hidden(c[1]));
 const readiness=()=>{const L=AC();const ok=L.filter(c=>c[2]()).length;return{ok,pct:L.length?Math.round(ok/L.length*100):0}};
 
@@ -906,7 +906,7 @@ function vNew(){
 function vReport(){
  const r=readiness();
  return `<div class="sec-h"><div><h2>تقرير ملفي</h2><small class="muted">${r.ok} من ${AC().length} بنداً مكتملة · الجاهزية ${r.pct}٪</small></div></div>
- <div class="card">${AC().map(c=>{const ok=c[2]();return`<a class="check ${ok?'ok':''}" href="#s-${c[1]}"><span class="m">${ok?'✓':''}</span><span style="flex:1">${esc(c[0])}</span><small class="muted">${ok?'مكتمل':'أكمل ←'}</small></a>`}).join('')}</div>`;
+ <div class="card">${AC().map(c=>{const ok=c[2]();return`<a class="check ${ok?'ok':''}" href="#s-${c[1]}"><span class="m">${ok?'✓':''}</span><span style="flex:1">${esc(c[0])}${c[3]?`<small class="muted" style="display:block;font-size:12.5px">${esc(c[3]())}</small>`:''}</span><small class="muted">${ok?'مكتمل':'أكمل ←'}</small></a>`}).join('')}</div>`;
 }
 
 function vSettings(){
@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.20-6';
+const APP_VER='2026.12.21-1';
 const CHANGES=[
+ ['2026.12.21-1','دمج بنود الزيارات في تقرير ملفي',['بند واحد «الزيارات الإشرافية للمعلم الأول: زيارة كل معلم/ة مرة على الأقل» بدل بندين، مع عرض عدد المعلمين الذين تمت زيارتهم من إجماليهم وعدد الزيارات','مطابقة المعلم بالاسم أو رقم الملف حتى مع اختلاف كتابة الاسم']],
  ['2026.12.20-6','أعوام التحليل الإحصائي',['قائمة العام الدراسي في التحليل الإحصائي من 2026/2027 إلى 2049/2050']],
  ['2026.12.20-5','قوائم ثابتة في التحليل الإحصائي',['المرشحات ونموذج اعتماد الكشف: قائمة للعام الدراسي، والصفوف من الخامس إلى الثاني عشر، والمواد (التربية الإسلامية، اللغة العربية، اللغة الإنجليزية، الرياضيات الأساسية والمتقدمة، الفيزياء، الكيمياء، الأحياء، العلوم، العلوم البيئية، الدراسات الاجتماعية، التاريخ، الجغرافيا)','توحيد كتابة الصف والمادة والعام تلقائياً (11 = الحادي عشر، فيزياء = الفيزياء)']],
  ['2026.12.20-4','قوالب Excel للتحليل الإحصائي',['قالب الدرجات: عمود للتقويم المستمر وعمود للامتحان النهائي والمجموع يُحسب تلقائياً، ويُعتمد ككشف موحد يُنشئ تلقائياً كشف المستمر والنهائي والنتيجة الكلية','قالب درجات الأسئلة يتسع لأربعين سؤالاً مع صف للدرجة العظمى لكل سؤال ومجموع تلقائي']],
