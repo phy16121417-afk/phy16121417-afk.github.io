@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.21-4';
+const APP_VER='2026.12.21-5';
 const CHANGES=[
+ ['2026.12.21-5','معالجة تلقائية لبيانات النتائج',['المستويات المُدخلة نسباً مئوية تُحوَّل تلقائياً إلى أعداد طلاب','صفوف «المجموع/الإجمالي» تُستبعد تلقائياً حتى لا يُحسب الطلاب مرتين','نسبة النجاح غير المتسقة مع المستويات تُستبدل بالمحسوبة منها','تقدير المتوسط وعدد الطلبة عند غيابهما، وعرض المعالجات في بطاقة مطوية دون تغيير البيانات المحفوظة','زر لعرض العام المتوفر عند عدم وجود نتائج للعام الحالي']],
  ['2026.12.21-4','تصحيح أعداد تحليل النتائج',['التحقق من منطقية القيم قبل الحساب: عدد الطلبة وأعداد المستويات أعداد صحيحة معقولة، والمتوسط والنسبة بين 0 و100؛ والقيم الخاطئة تُستبعد ولا تُضخّم المجاميع','بطاقة «ملاحظات على البيانات» تعرض الصفوف ذات القيم غير المنطقية أو غير المتسقة مع زر تصحيح لكل صف','تقدير المتوسط من توزيع المستويات عند عدم إدخاله، مع الإشارة إلى أنه تقديري']],
  ['2026.12.21-3','أعوام المقارنة في تحليل النتائج',['اختيار «العام السابق» ثم «العام الحالي» من قائمة ثابتة من 2025/2026 إلى 2049/2050، والعام السابق يتحدد تلقائياً بالعام الذي يسبق العام الحالي']],
  ['2026.12.21-2','تحليل النتائج الإحصائي العميق',['ملخص إحصائي: المتوسط ونسبة النجاح الموزونان، الوسيط، المدى، الانحراف المعياري، معامل الاختلاف، الربيعات، والمتوسط والانحراف المقدَّران من توزيع المستويات','تحليل حسب الصف والمادة وموقع كل شعبة من متوسط صفها (الدرجة المعيارية z)','مقارنة العام السابق بالحالي: الصف نفسه، وتتبع الفوج، وحسب المادة والشعبة، مع اختبار z للنسب، وكاي تربيع للمستويات، وويلش t، واختبار t للفروق المرتبطة، وبيرسون، وأحجام الأثر','رسوم: النجاح والمتوسط، توزيع المستويات، مقارنة العامين، ومقدار التغير','خطة تطويرية وعلاجية مبنية على النتائج بأهداف إجرائية ومؤشرات نجاح، تُضاف إلى خطة المادة، وتقرير PDF، وتحليل اختياري بالذكاء الاصطناعي']],
@@ -5784,14 +5785,22 @@ function resGrade(cls){const t=AR(String(cls||''));const g=[...GRADES].sort((a,b
 const resPrevOf=y=>{const a=parseInt(y,10);return a?(a-1)+'/'+a:''};
 function resYears(R){const L=[];for(let y=2025;y<2050;y++)L.push(y+'/'+(y+1));(R||[]).forEach(r=>{if(r.year&&!L.includes(r.year))L.push(r.year)});return L.sort()}
 function resCurY(){return stYearC(st.meta.year||acYear(todayS())||'')}
-function resRows(){return(st.results||[]).map((r,i)=>{const iss=[];const okC=x=>x!=null&&x>=0&&x<=400&&Math.abs(x-Math.round(x))<1e-9;
- let L=RLV.map(k=>rNum(r[k]));const hasL=L.some(x=>x!=null&&x>0);if(hasL&&L.some(x=>x!=null&&!okC(x))){iss.push('أعداد المستويات غير منطقية ('+RLV.map((k,j)=>RLN[j]+'='+(r[k]??'')).join('، ')+')؛ استُبعدت');L=null}else if(!hasL)L=null;else L=L.map(x=>x||0);
- const Ls=L?L.reduce((s,x)=>s+x,0):0;let n=rNum(r.n);if(n!=null&&!(okC(n)&&n>=1)){iss.push(`عدد الطلبة «${r.n}» غير منطقي؛ ${Ls?'استُخدم مجموع المستويات ('+Ls+')':'استُبعد'}`);n=null}if(n==null&&Ls)n=Ls;
- if(n&&Ls&&Ls!==n)iss.push(`مجموع المستويات (${Ls}) لا يساوي عدد الطلبة (${n})`);
+const RESAGG=/^(المجموع|مجموع|الإجمالي|الاجمالي|إجمالي|اجمالي|الكلي|المتوسط|المعدل|total|sum)/i;
+function resRows(){return resScan().R}
+function resScan(){const notes=[];const R=(st.results||[]).map((r,i)=>{const iss=[],fix=[];const cls=String(r.cls||'').trim();
+ if(RESAGG.test(NORM(cls))||RESAGG.test(cls)){notes.push({i,cls,year:stYearC(r.year)||resCurY(),fix:['صف مجموع/إجمالي: استُبعد من التحليل تلقائياً حتى لا يُحسب الطلاب مرتين (البرنامج يحسب المجاميع بنفسه)'],iss:[]});return null}
+ const okN=x=>x!=null&&x>=1&&x<=1500&&Math.abs(x-Math.round(x))<1e-9;
+ let n=rNum(r.n);if(n!=null&&!okN(n)){iss.push(`عدد الطلبة «${r.n}» غير منطقي`);n=null}
+ let L=RLV.map(k=>rNum(r[k]));const hasL=L.some(x=>x!=null&&x>0);let pct=0;
+ if(!hasL)L=null;else if(L.some(x=>x!=null&&x<0)){iss.push('قيم سالبة في المستويات؛ استُبعدت');L=null}else{L=L.map(x=>x||0);const sm=L.reduce((a,b)=>a+b,0);const frac=L.some(x=>Math.abs(x-Math.round(x))>1e-9);
+  if(frac||(Math.abs(sm-100)<=1.5&&(!n||Math.abs(sm-n)>1.5))){pct=1;if(n){L=L.map(p=>Math.round(p*n/100));fix.push(`المستويات مُدخلة نسباً مئوية (${L.length?RLV.map((k,j)=>RLN[j]+' '+f2(rNum(r[k])||0,1)+'%').join('، '):''}): حُوّلت إلى أعداد طلاب بضربها في عدد الطلبة (${n})`)}else{fix.push('المستويات مُدخلة نسباً مئوية ولا يوجد عدد طلبة: استُخدمت كنسب')}}
+  else if(frac||sm>5000){iss.push('أعداد المستويات غير منطقية؛ استُبعدت');L=null}}
+ const Ls=L?L.reduce((s,x)=>s+x,0):0;if(n==null&&Ls&&!pct){n=Ls;fix.push(`عدد الطلبة غير مُدخل: استُخدم مجموع المستويات (${Ls})`)}
+ if(n&&Ls&&!pct&&Math.abs(Ls-n)>1)iss.push(`مجموع المستويات (${Ls}) لا يساوي عدد الطلبة (${n})`);
  let avg=rNum(r.avg),ae=0;if(avg!=null&&!(avg>=0&&avg<=100)){iss.push(`المتوسط «${r.avg}» خارج المدى 0–100؛ استُبعد`);avg=null}if(avg==null&&Ls){avg=L.reduce((s,f,k)=>s+f*RMID[k],0)/Ls;ae=1}
- let pass=rNum(r.pass),pd=0;if(pass!=null&&!(pass>=0&&pass<=100)){iss.push(`نسبة النجاح «${r.pass}» خارج المدى 0–100؛ استُبعدت`);pass=null}if(pass==null&&Ls){pass=(Ls-L[4])/Ls*100;pd=1}
- if(pass!=null&&Ls&&!pd&&Math.abs(pass-(Ls-L[4])/Ls*100)>5)iss.push(`نسبة النجاح ${f2(pass,1)}% لا تتفق مع المستويات (${f2((Ls-L[4])/Ls*100,1)}% غير هـ)`);
- return{i,cls:String(r.cls||'').trim(),subj:stSubjC(r.subject)||'',g:resGrade(r.cls),n,avg,ae,pass,pd,L,Ls,iss,year:stYearC(r.year)||resCurY(),term:r.term||''}})}
+ const dp=Ls?(Ls-L[4])/Ls*100:null;let pass=rNum(r.pass),pd=0;if(pass!=null&&!(pass>=0&&pass<=100)){iss.push(`نسبة النجاح «${r.pass}» خارج المدى 0–100؛ استُبعدت`);pass=null}
+ if(pass==null&&dp!=null){pass=dp;pd=1}else if(pass!=null&&dp!=null&&Math.abs(pass-dp)>5){fix.push(`نسبة النجاح المُدخلة (${f2(pass,1)}) لا تتفق مع المستويات: اعتُمدت المحسوبة منها ${f2(dp,1)}% (كل من ليس في المستوى هـ ناجح)`);pass=dp;pd=1}
+ const o={i,cls,subj:stSubjC(r.subject)||'',g:resGrade(r.cls),n,avg,ae,pass,pd,L,Ls,iss,fix,pct,year:stYearC(r.year)||resCurY(),term:r.term||''};if(iss.length||fix.length)notes.push(o);return o}).filter(Boolean);return{R,notes}}
 function resAgg(R){const W=R.filter(r=>r.n>0);const N=W.reduce((s,r)=>s+r.n,0);const wa=W.filter(r=>r.avg!=null),wp=W.filter(r=>r.pass!=null);
  const L=[0,0,0,0,0];R.forEach(r=>r.L&&r.L.forEach((x,k)=>L[k]+=x));const Ls=L.reduce((a,b)=>a+b,0);
  const gm=Ls?L.reduce((s,f,k)=>s+f*RMID[k],0)/Ls:null;const gsd=Ls?Math.sqrt(L.reduce((s,f,k)=>s+f*(RMID[k]-gm)**2,0)/Ls):null;
@@ -5846,7 +5855,10 @@ function resAnalysis(){
  let h=CLS_CSS+`<div class="card" style="padding:12px 14px;margin-bottom:12px"><b>📊 التحليل الإحصائي للنتائج</b>
  <div class="row" style="gap:6px;margin:8px 0"><select class="btn sm" data-resf="prev">${Y.slice(0,-1).map(y=>`<option value="${y}" ${y===py?'selected':''}>العام السابق: ${y} م${R.some(r=>r.year===y)?'':' (لا بيانات)'}</option>`).join('')}</select><select class="btn sm" data-resf="cur">${Y.filter(y=>y>Y[0]).map(y=>`<option value="${y}" ${y===cy?'selected':''}>العام الحالي: ${y} م${R.some(r=>r.year===y)?'':' (لا بيانات)'}</option>`).join('')}</select><select class="btn sm" data-resf="term"><option value="">الفصل: الكل</option>${['الأول','الثاني'].map(t=>`<option value="${t}" ${RESF.term===t?'selected':''}>الفصل: ${t}</option>`).join('')}</select></div>
  <div class="row" style="gap:6px;flex-wrap:nowrap;overflow-x:auto">${tabs.map(([k,l])=>`<button class="btn sm ${RESF.v===k?'pri':''}" data-act="resv" data-v="${k}" style="flex:0 0 auto">${l}</button>`).join('')}</div></div>`;
- const C=RR.filter(r=>r.year===cy);const Q=R.filter(r=>r.iss.length);if(Q.length)h+=`<div class="card" style="padding:12px 14px;margin-bottom:12px;border-color:var(--warn,#e67e22)"><b>⚠️ ملاحظات على البيانات (${Q.length===1?'صف واحد':Q.length===2?'صفان':Q.length+' صفوف'})</b><p class="muted" style="font-size:12.5px;margin:2px 0 6px">القيم غير المنطقية لا تدخل الحساب حتى تصححها. البيانات نفسها لم تُغيَّر.</p><ul style="margin:0;padding-inline-start:18px;line-height:1.8;font-size:13px">${Q.slice(0,30).map(r=>`<li><b>${r.i+1} · ${esc(r.cls||'—')}${r.year?' ('+esc(r.year)+')':''}:</b> ${esc(r.iss.join('؛ '))} <button class="btn sm" data-act="edit" data-s="results" data-i="${r.i}">✎ تصحيح</button></li>`).join('')}</ul></div>`;
+ const C=RR.filter(r=>r.year===cy);const NS=resScan().notes;const QE=NS.filter(r=>r.iss.length),QF=NS.filter(r=>r.fix.length);const li=(r,a)=>`<li><b>${r.i+1} · ${esc(r.cls||'—')}${r.year?' ('+esc(r.year)+')':''}:</b> ${esc(a.join('؛ '))} <button class="btn sm" data-act="edit" data-s="results" data-i="${r.i}">✎</button></li>`;
+ if(QF.length)h+=`<div class="card" style="padding:10px 14px;margin-bottom:12px;border-color:var(--ok,#1e8449)"><details><summary style="cursor:pointer"><b>✅ عولجت البيانات تلقائياً (${QF.length===1?'صف واحد':QF.length===2?'صفان':QF.length+' صفوف'})</b> <small class="muted">اضغط للتفاصيل</small></summary><ul style="margin:6px 0 0;padding-inline-start:18px;line-height:1.8;font-size:13px">${QF.map(r=>li(r,r.fix)).join('')}</ul><p class="muted" style="font-size:12px;margin:4px 0 0">المعالجة في الحساب فقط؛ بياناتك المحفوظة لم تتغير.</p></details></div>`;
+ if(QE.length)h+=`<div class="card" style="padding:12px 14px;margin-bottom:12px;border-color:var(--warn,#e67e22)"><b>⚠️ تحتاج مراجعتك (${QE.length===1?'صف واحد':QE.length===2?'صفان':QE.length+' صفوف'})</b><ul style="margin:6px 0 0;padding-inline-start:18px;line-height:1.8;font-size:13px">${QE.map(r=>li(r,r.iss)).join('')}</ul></div>`;
+ const YD=[...new Set(R.map(r=>r.year))];if(!R.some(r=>r.year===cy)&&YD.length)h+=`<div class="card" style="padding:12px 14px;margin-bottom:12px"><b>لا توجد نتائج مسجلة للعام ${esc(cy)} م.</b> المتوفر: ${YD.map(y=>`<button class="btn sm" data-act="resyear" data-v="${y}">${esc(y)} م</button>`).join(' ')}<small class="muted" style="display:block;margin-top:4px">اضغط عاماً لعرضه كعام حالي، أو أضف نتائج ${esc(cy)} مع كتابة العام الدراسي.</small></div>`;
  if(!R.some(r=>(st.results[r.i]||{}).year))h+=`<p class="muted" style="font-size:12.5px;margin:-4px 0 10px">الصفوف بلا «العام الدراسي» تُحسب ضمن العام الحالي ${esc(resCurY()||cy)} م.</p>`;
  h+=({sum:()=>resSumV(C),grp:()=>resGrpV(C),cmp:()=>resCmpV(RR,cy,hasP?py:''),plan:()=>resPlanV(RR,cy,hasP?py:'')}[RESF.v]||(()=>''))();
  return h}
@@ -5897,7 +5909,7 @@ function resReport(){const R=resRows().filter(r=>!RESF.term||r.term===RESF.term)
  const strip=h=>h.replace(/<button[\s\S]*?<\/button>/g,'').replace(/<select[\s\S]*?<\/select>/g,'').replace(/class="card[^"]*"/g,'').replace(/<div id="resAiOut"><\/div>/,'');
  b+='<h2>أولاً: الملخص الإحصائي</h2>'+strip(resSumV(R.filter(r=>r.year===cy)))+'<h2>ثانياً: حسب الصف والمادة</h2>'+strip(resGrpV(R.filter(r=>r.year===cy)));const P2=hp?py:'';if(P2)b+='<h2>ثالثاً: المقارنة بين العامين</h2>'+strip(resCmpV(R,cy,P2));b+='<h2>'+(P2?'رابعاً':'ثالثاً')+': الخطة التطويرية والعلاجية</h2>'+strip(resPlanV(R,cy,P2));RESF.v=keep;return b+printSig()}
 function resClick(a,b){
- if(a==='resv'){RESF.v=b.dataset.v;render()}else if(a==='resby'){RESF.by=b.dataset.v;render()}
+ if(a==='resv'){RESF.v=b.dataset.v;render()}else if(a==='resyear'){RESF.cur=b.dataset.v;RESF.prev=resPrevOf(b.dataset.v);render()}else if(a==='resby'){RESF.by=b.dataset.v;render()}
  else if(a==='resprint')pdfSheet(resReport(),'تحليل النتائج.pdf',true);
  else if(a==='resplanadd'){if(!RESPLAN.length)return true;st.plan=st.plan||[];let n=0;RESPLAN.forEach(p=>{const act=p.type+': '+p.goal+' — '+p.who;if(st.plan.some(x=>x.act===act))return;st.plan.push({axis:AX[0],act,from:p.from,to:p.to,how:p.act,goals:p.goal+'. مؤشر النجاح: '+p.kpi,notes:'المسؤول: '+p.resp+' · أداة القياس: '+p.tool+' · من تحليل النتائج '+RESF.cur});n++});save();toast(n?`✓ أُضيف ${n===1?'إجراء واحد':n===2?'إجراءان':n+' إجراءات'} إلى خطة المادة`:'الإجراءات موجودة مسبقاً في خطة المادة')}
  else if(a==='resai'){if(!SAMPLE){toast('فعّل الذكاء الاصطناعي من الإعدادات؛ التحليل الإحصائي والخطة أعلاه لا يحتاجانه');return true}const R=resRows(),cy=RESF.cur,py=resRows().some(r=>r.year===RESF.prev)?RESF.prev:'';const C=resAgg(R.filter(r=>r.year===cy)),P=py?resAgg(R.filter(r=>r.year===py)):null;const D=py?resCompare(R,cy,py,'grade',false).map(d=>({مجموعة:d.l,متوسط_سابق:d.a.avg,متوسط_حالي:d.b.avg,نجاح_سابق:d.a.pass,نجاح_حالي:d.b.pass,z:d.zp&&+d.zp.z.toFixed(2)})):[];
