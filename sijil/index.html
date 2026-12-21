@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.21-5';
+const APP_VER='2026.12.21-6';
 const CHANGES=[
+ ['2026.12.21-6','الأرشيف الأكاديمي: عام واحد بفصلين',['يعرض الأرشيف العام الدراسي المحدد في الإعدادات فقط بفصليه الأول والثاني دون تكرار','عند تغيير العام الدراسي في الإعدادات يظهر العام الجديد، وينتقل العام السابق إلى «أعوام سابقة لها بيانات» المطوية','توحيد كتابة العام (2026/2027 = ٢٠٢٦ - ٢٠٢٧ م) لمنع ظهور العام نفسه مرتين']],
  ['2026.12.21-5','معالجة تلقائية لبيانات النتائج',['المستويات المُدخلة نسباً مئوية تُحوَّل تلقائياً إلى أعداد طلاب','صفوف «المجموع/الإجمالي» تُستبعد تلقائياً حتى لا يُحسب الطلاب مرتين','نسبة النجاح غير المتسقة مع المستويات تُستبدل بالمحسوبة منها','تقدير المتوسط وعدد الطلبة عند غيابهما، وعرض المعالجات في بطاقة مطوية دون تغيير البيانات المحفوظة','زر لعرض العام المتوفر عند عدم وجود نتائج للعام الحالي']],
  ['2026.12.21-4','تصحيح أعداد تحليل النتائج',['التحقق من منطقية القيم قبل الحساب: عدد الطلبة وأعداد المستويات أعداد صحيحة معقولة، والمتوسط والنسبة بين 0 و100؛ والقيم الخاطئة تُستبعد ولا تُضخّم المجاميع','بطاقة «ملاحظات على البيانات» تعرض الصفوف ذات القيم غير المنطقية أو غير المتسقة مع زر تصحيح لكل صف','تقدير المتوسط من توزيع المستويات عند عدم إدخاله، مع الإشارة إلى أنه تقديري']],
  ['2026.12.21-3','أعوام المقارنة في تحليل النتائج',['اختيار «العام السابق» ثم «العام الحالي» من قائمة ثابتة من 2025/2026 إلى 2049/2050، والعام السابق يتحدد تلقائياً بالعام الذي يسبق العام الحالي']],
@@ -4532,10 +4533,10 @@ const MTERM={'سبتمبر':'الأول','أكتوبر':'الأول','نوفمب
 const ARC=()=>{st.arch=Array.isArray(st.arch)?st.arch:[];return st.arch};
 /* كل مجموعة بيانات مؤرخة: [المعرّف، العنوان، دالة تُرجع المصفوفة، دالة الفترة] */
 function arSets(){
- const S=[];const per=d=>d?{y:acYear(d),t:termOf(d)}:null;
+ const S=[];const per=d=>d&&/^\d{4}-\d{2}/.test(d)?{y:yN(acYear(d)),t:termOf(d)}:null;
  SEC.filter(s=>s.cols&&s.id!=='teachers'&&s.id!=='classes').forEach(s=>{const dc=s.cols.find(c=>c[2]==='date');
-  if(s.id==='follow')S.push(['sec:follow',s.t,()=>st.follow,r=>r.month&&MTERM[r.month]?{y:st.meta.year||acYear(todayS()),t:MTERM[r.month]}:null]);
-  else if(s.id==='results')S.push(['sec:results',s.t,()=>st.results,r=>r.term?{y:r.year||st.meta.year||acYear(todayS()),t:r.term}:null]);
+  if(s.id==='follow')S.push(['sec:follow',s.t,()=>st.follow,r=>r.month&&MTERM[r.month]?{y:curPer().y,t:MTERM[r.month]}:null]);
+  else if(s.id==='results')S.push(['sec:results',s.t,()=>st.results,r=>r.term?{y:yN(r.year)||curPer().y,t:r.term}:null]);
   else if(dc)S.push(['sec:'+s.id,s.t,()=>st[s.id],r=>per(normDate(r[dc[0]])||r[dc[0]])])});
  S.push(['works','أعمال المعلم الأول',()=>st.works||[],r=>per(r.date)]);
  S.push(['nr:preps','منصة نور: التحضير',()=>NR().preps,r=>per(r.date)]);
@@ -4547,7 +4548,7 @@ function arSets(){
 }
 const arSet=(id,arr)=>{const[k,v]=id.split(':');if(k==='sec')st[v]=arr;else if(k==='works')st.works=arr;else if(k==='nr')NR()[v]=arr;else if(k==='comm')CM().items=arr;else if(k==='ach')ACH().social=arr};
 function arGroups(){const G={};arSets().forEach(([id,t,get,pf])=>{(get()||[]).forEach(r=>{const p=pf(r);if(!p||!p.y||!p.t)return;const key=p.y+'|'+p.t;(G[key]=G[key]||{y:p.y,t:p.t,sets:{}});(G[key].sets[id]=G[key].sets[id]||{t,n:0}).n++})});return G}
-function arPick(y,t){const out={};arSets().forEach(([id,tt,get,pf])=>{const L=(get()||[]).filter(r=>{const p=pf(r);return p&&p.y===y&&p.t===t});if(L.length)out[id]=L});return out}
+function arPick(y,t){y=yN(y);const out={};arSets().forEach(([id,tt,get,pf])=>{const L=(get()||[]).filter(r=>{const p=pf(r);return p&&yN(p.y)===y&&p.t===t});if(L.length)out[id]=L});return out}
 function arWith(data,fn){const keep=st;const c=JSON.parse(JSON.stringify(st));st=c;try{arSets().forEach(([id])=>arSet(id,[]));Object.entries(data).forEach(([id,L])=>arSet(id,JSON.parse(JSON.stringify(L))));return fn()}finally{st=keep}}
 function arPrintHTML(y,t,data){return arWith(data,()=>{const h=docBody().replace(/<h1>([^<]*)<\/h1>/,`<h1>$1 — الفصل الدراسي ${t} ${esc(y)}</h1>`);return h})}
 const arCount=d=>Object.values(d).reduce((a,L)=>a+L.length,0);
@@ -4557,24 +4558,28 @@ const arLog=(act,y,t,n)=>{ARLOG().unshift({at:new Date().toISOString(),act,y,t,n
 const arYs=y=>{const m=/^(\d{4})\/(\d{4})$/.exec(y||'');return m?[+m[1],+m[2]]:[0,0]};
 function arRange(y,t){const[a,b]=arYs(y);return t==='الأول'?[`${a}-09-01`,`${b}-01-31`]:[`${b}-02-01`,`${b}-07-31`]}
 const arDF=d=>{try{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('ar-OM-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
-const curPer=()=>({y:acYear(todayS()),t:termOf(todayS())});
-function arTermData(y,t){const d=arPick(y,t),A=ARC().filter(z=>z.y===y&&z.t===t);A.forEach(z=>Object.entries(z.data).forEach(([id,L])=>d[id]=(d[id]||[]).concat(L)));return d}
+const yN=y=>{const t=AR(String(y||''));const m=t.match(/(\d{4})\D+(\d{2,4})/);if(m){const b=m[2].length===2?m[1].slice(0,2)+m[2]:m[2];return m[1]+'/'+b}const o=t.match(/\d{4}/);return o?o[0]+'/'+(+o[0]+1):''};
+/* العام النشط = العام الدراسي في الإعدادات؛ يتغير الأرشيف بتغييره */
+const curPer=()=>{const dy=yN(acYear(todayS()));const sy=yN(st.meta.year);const y=sy||dy;return{y,t:y===dy?termOf(todayS()):(y>dy?'الأول':'الثاني')}};
+function arTermData(y,t){const d=arPick(y,t),A=ARC().filter(z=>yN(z.y)===y&&z.t===t);A.forEach(z=>Object.entries(z.data).forEach(([id,L])=>d[id]=(d[id]||[]).concat(L)));return d}
 function arFirst(d){let f='';Object.entries(d).forEach(([id,L])=>{const s=arSets().find(z=>z[0]===id);L.forEach(r=>{const v=normDate(r.date||r.assigned||'')||'';if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&(!f||v<f))f=v})});return f}
-function arStat(y,t){const c=curPer(),act=arCount(arPick(y,t)),arc=ARC().some(z=>z.y===y&&z.t===t);if(y===c.y&&t===c.t)return['نشط','on'];if(arc&&!act)return['مؤرشف','arc'];if(arRange(y,t)[0]>todayS())return['لم يُفتح بعد','fut'];return['منتهٍ','end']}
+function arStat(y,t){const c=curPer(),act=arCount(arPick(y,t)),arc=ARC().some(z=>yN(z.y)===y&&z.t===t);if(y===c.y&&t===c.t)return['نشط','on'];if(arc&&!act)return['مؤرشف','arc'];if(arRange(y,t)[0]>todayS())return['لم يُفتح بعد','fut'];return['منتهٍ','end']}
 let VIEWP=null;
-function arYears(){const c=curPer(),Y=new Set([c.y]);Object.values(arGroups()).forEach(g=>Y.add(g.y));ARC().forEach(z=>Y.add(z.y));return[...Y].filter(Boolean).sort().reverse()}
+function arYears(){return[curPer().y]}
+function arPast(){const c=curPer().y,Y=new Set();Object.values(arGroups()).forEach(g=>Y.add(yN(g.y)));ARC().forEach(z=>Y.add(yN(z.y)));Y.delete(c);Y.delete('');return[...Y].filter(y=>['الأول','الثاني'].some(t=>arCount(arTermData(y,t)))).sort().reverse()}
 function perPillHTML(){const p=VIEWP||curPer(),[s,k]=arStat(p.y,p.t);return`<span class="pdot ${k}"></span>📅 <b>${esc(p.y)}</b> • الفصل ${esc(p.t)} • ${esc(s)}<span class="pcar">▾</span>`}
 function perUpdate(){const b=$('#perpill');if(b)b.innerHTML=perPillHTML()}
 function perMenu(){const c=curPer(),p=VIEWP||c;
- open(`<div class="h"><h3>السنوات والفصول الدراسية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="permenu">${arYears().map(y=>{const yc=y===c.y;return`<div class="pmy"><b>📚 ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':ARC().some(z=>z.y===y)?'<span class="chip arcb">مؤرشفة</span>':''}</div>${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),n=arCount(arTermData(y,t)),sel=p.y===y&&p.t===t;return`<button class="pmt ${k} ${sel?'sel':''}" data-ar="pick" data-y="${esc(y)}" data-t="${t}" ${k==='fut'?'disabled':''}><span>${k==='on'?'🟢':k==='arc'?'🗄️':k==='fut'?'⏳':'⚪'} الفصل الدراسي ${t}</span><small>${esc(s)} • ${n} سجل</small></button>`}).join('')}`}).join('')}<a class="btn" href="#arch" data-act="close" style="margin-top:10px;width:100%">إدارة الأرشيف الأكاديمي</a></div>`)}
+ open(`<div class="h"><h3>السنوات والفصول الدراسية</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div class="permenu">${[...arYears(),...arPast()].map(y=>{const yc=y===c.y;return`<div class="pmy"><b>📚 ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':ARC().some(z=>yN(z.y)===y)?'<span class="chip arcb">مؤرشفة</span>':''}</div>${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),n=arCount(arTermData(y,t)),sel=p.y===y&&p.t===t;return`<button class="pmt ${k} ${sel?'sel':''}" data-ar="pick" data-y="${esc(y)}" data-t="${t}" ${k==='fut'?'disabled':''}><span>${k==='on'?'🟢':k==='arc'?'🗄️':k==='fut'?'⏳':'⚪'} الفصل الدراسي ${t}</span><small>${esc(s)} • ${n} سجل</small></button>`}).join('')}`}).join('')}<a class="btn" href="#arch" data-act="close" style="margin-top:10px;width:100%">إدارة الأرشيف الأكاديمي</a></div>`)}
+const arYearCard=(y)=>{const c=curPer();return(y=>{const yc=y===c.y,allA=!yc&&['الأول','الثاني'].every(t=>arStat(y,t)[1]!=='end'&&arStat(y,t)[1]!=='on');return`<div class="card aryr"><div class="aryh"><b>📚 السنة الدراسية ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':allA?'<span class="chip arcb">مؤرشفة</span>':'<span class="chip">منتهية</span>'}</div><button class="btn sm arx" data-ar="yx" data-y="${esc(y)}">⬇️ Excel السنة</button>
+ ${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),d=arTermData(y,t),n=arCount(d),[r1,r2]=arRange(y,t),f=arFirst(d),act=arCount(arPick(y,t)),arc=ARC().find(z=>yN(z.y)===y&&z.t===t),shown=(VIEWP?VIEWP.y===y&&VIEWP.t===t:k==='on');
+  return`<div class="art ${k}"><div class="arth"><b>الفصل الدراسي ${t}</b><span class="chip st-${k}">${esc(s)}</span></div><small class="muted">${arDF(r1)} - ${arDF(r2)}${f?` • فُتح ${arDF(f)}`:''}</small><div class="arn"><b>${n}</b> سجلاً${arc?` <small class="muted">(منها ${arCount(arc.data)} مؤرشفة)</small>`:''}</div>
+  ${k==='fut'&&!n?'':`<div class="row">${shown?'<span class="chip nowb">المعروض الآن</span>':`<button class="btn sm" data-ar="pick" data-y="${esc(y)}" data-t="${t}">👁️ عرض</button>`}<button class="btn sm" data-ar="sum" data-y="${esc(y)}" data-t="${t}">🖨️ ملخص PDF</button><button class="btn sm" data-ar="tx" data-y="${esc(y)}" data-t="${t}">⬇️ Excel</button>${act&&k!=='on'?`<button class="btn sm" data-ar="move" data-y="${esc(y)}" data-t="${t}">🗄️ أرشفة</button>`:''}${arc?`<button class="btn sm" data-ar="restore" data-k="${arc.id}">↩️ استعادة</button>`:''}</div>`}</div>`}).join('')}</div>`})(y)};
 function vArch(){
  const c=curPer(),L=ARLOG();
  return`<div class="sec-h"><div><h2 class="argt">الأرشيف الأكاديمي</h2><span class="arsave"><i></i> محفوظ على هذا الجهاز</span></div></div>
  <div class="sec-h"><h2>🗃️ السنوات والفصول الدراسية</h2></div>
- ${arYears().map(y=>{const yc=y===c.y,allA=!yc&&['الأول','الثاني'].every(t=>arStat(y,t)[1]!=='end'&&arStat(y,t)[1]!=='on');return`<div class="card aryr"><div class="aryh"><b>📚 السنة الدراسية ${esc(y)}</b>${yc?'<span class="chip ps0">نشطة</span>':allA?'<span class="chip arcb">مؤرشفة</span>':'<span class="chip">منتهية</span>'}</div><button class="btn sm arx" data-ar="yx" data-y="${esc(y)}">⬇️ Excel السنة</button>
- ${['الأول','الثاني'].map(t=>{const[s,k]=arStat(y,t),d=arTermData(y,t),n=arCount(d),[r1,r2]=arRange(y,t),f=arFirst(d),act=arCount(arPick(y,t)),arc=ARC().find(z=>z.y===y&&z.t===t),shown=(VIEWP?VIEWP.y===y&&VIEWP.t===t:k==='on');
-  return`<div class="art ${k}"><div class="arth"><b>الفصل الدراسي ${t}</b><span class="chip st-${k}">${esc(s)}</span></div><small class="muted">${arDF(r1)} - ${arDF(r2)}${f?` • فُتح ${arDF(f)}`:''}</small><div class="arn"><b>${n}</b> سجلاً${arc?` <small class="muted">(منها ${arCount(arc.data)} مؤرشفة)</small>`:''}</div>
-  ${k==='fut'&&!n?'':`<div class="row">${shown?'<span class="chip nowb">المعروض الآن</span>':`<button class="btn sm" data-ar="pick" data-y="${esc(y)}" data-t="${t}">👁️ عرض</button>`}<button class="btn sm" data-ar="sum" data-y="${esc(y)}" data-t="${t}">🖨️ ملخص PDF</button><button class="btn sm" data-ar="tx" data-y="${esc(y)}" data-t="${t}">⬇️ Excel</button>${act&&k!=='on'?`<button class="btn sm" data-ar="move" data-y="${esc(y)}" data-t="${t}">🗄️ أرشفة</button>`:''}${arc?`<button class="btn sm" data-ar="restore" data-k="${arc.id}">↩️ استعادة</button>`:''}</div>`}</div>`}).join('')}</div>`}).join('')}
+ ${arYears().map(arYearCard).join('')}${(P=>P.length?`<details class="card" style="padding:10px 14px"><summary style="cursor:pointer"><b>🗄️ أعوام سابقة لها بيانات (${P.length})</b> <small class="muted">تظهر هنا بعد تغيير العام الدراسي في الإعدادات</small></summary>${P.map(arYearCard).join('')}</details>`:'')(arPast())}
  <div class="card arlog"><div class="aryh"><b>📄 سجل عمليات الأرشفة والاستعادة</b></div>${L.length?L.slice(0,30).map(x=>`<div class="item"><span class="t"><b>${esc(x.act)}: الفصل ${esc(x.t||'')} ${esc(x.y||'')}</b><small>${esc(new Date(x.at).toLocaleString('ar-OM-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}))}${x.n?' · '+x.n+' سجلاً':''}</small></span></div>`).join(''):'<p class="muted" style="margin:8px 0 0">لا توجد عمليات بعد.</p>'}</div>
  <p class="muted" style="font-size:13px">الفصل الأول: من سبتمبر إلى يناير · الفصل الثاني: من فبراير إلى يوليو. «أرشفة» تنقل سجلات فصل منتهٍ من السجل النشط إلى الأرشيف، و«استعادة» تعيدها كاملة. بيانات المعلمين والتشكيلات والإعدادات لا تُؤرشف.</p>
  <div class="row"><button class="btn sm" data-ar="jsonall">تنزيل نسخة الأرشيف</button><label class="btn sm">استيراد نسخة فصل<input type="file" id="arIn" accept=".json" hidden></label></div>`}
