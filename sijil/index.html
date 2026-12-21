@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-2';
+const APP_VER='2026.12.22-3';
 const CHANGES=[
+ ['2026.12.22-3','حذف التغذية الراجعة',['زر حذف لكل تغذية راجعة في منصة نور مع تأكيد']],
  ['2026.12.22-2','منصة نور: ملفات المعلم',['كل ملف يُستورد من نور يُحفظ للمعلم ويظهر في بطاقته مع إمكانية فتحه أو حذفه (يحذف معه البيانات المستوردة منه)','تعبئة الصفوف والشعب في بيانات المعلم تلقائياً من ملف الاستخدام إن كانت فارغة، وعرض تحضير المعلم على نور في بطاقته']],
  ['2026.12.22-1','منصة نور: نتيجة واحدة من عدة ملفات',['عند استيراد أكثر من ملف تُجمع أرقام الملفات في نتيجة واحدة لكل حصة (الافتراضي)، مع التحقق من أن مجموعها يساوي مجموع الملفات','إمكانية إبقاء كل ملف لمعلم مستقل']],
  ['2026.12.21-9','منصة نور: دمج عدة ملفات',['استيراد عدة ملفات استخدام من نور دفعة واحدة مع تحديد المعلم لكل ملف','دمج الإحصاءات للحصول على الإجمالي لكل صف ولكل صف وشعبة، مع معاينة مدمجة قبل الاعتماد','تحديث الحصص المكررة دون تكرار']],
@@ -3767,7 +3768,7 @@ function nrFb(){
  const N=NR(),F=N.fb.filter(x=>!NRT||sameP(x.teacher||'',NRT)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  return`<div class="card fbar"><label>المعلم${tSel('data-nt',NRT,'كل المعلمين')}</label><div class="row" style="align-items:end"><button class="btn pri" data-n="fadd">+ تغذية راجعة</button></div></div>
  <p class="muted" style="font-size:13px;margin:0 0 10px">لا تُرسل أي تغذية راجعة إلا بعد اعتمادك لها وضغطك زر الإرسال بنفسك.</p>
- ${F.length?`<div class="card">${F.map(x=>`<div class="item" style="align-items:flex-start"><span class="t"><b>${esc(x.lesson||x.domain||'تغذية راجعة')}</b><small>${esc([x.teacher,x.date,x.domain].filter(Boolean).join(' · '))}${x.followDate?' · المتابعة '+esc(x.followDate):''}</small>${x.recs?`<small>التوصيات: ${esc(x.recs.slice(0,120))}</small>`:''}<span class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-n="fview" data-k="${x.id}">عرض وطباعة</button><button class="btn sm" data-n="fedit" data-k="${x.id}">تعديل</button>${x.recs?`<select class="btn sm" data-nrec="${x.id}" aria-label="تنفيذ التوصيات">${RST.map(s=>`<option ${(x.recStatus||'لم تُنفّذ')===s?'selected':''}>${s}</option>`).join('')}</select>`:''}</span></span><span class="chip fs${FST.indexOf(x.status||'مسودة')}">${esc(x.status||'مسودة')}</span></div>`).join('')}</div>`:'<div class="card empty">لا توجد تغذية راجعة بعد.</div>'}`;
+ ${F.length?`<div class="card">${F.map(x=>`<div class="item" style="align-items:flex-start"><span class="t"><b>${esc(x.lesson||x.domain||'تغذية راجعة')}</b><small>${esc([x.teacher,x.date,x.domain].filter(Boolean).join(' · '))}${x.followDate?' · المتابعة '+esc(x.followDate):''}</small>${x.recs?`<small style="display:block">التوصيات: ${esc(x.recs.slice(0,120))}</small>`:''}<span class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-n="fview" data-k="${x.id}">عرض وطباعة</button><button class="btn sm" data-n="fedit" data-k="${x.id}">تعديل</button><button class="btn sm" data-n="fdel" data-k="${x.id}">🗑️ حذف</button>${x.recs?`<select class="btn sm" data-nrec="${x.id}" aria-label="تنفيذ التوصيات">${RST.map(s=>`<option ${(x.recStatus||'لم تُنفّذ')===s?'selected':''}>${s}</option>`).join('')}</select>`:''}</span></span><span class="chip fs${FST.indexOf(x.status||'مسودة')}">${esc(x.status||'مسودة')}</span></div>`).join('')}</div>`:'<div class="card empty">لا توجد تغذية راجعة بعد.</div>'}`;
 }
 function nrFForm(x){
  x=x||{id:'',teacher:NRT,date:todayS(),status:'مسودة',domain:st.meta.subject||'الفيزياء'};fillTL();
@@ -3930,6 +3931,7 @@ document.addEventListener('click',e=>{
  const P=()=>N.preps.find(x=>x.id===k),F=()=>N.fb.find(x=>x.id===k);
  if(a==='view'){NRV=v;render()}
  else if(a==='nuok')nuOk();
+ else if(a==='fdel'){const x=F();if(x)ask('حذف التغذية الراجعة «'+(x.lesson||x.domain||'')+'» للمعلم '+(x.teacher||'')+'؟',()=>{N.fb=N.fb.filter(y=>y.id!==k);save();close();nrRe();toast('حُذفت التغذية الراجعة')})}
  else if(a==='nfdel')nrFileDel(k);
  else if(a==='numode'){document.querySelectorAll('[data-nut]').forEach(s=>{const it=NUIMP.items[+s.dataset.nut];if(it&&s.value&&s.value!=='\u200b')it.teacher=s.value});NUIMP.mode=v;nuForm()}
  else if(a==='nuall'){const S=[...document.querySelectorAll('[data-nut]')];S.forEach(x=>x.value=S[0].value)}
