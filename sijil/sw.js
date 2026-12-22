@@ -1,7 +1,7 @@
 /* سجل المعلم الأول — Service Worker
    الصفحة تُجلب من الشبكة أولاً، فيظهر أي تحديث تنشره فور فتح التطبيق.
    عند نشر تحديث غيّر رقم VERSION ليُستبدل التخزين المؤقت كله. */
-const VERSION = '2026.12.22-7';
+const VERSION = '2026.12.22-8';
 const CACHE = 'sjl-' + VERSION;
 const RUNTIME = 'sjl-runtime';
 const CORE = [
