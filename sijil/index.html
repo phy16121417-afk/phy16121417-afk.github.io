@@ -3549,8 +3549,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-5';
+const APP_VER='2026.12.22-6';
 const CHANGES=[
+ ['2026.12.22-6','التغذية الراجعة في صفحة واحدة',['نموذج التغذية الراجعة في منصة نور يُعرض ويُطبع ويُحفظ PDF في صفحة A4 واحدة: أربعة مربعات في عمودين وخط يتكيف مع طول النص']],
  ['2026.12.22-5','منصة نور: تحليل الشعب الأقل استخداماً',['تحليل كل الشعب لجميع المعلمين: المتوسط والوسيط والانحراف ومعامل الاختلاف والربيعات والدرجة المعيارية z','عدد الشعب الأقل استخداماً (أدنى ربع) مع المادة والصف والشعبة والمعلم، والشعب بلا اختبارات أو مهام أو محتوى','ترتيب كل الشعب، وملخص حسب المادة والمعلم والصف، وتقرير PDF']],
  ['2026.12.22-4','منصة نور: تحليل إنجاز المعلمين',['إصلاح: الاحتفاظ ببيانات استخدام المنصة والملفات المستوردة بعد إعادة فتح التطبيق','تبويب «تحليل الإنجاز»: مؤشر إنجاز لكل معلم من استخدام المنصة والتحضير والمهام والتوصيات','إحصاءات المقارنة: المتوسط والوسيط والانحراف ومعامل الاختلاف والدرجة المعيارية z والترتيب والتصنيف، وارتباط بيرسون','الأفضل والأقل إنجازاً، ونقاط القوة وأولويات التطوير لكل معلم، ورسوم ومصفوفة ملونة، وتغذية راجعة وتقرير PDF']],
  ['2026.12.22-3','حذف التغذية الراجعة',['زر حذف لكل تغذية راجعة في منصة نور مع تأكيد']],
@@ -3805,7 +3806,14 @@ function nrFSave(view){
  if(k){x=N.fb.find(y=>y.id===k);if(x){const was=x.status;Object.assign(x,o);if(was==='مُرسلة'&&o.status==='معتمدة')x.status='مُرسلة'}}else{x={id:nid(),prep:f.dataset.p||'',...o};N.fb.push(x)}
  nrAddTeachers();save();close();nrRe();toast('تم الحفظ');if(view&&x)nrFView(x.id);
 }
-function nrFHTML(x){const B=(t,v)=>`<h3>${t}</h3><div class="vb" style="white-space:pre-line">${v?esc(v):'<span class="none">—</span>'}</div>`;
+/* تغذية راجعة في صفحة واحدة: شبكة عمودين وخط يتقلص تلقائياً حسب طول النص */
+function nrFHTML(x){const L=[x.strengths,x.dev,x.recs,x.actions].reduce((a,v)=>a+String(v||'').length,0);const fs=L>2600?8.5:L>1900?9:L>1300?9.5:L>800?10:10.5;
+ const B=(t,v,c)=>`<div class="fb1b" style="border-color:${c}"><div class="fb1t" style="background:${c}">${t}</div><div class="fb1v">${v?esc(v):'<span class="none">—</span>'}</div></div>`;
+ return`<style>.fb1{font-size:${fs}pt;line-height:1.55}.fb1 h1,.fb1 h2{margin:2px 0}.fb1 table{margin:4px 0 6px;width:100%;border-collapse:collapse}.fb1 th,.fb1 td{padding:3px 6px;font-size:${fs}pt}.fb1g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.fb1b{border:1.5px solid;border-radius:6px;overflow:hidden;break-inside:avoid;page-break-inside:avoid}.fb1t{color:#fff;font-weight:700;padding:3px 8px;font-size:${fs+.5}pt}.fb1v{padding:4px 8px;white-space:pre-line;min-height:3.2em}.fb1 .sig,.fb1 .sigs{margin-top:6px}@media print{@page{size:A4;margin:10mm}.fb1{break-inside:avoid}}</style>
+ <div class="fb1">${printHead('تغذية راجعة')}<table><tbody><tr><th>اسم المعلم</th><td>${esc(x.teacher||'')}</td><th>التاريخ</th><td>${esc(x.date||'')}</td></tr><tr><th>موضوع الدرس</th><td>${esc(x.lesson||'')}</td><th>المجال</th><td>${esc(x.domain||'')}</td></tr></tbody></table>
+ <div class="fb1g">${B('نقاط القوة',x.strengths,'#1e8449')}${B('جوانب التطوير',x.dev,'#b9770e')}${B('التوصيات',x.recs,'#0e6e78')}${B('الإجراءات المقترحة',x.actions,'#5b4a8a')}</div>
+ <table><tbody><tr><th>تاريخ المتابعة</th><td>${esc(x.followDate||'')}</td><th>تنفيذ التوصيات</th><td>${esc(x.recStatus||'لم تُنفّذ')}</td></tr></tbody></table>${printSig()}</div>`}
+function nrFHTMLold(x){const B=(t,v)=>`<h3>${t}</h3><div class="vb" style="white-space:pre-line">${v?esc(v):'<span class="none">—</span>'}</div>`;
  return`${printHead('تغذية راجعة')}<table><tbody><tr><th>اسم المعلم</th><td>${esc(x.teacher||'')}</td><th>التاريخ</th><td>${esc(x.date||'')}</td></tr><tr><th>موضوع الدرس</th><td>${esc(x.lesson||'')}</td><th>المجال</th><td>${esc(x.domain||'')}</td></tr></tbody></table>
  ${B('نقاط القوة',x.strengths)}${B('جوانب التطوير',x.dev)}${B('التوصيات',x.recs)}${B('الإجراءات المقترحة',x.actions)}<table><tbody><tr><th>تاريخ المتابعة</th><td>${esc(x.followDate||'')}</td><th>تنفيذ التوصيات</th><td>${esc(x.recStatus||'لم تُنفّذ')}</td></tr></tbody></table>${printSig()}`}
 const fbText=x=>`تغذية راجعة — ${x.lesson||''}\nالمعلم/ة: ${x.teacher||''} · التاريخ: ${x.date||''}\n\nنقاط القوة:\n${x.strengths||'—'}\n\nجوانب التطوير:\n${x.dev||'—'}\n\nالتوصيات:\n${x.recs||'—'}\n\nالإجراءات المقترحة:\n${x.actions||'—'}\n${x.followDate?'\nتاريخ المتابعة: '+x.followDate:''}\n\nالمعلم الأول: ${st.lead.name||''}`;
