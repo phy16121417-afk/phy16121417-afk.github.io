@@ -3133,7 +3133,9 @@ function vDims(){const v=VS(),q=+v.q||720,m={'9:16':[9,16],'1:1':[1,1],'4:5':[4,
 function vSlides(){
  const A=ACH(),v=VS(),items=achItems().filter(i=>i.on),S=[];
  S.push({key:'intro',type:'intro',d:4.5,lb:'الافتتاحية'});
+ const AX=vAxes();if(AX.length){S.push({key:'axes',type:'axes',A:AX,d:Math.min(8,4+AX.length*.5),lb:'محاور السجل'});AX.forEach(a=>S.push({key:'ax:'+a.n,type:'axis',a,d:Math.min(7,3.5+a.S.length*.35),lb:'المحور '+(AR_ORD[a.n-1]||a.n)+': '+a.t}))}
  if(achStats().length)S.push({key:'stats',type:'stats',d:5.5,lb:'أرقام الإنجاز'});
+ VMED().filter(m=>m.on).forEach(m=>S.push({key:'m:'+m.id,type:'media',m,d:Math.max(1.5,+m.d||4),lb:(m.kind==='vid'?'🎞️ ':'🖼️ ')+(m.cap||m.name)}));
  items.forEach(it=>S.push({key:it.key,type:'item',it,d:4.5,lb:it.title}));
  A.extra.forEach(e=>S.push({key:'x:'+e.id,type:'item',it:{key:'x:'+e.id,src:'custom',kind:'',title:e.t||'',sub:e.s||'',date:e.date||'',att:e.img?[{id:e.img,type:'image/jpeg',name:'img'}]:[]},d:4.5,lb:e.t||'شريحة مخصصة',custom:e.id}));
  S.push({key:'values',type:'values',d:5,lb:'قيم التميّز'});
@@ -3153,13 +3155,62 @@ async function mediaFor(att){
 }
 async function vPrepare(){
  const TL=vTimeline(),[W,H]=vDims(),v=VS(),th=VTH[v.theme]||VTH.gold;
- for(const s of TL.S){if(s.type!=='item')continue;s.im=s.img?await mediaFor([{id:s.img,type:'image/jpeg',name:'i.jpg'}]):await mediaFor(s.it.att)}
+for(const s of TL.S){if(s.type==='media'){if(s.m.kind==='vid'){if(!VIDS.get(s.m.id))await vMediaLoad(s.m);const ve=VIDS.get(s.m.id);s.im=ve?await vidFrame((await blobOf(s.m.id)||{}).blob||new Blob()):null}else s.im=await vMediaLoad(s.m);continue}if(s.type!=='item')continue;s.im=s.img?await mediaFor([{id:s.img,type:'image/jpeg',name:'i.jpg'}]):await mediaFor(s.it.att)}
  let photo=null,logo=null;try{if(PHOTO_OK(st.lead.photo))photo=await loadImg(st.lead.photo)}catch(e){}try{if(/^data:image\//.test(st.meta.logo||''))logo=await loadImg(st.meta.logo)}catch(e){}
  const ff=`"${(FONTS[PF.font]||FONTS.plex)[0]}", "IBM Plex Sans Arabic", Tahoma, sans-serif`;
  try{await document.fonts.load(`700 40px ${ff}`);await document.fonts.load(`400 40px ${ff}`)}catch(e){}
  const P=[];let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};for(let i=0;i<46;i++)P.push({x:rnd(),y:rnd(),s:.3+rnd()*1.2,v:.3+rnd()*1.2,f:1+rnd()*3,p:rnd()*6.28,z:.4+rnd()*1.1});
  return{...TL,W,H,v,th,photo,logo,ff,P,stats:achStats(),fs:(+v.fs||100)/100};
 }
+
+/* ===== فيديو التميّز: محاور السجل أولاً + صور/فيديوهات نشاط المادة + المواءمة ===== */
+const VMED=()=>{const A=ACH();A.media=Array.isArray(A.media)?A.media:[];return A.media};
+const VIDS=new Map();
+function vAxes(){let G=[];try{G=recGroups()}catch(e){G=[]}const cnt=s=>Array.isArray(st[s.id])?st[s.id].length:(s.form?1:0);
+ const A=G.map((g,i)=>({n:i+1,t:g.t,S:g.S.map(s=>[s.t,cnt(s)]),tot:g.S.reduce((a,s)=>a+cnt(s),0)}));
+ const W=(DOMS||[]).map(d=>[d.t,(st.works||[]).filter(w=>(TPL.find(t=>t.id===w.tpl)||{}).d===d.id).length]).filter(x=>x[1]);
+ if(W.length)A.push({n:A.length+1,t:'أعمال المعلم الأول حسب المجالات',S:W,tot:W.reduce((a,x)=>a+x[1],0)});return A}
+function vMediaLoad(m){return new Promise(async ok=>{const r=await blobOf(m.id);if(!r){ok(null);return}const u=URL.createObjectURL(r.blob);
+ if(m.kind==='vid'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.loop=false;v.setAttribute('playsinline','');let d=false;const fin=x=>{if(!d){d=true;ok(x)}};v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);setTimeout(()=>fin(v.readyState>=1?v:null),8000);v.src=u;VIDS.set(m.id,v)}
+ else{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}})}
+async function vMediaAdd(files){const L=VMED();let ok=0,bad=[];toast('جارٍ إضافة الملفات…');
+ for(const f of[...files]){const kind=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|avi|mkv|3gp|mpe?g|wmv)$/i.test(f.name)?'vid':/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif|bmp|tiff?|avif)$/i.test(f.name)?'img':'';if(!kind){bad.push(f.name);continue}
+  const id='vm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await idb.set('att:'+id,{name:f.name,type:f.type||'',blob:f})}catch(e){bad.push(f.name);continue}
+  const m={id,name:f.name,type:f.type||'',kind,cap:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),d:kind==='vid'?0:4,fit:'cover',on:true};const el=await vMediaLoad(m);
+  if(!el){bad.push(f.name+' (صيغة لا يقرؤها هذا المتصفح)');idb.del('att:'+id).catch(()=>{});continue}
+  m.w=el.naturalWidth||el.videoWidth||0;m.h=el.naturalHeight||el.videoHeight||0;if(kind==='vid'){m.vd=isFinite(el.duration)?+el.duration.toFixed(1):8;m.d=Math.min(15,Math.max(3,m.vd))}L.push(m);ok++}
+ save();if(VS().autofit!==false&&ok)vAutoFit(true);render();toast(`✓ أُضيف ${ok} ملف${bad.length?' · تعذّر: '+bad.join('، '):''}`)}
+function vAutoFit(quiet){const L=VMED().filter(m=>m.on&&m.w&&m.h);const A=ACH();if(!L.length){if(!quiet)toast('أضف صوراً أو فيديوهات أولاً');return}
+ const por=L.filter(m=>m.h>m.w*1.1).length,lan=L.filter(m=>m.w>m.h*1.1).length,sq=L.length-por-lan;const ar=por>=lan&&por>=sq?'9:16':lan>=sq?'16:9':'1:1';
+ const big=L.filter(m=>Math.min(m.w,m.h)>=1000).length>=L.length/2;A.vs.ar=ar;A.vs.q=big?1080:720;A.vs.layout='full';A.vs.dur=0;
+ VMED().forEach(m=>{if(m.kind==='vid')m.d=Math.min(15,Math.max(3,m.vd||8));else m.d=m.d||4;m.fit=(ar==='9:16'&&m.w>m.h*1.2)||(ar==='16:9'&&m.h>m.w*1.2)?'contain':'cover'});
+ save();if(!quiet){vRe(true);render();toast(`✓ موءمت الإعدادات: ${ARS[ar].split(' (')[0]} · ${big?'1080p':'720p'} · ملء الشاشة · مدة تلقائية`)}}
+function vMediaCard(){const L=VMED(),v=VS();const man=v.autofit===false;
+ return`<div class="card pad" style="margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>📥 صور وفيديوهات نشاط المادة (${L.length})</b><label class="btn sm pri">+ إضافة صور / فيديوهات<input type="file" id="vmfile" multiple accept="image/*,video/*,.heic,.heif,.mov,.m4v,.mp4,.webm,.avi,.mkv,.3gp" hidden></label></div>
+ <small class="muted">أي صيغة يقرؤها جهازك (JPG، PNG، HEIC، WebP، GIF، MP4، MOV…). تظهر في الفيديو بعد عرض محاور السجل، ومقاطع الفيديو تُعرض متحركة بدون صوتها لتبقى الموسيقى.</small>
+ <div class="row" style="gap:6px;margin:8px 0;align-items:center"><span style="font-size:13.5px">ضبط الإعدادات:</span><button class="btn sm ${!man?'pri':''}" data-x="vfitmode" data-v="auto">⚙️ تلقائي</button><button class="btn sm ${man?'pri':''}" data-x="vfitmode" data-v="manual">✋ يدوي</button>${L.length?'<button class="btn sm" data-x="vautofit">مواءمة الآن</button>':''}</div>
+ <small class="muted">${man?'يدوي: اضبط لكل ملف المدة وطريقة العرض والتعليق، والشكل والجودة من «الشكل والجودة».':'تلقائي: يختار البرنامج شكل الفيديو (عمودي/أفقي/مربع) حسب أغلب ملفاتك، والجودة حسب دقتها، وملء الشاشة، ومدة كل مقطع (الصور 4 ث، الفيديو حتى 15 ث).'}</small>
+ ${L.length?`<div class="list" style="margin-top:8px">${L.map((m,i)=>`<div class="item" style="flex-wrap:wrap;gap:6px;align-items:center"><input type="checkbox" data-vmon="${m.id}" ${m.on?'checked':''} title="تضمين"><span style="font-size:20px">${m.kind==='vid'?'🎞️':'🖼️'}</span><span class="t" style="flex:1 1 150px"><input class="btn sm" data-vmf="${m.id}" data-f="cap" value="${esc(m.cap||'')}" placeholder="تعليق الشريحة" style="width:100%"><small class="muted">${esc(m.name)}${m.w?` · ${m.w}×${m.h}`:''}${m.vd?` · ${m.vd} ث`:''}</small></span>
+  ${man?`<label style="font-size:12px">المدة<input class="btn sm" data-vmf="${m.id}" data-f="d" value="${m.d}" inputmode="decimal" style="width:52px"></label><select class="btn sm" data-vmf="${m.id}" data-f="fit"><option value="cover" ${m.fit==='cover'?'selected':''}>ملء</option><option value="contain" ${m.fit==='contain'?'selected':''}>احتواء</option></select>`:`<small class="muted">${m.d} ث · ${m.fit==='cover'?'ملء':'احتواء'}</small>`}
+  <button class="btn sm" data-x="vmdel" data-k="${m.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`:''}</div>`}
+function vMediaDraw(R,x,s,lt){const{W,H,th}=R,u=Math.min(W,H)/100;const m=s.m;let im=VIDS.get(m.id);const isV=m.kind==='vid'&&im;
+ if(isV){const ve=im;if(R.live||VP.playing){if(ve.paused||ve._slide!==s.st){ve._slide=s.st;try{ve.currentTime=Math.min(lt,(ve.duration||99)-.05)}catch(e){}ve.play().catch(()=>{})}}else if(Math.abs((ve.currentTime||0)-lt)>.3){try{ve.currentTime=Math.min(Math.max(0,lt),(ve.duration||99)-.05)}catch(e){}}if(ve.readyState<2)im=s.im}else im=s.im;
+ if(!im){tx(R,x,m.cap||'نشاط',W/2,H/2,u*5,{sh:1});return}
+ const e=eo((lt+.45)/.8);x.save();x.globalAlpha*=e;
+ if(m.fit==='contain'){x.save();x.filter='blur(18px) brightness(.55)';try{cover(x,im,-u*4,-u*4,W+u*8,H+u*8,1.1,0,0)}catch(e){}x.restore();const iw=im.naturalWidth||im.videoWidth||im.width,ih=im.naturalHeight||im.videoHeight||im.height;const k=Math.min(W*.94/iw,H*.8/ih);const dw=iw*k,dh=ih*k;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=u*4;x.drawImage(im,(W-dw)/2,(H-dh)/2-u*3,dw,dh);x.shadowBlur=0}
+ else{const kb=hasFx('kb')&&!isV?1.04+.1*(lt/s.d):1;cover(x,im,0,0,W,H,kb,isV?0:Math.sin(lt*.3)*.5,0)}
+ const gg=x.createLinearGradient(0,H*.6,0,H);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=gg;x.fillRect(0,H*.6,W,H*.4);x.restore();
+ const lab='نشاط '+(st.meta.subject||'المادة');x.font=`700 ${Math.round(u*2.8*R.fs)}px ${R.ff}`;const tw=x.measureText(lab).width+u*5;const e2=eo((lt-.3+.45)/.8);x.save();x.globalAlpha*=e2;rr(x,W/2-tw/2,H*.8-u*6,tw,u*5,u*2.5);x.fillStyle=th[3];x.fill();tx(R,x,lab,W/2,H*.8-u*3.5,u*2.8,{c:th[1]});if(m.cap)tx(R,x,m.cap,W/2,H*.87,u*4.2,{mw:W*.86,ln:2,sh:1,c:'#fff'});x.restore()}
+function vAxesDraw(R,x,s,lt){const{W,H,th}=R,u=Math.min(W,H)/100,wide=W>H*1.1;const E=(d)=>eo((lt-d+.45)/.8);
+ const fade=(d,f)=>{const e=E(d);x.save();x.globalAlpha*=e;x.translate(0,(1-e)*u*5);f();x.restore()};
+ if(s.type==='axes'){const A=s.A;fade(0,()=>tx(R,x,s.t||'محاور سجل المعلم الأول',W/2,H*(wide?.13:.12),u*6.4,{c:th[3],sh:1}));
+  const cols=wide?3:2,rows=Math.ceil(A.length/cols),gw=W*.88,gh=H*(wide?.72:.76),cw=gw/cols-u*2.5,ch=Math.min(gh/rows-u*2.5,u*26),X0=(W-gw)/2,Y0=H*(wide?.24:.2);
+  A.forEach((a,k)=>{const c=k%cols,r=Math.floor(k/cols),X=X0+gw-(c+1)*(gw/cols)+u*1.25,Y=Y0+r*(ch+u*2.5);const e=E(.3+k*.14);x.save();x.globalAlpha*=e;x.translate(0,(1-e)*u*6);rr(x,X,Y,cw,ch,u*2.4);x.fillStyle=hexA(th[5],.08);x.fill();x.strokeStyle=hexA(th[3],.6);x.lineWidth=u*.3;x.stroke();
+   tx(R,x,'المحور '+(AR_ORD[a.n-1]||a.n),X+cw/2,Y+ch*.2,Math.min(u*2.6,ch*.15),{w:400,c:th[4],mw:cw*.9});tx(R,x,a.t,X+cw/2,Y+ch*.47,Math.min(u*3.4,ch*.17),{mw:cw*.9,ln:2});tx(R,x,String(Math.round(a.tot*eio((lt-.4-k*.14)/1.4))),X+cw/2,Y+ch*.8,Math.min(u*5,ch*.24),{c:th[3]});x.restore()})}
+ else{const a=s.a;fade(0,()=>tx(R,x,'المحور '+(AR_ORD[a.n-1]||a.n),W/2,H*(wide?.12:.12),u*3.4,{w:400,c:th[4]}));fade(.2,()=>tx(R,x,a.t,W/2,H*(wide?.21:.2),u*6,{c:th[3],sh:1,ln:2,mw:W*.86}));
+  const L=a.S.slice(0,8),gap=Math.min(u*10,H*.6/Math.max(1,L.length)),Y0=H*(wide?.36:.34);
+  L.forEach(([t,n],k)=>{const e=E(.5+k*.22);x.save();x.globalAlpha*=e;x.translate((1-e)*u*12,0);const y=Y0+k*gap,w=W*.82;rr(x,(W-w)/2,y-gap*.38,w,gap*.76,gap*.38);x.fillStyle=hexA(th[5],.09);x.fill();x.strokeStyle=hexA(th[3],.55);x.lineWidth=u*.25;x.stroke();
+   tx(R,x,t,W/2+w*.08,y,Math.min(u*3.4,gap*.36),{mw:w*.7,ln:1});x.beginPath();x.arc((W-w)/2+gap*.5,y,gap*.3,0,7);x.fillStyle=n?th[3]:hexA(th[5],.25);x.fill();tx(R,x,String(n),(W-w)/2+gap*.5,y,Math.min(u*3,gap*.3),{c:th[1]});x.restore()})}}
 
 /* ----- الرسم ----- */
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -3183,6 +3234,7 @@ function fgDraw(R,x,t){
 }
 function emblem(R,x,cx,cy,r,t){const th=R.th;x.save();const g=x.createRadialGradient(cx,cy,0,cx,cy,r*1.8);g.addColorStop(0,hexA(th[3],.45));g.addColorStop(1,hexA(th[3],0));x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.8,0,7);x.fill();x.translate(cx,cy);x.rotate(Math.sin(t*.8)*.06);const lg=x.createLinearGradient(-r,-r,r,r);lg.addColorStop(0,th[4]);lg.addColorStop(1,th[3]);x.fillStyle=lg;star(x,0,0,r,5,.45);x.fill();x.restore()}
 function slideDraw(R,x,s,lt){
+ if(s.type==='media'){vMediaDraw(R,x,s,lt);return}if(s.type==='axes'||s.type==='axis'){vAxesDraw(R,x,s,lt);return}
  const{W,H,th}=R,u=Math.min(W,H)/100,wide=W>H*1.1,v=R.v;const E=(d,dur)=>eo((lt-d+.45)/(dur||.8));
  const fade=(d,f)=>{const e=E(d);x.save();x.globalAlpha*=e;x.translate(0,(1-e)*u*5);f();x.restore()};
  if(s.type==='intro'){
@@ -3230,6 +3282,7 @@ function slideDraw(R,x,s,lt){
 function vFrame(R,x,t){
  const{S,W,H}=R;x.save();x.direction='rtl';bgDraw(R,x,t);
  let i=S.findIndex(s=>t>=s.st&&t<s.st+s.d);if(i<0)i=t<=0?0:S.length-1;const s=S[i];if(!s){x.restore();return}
+ VIDS.forEach((ve,id)=>{const on=(s.type==='media'&&s.m.id===id)||(S[i+1]&&S[i+1].type==='media'&&S[i+1].m.id===id&&t>S[i+1].st-1);if(!on&&!ve.paused)ve.pause()});
  const lt=t-s.st,T=Math.min(.8,s.d*.22),nx=S[i+1];
  const kinds=['fade','slide','zoom','spin'],trk=R.v.tr==='mix'?kinds[i%4]:R.v.tr;
  const drawWith=(sl,l,a,mode,p,isNext)=>{x.save();x.globalAlpha=a;if(mode==='slide'){x.translate((isNext?-(1-p):p)*W,0)}else if(mode==='zoom'){const k=isNext?.85+.15*p:1+.25*p;x.translate(W/2,H/2);x.scale(k,k);x.translate(-W/2,-H/2)}else if(mode==='spin'){const r=(isNext?-(1-p):p)*.12;x.translate(W/2,H/2);x.rotate(r);x.translate(-W/2,-H/2)}slideDraw(R,x,sl,l);x.restore()};
@@ -3273,7 +3326,7 @@ async function vAud(){if(VA&&VA._for===VR)return VA;const b=await vAudio(VR);b._
 function vDraw(t){const c=$('#vcan');if(!c||!VR)return;const k=c.width/VR.W;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const dt=!VP.playing&&t<.6?Math.min(2.6,VR.total/2):t;vFrame(VR,x,Math.max(0,Math.min(VR.total-.01,dt)));const sk=$('#vseek');if(sk)sk.value=String(Math.round(t/VR.total*1000));const tl=$('#vtime');if(tl)tl.textContent=fmtT(t)+' / '+fmtT(VR.total)}
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function vCanvasSize(){const c=$('#vcan');if(!c||!VR)return;const box=c.parentElement.getBoundingClientRect();const maxH=Math.min(innerHeight*.62,640),maxW=Math.max(200,box.width);let w=maxW,h=w*VR.H/VR.W;if(h>maxH){h=maxH;w=h*VR.W/VR.H}const dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}
-function vidStop(){if(VP.src){try{VP.src.stop()}catch(e){}VP.src=null}VP.playing=false;cancelAnimationFrame(VP.raf);const b=$('#vplay');if(b)b.textContent='▶ تشغيل'}
+function vidStop(){VIDS.forEach(v=>{try{v.pause()}catch(e){}});if(VP.src){try{VP.src.stop()}catch(e){}VP.src=null}VP.playing=false;cancelAnimationFrame(VP.raf);const b=$('#vplay');if(b)b.textContent='▶ تشغيل'}
 async function vPlay(){
  if(VP.playing){VP.off=VP.ac.currentTime-VP.t0;vidStop();return}
  if(!VR)await vBuild();const b=$('#vplay');if(b)b.textContent='… تجهيز الصوت';
@@ -3298,14 +3351,14 @@ async function vExport(){
  open(`<div class="h"><h3>تصدير الفيديو</h3></div><div style="padding:0 16px 8px"><p style="margin:0 0 10px">يُسجَّل الفيديو الآن بالسرعة الطبيعية مع الصوت. أبقِ الشاشة مفتوحة وهذه الصفحة ظاهرة حتى ينتهي.</p><div class="bar"><i id="vprog" style="width:0%"></i></div><p class="muted" id="vptxt" style="margin:8px 0 0">جارٍ التجهيز…</p></div><div class="f"><button class="btn" id="vcancel">إلغاء</button></div>`);
  let cancel=false;$('#vcancel').onclick=()=>{cancel=true;if(vRec&&vRec.state!=='inactive')vRec.stop();close()};
  try{
-  const R=VR||await vBuild();const buf=await vAud();if(cancel)return;
+  const R=VR||await vBuild();const buf=await vAud();if(cancel)return;R.live=true;
   const cv=document.createElement('canvas');cv.width=R.W;cv.height=R.H;cv.style.cssText='position:fixed;left:-20000px;top:0;width:10px;height:10px;pointer-events:none';document.body.appendChild(cv);const x=cv.getContext('2d');vFrame(R,x,0);
   const ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();const dst=ac.createMediaStreamDestination();const src=ac.createBufferSource();src.buffer=buf;src.connect(dst);
   const vs=cv.captureStream(30);const ms=new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]);
   const ch=[];const rec=new MediaRecorder(ms,{mimeType:mime,videoBitsPerSecond:R.H*R.W>=1e6?8e6:5e6,audioBitsPerSecond:160000});vRec=rec;rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   const done=new Promise(ok=>rec.onstop=ok);rec.start(1000);src.start();const t0=ac.currentTime;
   await new Promise(ok=>{const loop=()=>{if(cancel){ok();return}const t=ac.currentTime-t0;vFrame(R,x,Math.min(t,R.total-.01));const p=$('#vprog');if(p)p.style.width=Math.min(100,t/R.total*100)+'%';const pt=$('#vptxt');if(pt)pt.textContent=`${fmtT(t)} من ${fmtT(R.total)}`;if(t>=R.total+.25){ok();return}requestAnimationFrame(loop)};loop()});
-  if(rec.state!=='inactive')rec.stop();await done;try{src.stop()}catch(e){}ac.close();ms.getTracks().forEach(t=>t.stop());cv.remove();vRec=null;if(cancel)return;
+  R.live=false;VIDS.forEach(v=>v.pause());if(rec.state!=='inactive')rec.stop();await done;try{src.stop()}catch(e){}ac.close();ms.getTracks().forEach(t=>t.stop());cv.remove();vRec=null;if(cancel)return;
   close();const blob=new Blob(ch,{type:mime.split(';')[0]});await dl(vName(ext),blob);
  }catch(e){close();toast('تعذّر تصدير الفيديو: '+(e&&e.message||''))}
 }
@@ -3337,6 +3390,7 @@ function vAch(){
  <div class="row" style="margin:12px 0"><button class="btn pri" data-x="soc" data-v="instagram">+ منشور إنستجرام</button><button class="btn pri" data-x="soc" data-v="x">+ منشور X</button><button class="btn" data-act="add" data-s="docs">+ إنجاز في السجل</button></div>
  <div class="seg2" style="margin-bottom:12px">${[['','الكل'],['rec','السجل'],['instagram','إنستجرام'],['x','منصة X']].map(([k,l])=>`<button data-x="achf" data-v="${k}" class="${achF===k?'on':''}">${l}</button>`).join('')}</div>
  ${F.length?`<div class="card">${F.map(o=>`<div class="item achi" style="align-items:flex-start"><span class="srcb" style="background:${SRCS[o.src][1]}">${esc(SRCS[o.src][0])}</span><span class="t"><b>${esc(o.title)}</b><small>${esc([o.kind!==SRCS[o.src][0]?o.kind:'',o.date].filter(Boolean).join(' · '))}${(o.att||[]).length?` · ${o.att.length} ملف`:''}</small>${o.sub?`<small class="clamp">${esc(o.sub)}</small>`:''}<span class="row" style="gap:6px;margin-top:6px">${o.url?`<a class="btn sm" href="${esc(safeLink(o.url))}" target="_blank" rel="noopener">فتح المنشور</a>`:''}${o.href?`<a class="btn sm" href="${o.href}">في السجل</a>`:''}${o.sid?`<button class="btn sm" data-x="socedit" data-k="${esc(o.sid)}">تعديل</button><button class="btn sm" data-x="socdel" data-k="${esc(o.sid)}">حذف</button>`:''}</span></span><label class="vin"><input type="checkbox" data-ain="${esc(o.key)}" ${o.on?'checked':''}>في الفيديو</label></div>`).join('')}</div>`:`<div class="card empty">${achF?'لا يوجد في هذا المصدر بعد.':'لا منجزات بعد. وثّق إنجازاً في السجل أو أضف منشوراً.'}</div>`}
+ ${vMediaCard()}
  <div class="sec-h" id="vstudio"><div><h2>🎬 فيديو الإبداع والتميّز</h2><small class="muted" id="vinfo"></small></div></div>
  <div class="vgrid"><div class="card vprev"><div class="vstage"><canvas id="vcan" width="360" height="640" aria-label="معاينة الفيديو"></canvas></div><div class="vctl"><button class="btn pri sm" id="vplay" data-x="vplay">▶ تشغيل</button><input type="range" id="vseek" min="0" max="1000" value="0" aria-label="موضع التشغيل"><small id="vtime" class="muted" dir="ltr">0:00</small></div></div>
  <div class="card vset">
@@ -3413,6 +3467,9 @@ async function vMicRec(btn){
 function vMove(key,d){const A=ACH(),S=vSlides();const ord=S.map(s=>s.key);const i=ord.indexOf(key),j=i+d;if(i<0||j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];A.vs.order=ord;save();vRe(true)}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,k=b.dataset.k;
+ if(a==='vfitmode'){ACH().vs.autofit=b.dataset.v==='auto';if(b.dataset.v==='auto')vAutoFit(true);save();render();return}
+ if(a==='vautofit'){vAutoFit();return}
+ if(a==='vmdel'){const m=VMED().find(z=>z.id===k);if(m)ask('حذف «'+m.name+'» من الفيديو؟',()=>{ACH().media=VMED().filter(z=>z.id!==k);idb.del('att:'+k).catch(()=>{});VIDS.delete(k);save();render()});return}
  if(a==='tpdf'){const i=+b.dataset.i,x=st.teachers[i];if(x)doPdf(printHead('ملف المعلم/ة: '+x.name)+tProfPrint(i)+printSig(),('ملف '+x.name).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf')}
  else if(a==='vanpdf')doPdf(printHead('تحليل الزيارات الإشرافية'+(VAF.t?': '+VAF.t:''))+vanBody(true)+printSig(),'تحليل الزيارات الإشرافية.pdf');
  else if(a==='vanai')vanAIgo(b);
@@ -3555,8 +3612,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-15';
+const APP_VER='2026.12.22-16';
 const CHANGES=[
+ ['2026.12.22-16','فيديو الإبداع والتميّز',['يبدأ الفيديو بعرض محاور السجل كلها (شريحة شاملة ثم شريحة لكل محور بأقسامه وأعداده، ومعها أعمال المجالات)','إضافة صور وفيديوهات نشاط المادة بأي صيغة يقرؤها الجهاز، وتُعرض المقاطع متحركة داخل الفيديو','مواءمة إعدادات الفيديو تلقائياً (الشكل والجودة والعرض ومدد المقاطع) أو يدوياً لكل ملف']],
  ['2026.12.22-15','الاجتماعات: تم التنفيذ للكل',['تحديد الكل أو اجتماعات محددة ثم «تم التنفيذ» لحالة تنفيذ التوصيات دفعة واحدة، مع إمكانية الإلغاء']],
  ['2026.12.22-14','السجل الكامل شامل',['السجل الكامل يضم كل الأقسام (ومنها المخفية ذات البيانات) وكل المحاور وأعمال كل المجالات','ملاحق: التعاميم الداخلية، خطة أدوات التقويم، المناوبة، منصة نور وتحليل الإنجاز، التحليل الإحصائي، تحليل النتائج، الخطة الأسبوعية، ومحاضر الاجتماعات بالنموذج الجديد','معرض الصور والشواهد من مرفقات السجل مضمّناً في العرض وPDF وHTML']],
  ['2026.12.22-13','تطوير الاجتماعات',['حقول جديدة للاجتماع: رقم الاجتماع، النوع، الوقت، المكان، رئيس الاجتماع، أمين السر، الحضور، المعتذرون، جدول الأعمال، ملخص المناقشات، التكليفات، حالة تنفيذ التوصيات، الاجتماع القادم، المصدر','توليد اجتماعات متنوعة: مراحل الفصل، حسب التعاميم، حسب خطة المادة، حسب المهام وأدوات التقويم، مع صياغة اختيارية بالذكاء الاصطناعي (Gemini أو المزوّد المحدد)','محضر اجتماع منظم للطباعة (الحضور والتوقيع، جدول الأعمال، القرارات بالمسؤول والموعد، التكليفات) ودعوة عبر واتساب']],
@@ -5964,7 +6022,7 @@ function resClick(a,b){
   const o=$('#resAiOut');if(o)o.innerHTML='<p class="muted">جارٍ التحليل…</p>';
   SAMPLE.text(`أنت خبير تقويم تربوي في سلطنة عُمان. اكتب تحليلاً تربوياً عميقاً بالعربية (12–18 سطراً) لنتائج ${st.meta.subject||'المادة'}: قراءة المؤشرات، تفسير التحسن أو التراجع بين العامين مع الإشارة إلى الدلالة الإحصائية المذكورة، جوانب القوة، أولويات التحسين، وتوصيات عملية للمعلم الأول. استخدم الأرقام التالية فقط ولا تختلق أرقاماً أو أسباباً مؤكدة؛ اذكر الأسباب كفرضيات تحتاج تحققاً.\nالعام الحالي ${cy}: ${JSON.stringify({طلبة:C.N,متوسط:C.avg&&+C.avg.toFixed(1),نجاح:C.pass&&+C.pass.toFixed(1),أب:C.q&&+C.q.toFixed(1),هـ:C.f&&+C.f.toFixed(1)})}\n${P?`العام السابق ${py}: ${JSON.stringify({طلبة:P.N,متوسط:P.avg&&+P.avg.toFixed(1),نجاح:P.pass&&+P.pass.toFixed(1),أب:P.q&&+P.q.toFixed(1),هـ:P.f&&+P.f.toFixed(1)})}\nالمقارنة: ${JSON.stringify(D)}`:''}`).then(t=>{const o=$('#resAiOut');if(o)o.innerHTML=`<div style="white-space:pre-wrap;line-height:1.9;font-size:14px;border-top:1px solid var(--line,#ddd);margin-top:8px;padding-top:8px">${esc(t)}</div>`}).catch(e=>{toast(aiErrMsg(e));const o=$('#resAiOut');if(o)o.innerHTML=''})}
  else return false;return true}
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.msel!=null){const i=+t.dataset.msel;t.checked?MSEL.add(i):MSEL.delete(i);render();return}if(t.hasAttribute&&t.hasAttribute('data-mall')){(st.meetings||[]).forEach((m,i)=>t.checked?MSEL.add(i):MSEL.delete(i));render();return}if(t.dataset&&t.dataset.resf){RESF[t.dataset.resf]=t.value;if(t.dataset.resf==='cur')RESF.prev=resPrevOf(t.value);if(t.dataset.resf==='prev'&&RESF.cur<=t.value)RESF.cur=(parseInt(t.value,10)+1)+'/'+(parseInt(t.value,10)+2);render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='vmfile'&&t.files.length){const f=[...t.files];t.value='';vMediaAdd(f);return}if(t.dataset&&t.dataset.vmon){const m=VMED().find(z=>z.id===t.dataset.vmon);if(m){m.on=t.checked;save();vRe(true)}return}if(t.dataset&&t.dataset.vmf){const m=VMED().find(z=>z.id===t.dataset.vmf);if(m){const f=t.dataset.f;m[f]=f==='d'?Math.max(1.5,Math.min(60,+AR(t.value)||4)):t.value;save();vRe(true)}return}if(t.dataset&&t.dataset.msel!=null){const i=+t.dataset.msel;t.checked?MSEL.add(i):MSEL.delete(i);render();return}if(t.hasAttribute&&t.hasAttribute('data-mall')){(st.meetings||[]).forEach((m,i)=>t.checked?MSEL.add(i):MSEL.delete(i));render();return}if(t.dataset&&t.dataset.resf){RESF[t.dataset.resf]=t.value;if(t.dataset.resf==='cur')RESF.prev=resPrevOf(t.value);if(t.dataset.resf==='prev'&&RESF.cur<=t.value)RESF.cur=(parseInt(t.value,10)+1)+'/'+(parseInt(t.value,10)+2);render()}});
 
 /* ================= منصة نور: إحصاءات استخدام المنصة لكل حصة (table_export) ================= */
 const NUSE=[['prep','التحاضير',/تحاضير|تحضير/],['tests','الاختبارات',/اختبار/],['etask','المهام الإلكترونية',/مهام/],['lect','محاضرات الفيديو',/محاضر/],['att','المرفقات',/مرفق/],['lvid','مكتبة الفيديو',/مكتبة\s*ال?فيديو/],['ldoc','مكتبة الوثائق',/وثائق/],['lles','مكتبة الدروس',/مكتبة\s*ال?دروس/],['lfl','مكتبة الفلاشات',/فلاش/],['laud','مكتبة الصوتيات',/صوت/],['lprg','مكتبة البرامج',/برامج/],['limg','مكتبة الصور',/صور/],['lpre','مكتبة العروض',/عروض/],['lweb','مكتبة المواقع',/مواقع/],['rasd','عدد مرات الرصد',/رصد/],['vcls','عدد الفصول الافتراضية',/فصول/]];
