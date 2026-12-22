@@ -3136,7 +3136,7 @@ function vSlides(){
  S.push({key:'intro',type:'intro',d:4.5,lb:'الافتتاحية'});
  const AX=vAxes();if(AX.length){S.push({key:'axes',type:'axes',A:AX,d:Math.min(8,4+AX.length*.5),lb:'محاور السجل'});AX.forEach(a=>S.push({key:'ax:'+a.n,type:'axis',a,d:Math.min(7,3.5+a.S.length*.35),lb:'المحور '+(AR_ORD[a.n-1]||a.n)+': '+a.t}))}
  if(achStats().length)S.push({key:'stats',type:'stats',d:5.5,lb:'أرقام الإنجاز'});
- VMED().filter(m=>m.on).forEach(m=>S.push({key:'m:'+m.id,type:'media',m,d:Math.max(1.5,+m.d||4),lb:(m.kind==='vid'?'🎞️ ':'🖼️ ')+(vCap(m)||m.name)}));
+ VMED().filter(m=>m.on&&vmVisible(m)).forEach(m=>S.push({key:'m:'+m.id,type:'media',m,d:Math.max(1.5,+m.d||4),lb:(m.kind==='vid'?'🎞️ ':'🖼️ ')+(vCap(m)||m.name)}));
  items.forEach(it=>S.push({key:it.key,type:'item',it,d:4.5,lb:it.title}));
  A.extra.forEach(e=>S.push({key:'x:'+e.id,type:'item',it:{key:'x:'+e.id,src:'custom',kind:'',title:e.t||'',sub:e.s||'',date:e.date||'',att:e.img?[{id:e.img,type:'image/jpeg',name:'img'}]:[]},d:4.5,lb:e.t||'شريحة مخصصة',custom:e.id}));
  S.push({key:'values',type:'values',d:5,lb:'قيم التميّز'});
@@ -3164,6 +3164,62 @@ for(const s of TL.S){if(s.type==='media'){if(s.m.kind==='vid'){if(!VIDS.get(s.m.
  return{...TL,W,H,v,th,photo,logo,ff,P,stats:achStats(),fs:(+v.fs||100)/100};
 }
 
+/* ===== حفظ وسائط نشاط المادة في Google Drive أو OneDrive ===== */
+const CLD=()=>{try{return JSON.parse(LS.get('sjl-cloud')||'{}')}catch(e){return{}}};
+const CLDs=o=>LS.set('sjl-cloud',JSON.stringify({...CLD(),...o}));
+const CLN={gdrive:'Google Drive',onedrive:'OneDrive'};
+const cldOn=p=>{const c=CLD();return!!(c.prov&&c.on&&(!p||c.prov===p))};
+const CLD_FOLDER='سجل المعلم الأول - وسائط الأنشطة';
+let GTOK=null,CLD_AFTER=false;
+const redirU=()=>location.origin+location.pathname;
+async function gToken(interactive){const c=CLD();if(GTOK&&GTOK.exp>Date.now()+60000)return GTOK.t;if(c.gt&&c.gx>Date.now()+60000){GTOK={t:c.gt,exp:c.gx};return c.gt}
+ if(!c.gid)throw new Error('أدخل معرّف عميل Google (Client ID) أولاً');if(!interactive)throw new Error('انتهت جلسة Google Drive (ساعة واحدة)؛ اضغط «تحديث الربط»');
+ const stt='g'+Math.random().toString(36).slice(2);LS.set('sjl-oauth',JSON.stringify({p:'gdrive',stt,back:location.hash||'#ach'}));
+ location.href=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(c.gid)}&redirect_uri=${encodeURIComponent(redirU())}&response_type=token&scope=${encodeURIComponent('https://www.googleapis.com/auth/drive.file')}&include_granted_scopes=true&state=${stt}`;return new Promise(()=>{})}
+async function gFetch(u,o,inter){const t=await gToken(inter);const r=await fetch(u,{...o,headers:{...(o&&o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401){CLDs({gt:'',gx:0});GTOK=null;throw new Error('انتهت جلسة Google Drive؛ اضغط «تحديث الربط»')}if(!r.ok)throw new Error('Google Drive: '+r.status);return r}
+async function gFolder(){const c=CLD();if(c.gf)return c.gf;const q=encodeURIComponent(`name='${CLD_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);const L=await(await gFetch('https://www.googleapis.com/drive/v3/files?fields=files(id)&q='+q)).json();let id=L.files&&L.files[0]&&L.files[0].id;
+ if(!id)id=(await(await gFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:CLD_FOLDER,mimeType:'application/vnd.google-apps.folder'})})).json()).id;CLDs({gf:id});return id}
+async function gUp(blob,name,type){const f=await gFolder();const r=await gFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':type||'application/octet-stream'},body:JSON.stringify({name,parents:[f]})});const loc=r.headers.get('Location');if(!loc)throw new Error('تعذّر بدء الرفع');
+ const t=await gToken();const u=await fetch(loc,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':type||'application/octet-stream'},body:blob});if(!u.ok)throw new Error('تعذّر الرفع: '+u.status);return(await u.json()).id}
+const gGet=async id=>(await gFetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`)).blob();
+const gDel=id=>gFetch(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'DELETE'}).catch(()=>{});
+/* OneDrive: PKCE */
+const MSA='https://login.microsoftonline.com/common/oauth2/v2.0',MSS='Files.ReadWrite.AppFolder offline_access User.Read';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function mLogin(){const c=CLD();if(!c.mid)throw new Error('أدخل معرّف تطبيق Microsoft (Client ID) أولاً');const ver=b64u(crypto.getRandomValues(new Uint8Array(32))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver))),stt='m'+Math.random().toString(36).slice(2);
+ LS.set('sjl-oauth',JSON.stringify({p:'onedrive',ver,stt,back:location.hash||'#ach'}));
+ location.href=`${MSA}/authorize?client_id=${encodeURIComponent(c.mid)}&response_type=code&redirect_uri=${encodeURIComponent(redirU())}&scope=${encodeURIComponent(MSS)}&code_challenge=${ch}&code_challenge_method=S256&state=${stt}&response_mode=query&prompt=select_account`;return new Promise(()=>{})}
+async function mCode(code,stt){const p=JSON.parse(LS.get('sjl-oauth')||'{}');if(!code||p.stt!==stt)throw new Error('تعذّر التحقق من الدخول');const c=CLD();
+ const r=await fetch(MSA+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:c.mid,grant_type:'authorization_code',code,redirect_uri:redirU(),code_verifier:p.ver,scope:MSS})});const j=await r.json();if(!j.access_token)throw new Error(j.error_description||'تعذّر الدخول إلى Microsoft');CLDs({mt:j.access_token,mx:Date.now()+(+j.expires_in||3500)*1000,mr:j.refresh_token||''})}
+async function mToken(inter){const c=CLD();if(c.mt&&c.mx>Date.now()+60000)return c.mt;if(c.mr){const r=await fetch(MSA+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:c.mid,grant_type:'refresh_token',refresh_token:c.mr,scope:MSS})});const j=await r.json().catch(()=>({}));if(j.access_token){CLDs({mt:j.access_token,mx:Date.now()+(+j.expires_in||3500)*1000,mr:j.refresh_token||c.mr});return j.access_token}}
+ if(!inter)throw new Error('انتهت جلسة OneDrive؛ اضغط «ربط» مرة أخرى');await mLogin();return CLD().mt}
+async function mFetch(u,o){const t=await mToken();const r=await fetch(u.startsWith('http')?u:'https://graph.microsoft.com/v1.0'+u,{...o,headers:{...(o&&o.headers||{}),Authorization:'Bearer '+t}});if(!r.ok&&r.status!==204)throw new Error('OneDrive: '+r.status);return r}
+async function mUp(blob,name){const safe=name.replace(/[\\/:*?"<>|#%]/g,'_');const s=await(await mFetch(`/me/drive/special/approot:/${encodeURIComponent(safe)}:/createUploadSession`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'rename'}})})).json();
+ const CH=327680*20,N=blob.size;let res=null;for(let o=0;o<N||N===0;o+=CH){const e=Math.min(N,o+CH);const r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${o}-${e-1}/${N}`},body:blob.slice(o,e)});if(!r.ok&&r.status!==202)throw new Error('تعذّر الرفع: '+r.status);if(r.status===200||r.status===201)res=await r.json();if(N===0)break}if(!res||!res.id)throw new Error('لم يكتمل الرفع');return res.id}
+async function mGet(id){const j=await(await mFetch(`/me/drive/items/${id}?select=id,@microsoft.graph.downloadUrl`)).json();const u=j['@microsoft.graph.downloadUrl'];if(!u)throw new Error('تعذّر التنزيل');return(await fetch(u)).blob()}
+const mDel=id=>mFetch(`/me/drive/items/${id}`,{method:'DELETE'}).catch(()=>{});
+(function oauthBack(){let o={};try{o=JSON.parse(LS.get('sjl-oauth')||'{}')}catch(e){}if(!o.stt)return;
+ const q=new URLSearchParams(location.search),h=new URLSearchParams((location.hash||'').replace(/^#/,''));const back=o.back||'#ach';
+ const fin=(ok,msg)=>{localStorage.removeItem('sjl-oauth');history.replaceState(null,'',location.pathname+back);setTimeout(()=>{if(msg)toast(msg);if(ok)CLD_AFTER=true;try{render()}catch(e){}},700)};
+ if(o.p==='gdrive'&&(h.get('access_token')||h.get('error'))){if(h.get('state')!==o.stt||!h.get('access_token')){fin(false,'لم يكتمل الربط بـ Google Drive');return}CLDs({gt:h.get('access_token'),gx:Date.now()+(+h.get('expires_in')||3500)*1000,on:true,prov:'gdrive'});fin(true,'✓ رُبط Google Drive')}
+ else if(o.p==='onedrive'&&(q.get('code')||q.get('error'))){if(!q.get('code')){fin(false,'لم يكتمل الربط بـ OneDrive');return}mCode(q.get('code'),q.get('state')).then(()=>{CLDs({on:true,prov:'onedrive'});fin(true,'✓ رُبط OneDrive')}).catch(e=>fin(false,e.message))}})();
+const cldUp=(p,b,n,t)=>p==='gdrive'?gUp(b,n,t):mUp(b,n),cldGet=(p,id)=>p==='gdrive'?gGet(id):mGet(id),cldDel=(p,id)=>p==='gdrive'?gDel(id):mDel(id);
+async function cldConnect(p){try{CLDs({prov:p});if(p==='gdrive'){CLDs({gt:'',gx:0});GTOK=null;await gToken(true)}else await mToken(true)}catch(e){toast(e.message||'تعذّر الربط')}}
+async function cldAfter(){if(!CLD_AFTER||!cldOn())return;CLD_AFTER=false;const c=CLD();try{if(c.prov==='gdrive')await gFolder();else await mFetch('/me/drive/special/approot')}catch(e){toast(e.message);return}const loc=VMED().filter(m=>!m.cloud).length;if(loc)ask(`رفع ${loc} ملف موجود حالياً على الجهاز إلى ${CLN[c.prov]}؟`,()=>cldSyncAll())}
+function cldDisconnect(){const c=CLD();ask(`فصل ${CLN[c.prov]||'التخزين'}؟ ستختفي من الفيديو الصور والفيديوهات المحفوظة فيه حتى تعيد الربط، ولا يُحذف شيء من حسابك.`,()=>{CLDs({on:false,gt:'',gx:0,mt:'',mx:0,mr:''});GTOK=null;VIDS.clear();render()})}
+async function cldSyncAll(){const c=CLD();if(!cldOn())return;const L=VMED().filter(m=>!m.cloud);let ok=0;for(const m of L){toast(`جارٍ رفع ${ok+1} من ${L.length}…`);const r=await blobOf(m.id);if(!r)continue;try{m.cloud={p:c.prov,id:await cldUp(c.prov,r.blob,m.name,m.type)};ok++;save()}catch(e){toast(e.message);break}}toast(`✓ رُفع ${ok} ملف إلى ${CLN[c.prov]}`);render()}
+async function cldEnsureLocal(m){if(await blobOf(m.id))return true;if(!m.cloud||!cldOn(m.cloud.p))return false;try{const b=await cldGet(m.cloud.p,m.cloud.id);await idb.set('att:'+m.id,{name:m.name,type:m.type||b.type,blob:b});return true}catch(e){return false}}
+const vmVisible=m=>!m.cloud||cldOn(m.cloud.p);
+function cldCard(){const c=CLD(),on=cldOn(),L=VMED(),inC=L.filter(m=>m.cloud).length,loc=L.length-inC;const sel=c.prov||'gdrive';
+ return`<details style="margin-top:10px" ${on?'':'open'}><summary><b>☁️ مكان حفظ الصور والفيديوهات:</b> ${on?`<span style="color:var(--ok,#1a7f4b)">مرتبط بـ ${CLN[c.prov]}</span>`:'الجهاز فقط'}</summary>
+ <div style="padding:8px 0"><small class="muted">عند الربط تُرفع ملفات هذا القسم فقط إلى مجلد «${CLD_FOLDER}» في حسابك، ولا تدخل في النسخة الاحتياطية للسجل. تبقى ظاهرة في الفيديو ما دام الحساب مرتبطاً، وتختفي عند الفصل دون حذفها من حسابك.</small>
+ ${on?`<div class="row" style="margin-top:8px;gap:6px"><span class="muted" style="font-size:13px">في ${CLN[c.prov]}: ${inC} · على الجهاز فقط: ${loc}</span>${loc?'<button class="btn sm pri" data-x="cldsync">رفع الموجود على الجهاز</button>':''}${c.prov==='gdrive'&&!(c.gx>Date.now()+60000)?'<button class="btn sm" data-x="cldcon" data-v="gdrive">تحديث الربط</button>':''}<button class="btn sm" data-x="cldoff">فصل</button></div>`:`
+ <div class="seg2" style="margin:8px 0">${Object.entries(CLN).map(([k,l])=>`<button data-x="cldprov" data-v="${k}" class="${sel===k?'on':''}">${l}</button>`).join('')}</div>
+ <div class="fbar" style="padding:0;border:0"><label class="full">${sel==='gdrive'?'معرّف عميل Google (OAuth Client ID)':'معرّف تطبيق Microsoft (Application / Client ID)'}<input data-cld="${sel==='gdrive'?'gid':'mid'}" dir="ltr" value="${esc((sel==='gdrive'?c.gid:c.mid)||'')}" placeholder="${sel==='gdrive'?'xxxx.apps.googleusercontent.com':'00000000-0000-0000-0000-000000000000'}"></label></div>
+ <button class="btn pri sm" data-x="cldcon" data-v="${sel}" style="margin-top:6px">ربط ${CLN[sel]}</button>
+ <details style="margin-top:8px"><summary class="muted">كيف أحصل على المعرّف؟ (مرة واحدة فقط)</summary><ol style="font-size:13px;line-height:1.9;margin:6px 0;padding-inline-start:18px">${sel==='gdrive'?`<li>افتح console.cloud.google.com بحسابك وأنشئ مشروعاً.</li><li>فعّل «Google Drive API» من المكتبة.</li><li>من «OAuth consent screen» اختر External وأضف بريدك في Test users.</li><li>من Credentials أنشئ OAuth client ID بنوع Web application.</li><li>في Authorized JavaScript origins أضف: <code dir="ltr">${esc(location.origin)}</code></li><li>وفي Authorized redirect URIs أضف: <code dir="ltr">${esc(redirU())}</code></li><li>انسخ Client ID والصقه هنا ثم اضغط «ربط».</li>`:`<li>افتح portal.azure.com ← App registrations ← New registration.</li><li>اختر «Personal Microsoft accounts» (أو أي حساب).</li><li>في Redirect URI اختر Single-page application وأدخل: <code dir="ltr">${esc(redirU())}</code></li><li>من API permissions أضف Microsoft Graph: Files.ReadWrite.AppFolder.</li><li>انسخ Application (client) ID والصقه هنا ثم اضغط «ربط».</li>`}</ol><small class="muted">المعرّف ورمز الدخول يُحفظان على هذا الجهاز فقط، ولا يدخلان في النسخة الاحتياطية أو المزامنة.</small></details>`}
+ </div></details>`}
+
 /* ===== فيديو التميّز: محاور السجل أولاً + صور/فيديوهات نشاط المادة + المواءمة ===== */
 const VMED=()=>{const A=ACH();A.media=Array.isArray(A.media)?A.media:[];return A.media};
 const VIDS=new Map();
@@ -3172,7 +3228,7 @@ function vAxes(){let G=[];try{G=recGroups()}catch(e){G=[]}const cnt=s=>Array.isA
  const A=G.map((g,i)=>({n:i+1,t:g.t,S:g.S.map(s=>[s.t,cnt(s)]),tot:g.S.reduce((a,s)=>a+cnt(s),0)}));
  const W=(DOMS||[]).map(d=>[d.t,(st.works||[]).filter(w=>(TPL.find(t=>t.id===w.tpl)||{}).d===d.id).length]).filter(x=>x[1]);
  if(W.length)A.push({n:A.length+1,t:'أعمال المعلم الأول حسب المجالات',S:W,tot:W.reduce((a,x)=>a+x[1],0)});return A}
-function vMediaLoad(m){return new Promise(async ok=>{const r=await blobOf(m.id);if(!r){ok(null);return}const u=URL.createObjectURL(r.blob);
+function vMediaLoad(m){return new Promise(async ok=>{if(!vmVisible(m)){ok(null);return}await cldEnsureLocal(m);const r=await blobOf(m.id);if(!r){ok(null);return}const u=URL.createObjectURL(r.blob);
  if(m.kind==='vid'){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.loop=false;v.setAttribute('playsinline','');let d=false;const fin=x=>{if(!d){d=true;ok(x)}};v.onloadeddata=()=>fin(v);v.onerror=()=>fin(null);setTimeout(()=>fin(v.readyState>=1?v:null),8000);v.src=u;VIDS.set(m.id,v)}
  else{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}})}
 async function vMediaAdd(files){const L=VMED();let ok=0,bad=[];toast('جارٍ إضافة الملفات…');
@@ -3180,7 +3236,7 @@ async function vMediaAdd(files){const L=VMED();let ok=0,bad=[];toast('جارٍ �
   const id='vm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await idb.set('att:'+id,{name:f.name,type:f.type||'',blob:f})}catch(e){bad.push(f.name);continue}
   const m={id,name:f.name,type:f.type||'',kind,cap:'',d:kind==='vid'?0:4,fit:'cover',on:true};const el=await vMediaLoad(m);
   if(!el){bad.push(f.name+' (صيغة لا يقرؤها هذا المتصفح)');idb.del('att:'+id).catch(()=>{});continue}
-  m.w=el.naturalWidth||el.videoWidth||0;m.h=el.naturalHeight||el.videoHeight||0;if(kind==='vid'){m.vd=isFinite(el.duration)?+el.duration.toFixed(1):8;m.d=Math.min(15,Math.max(3,m.vd))}L.push(m);ok++}
+  m.w=el.naturalWidth||el.videoWidth||0;m.h=el.naturalHeight||el.videoHeight||0;const cc=CLD();if(cldOn()){try{toast('جارٍ الرفع إلى '+CLN[cc.prov]+'… '+f.name);m.cloud={p:cc.prov,id:await cldUp(cc.prov,f,f.name,f.type)}}catch(e){toast('حُفظ على الجهاز فقط: '+(e.message||''))}}if(kind==='vid'){m.vd=isFinite(el.duration)?+el.duration.toFixed(1):8;m.d=Math.min(15,Math.max(3,m.vd))}L.push(m);ok++}
  save();if(VS().autofit!==false&&ok)vAutoFit(true);render();toast(`✓ أُضيف ${ok} ملف${bad.length?' · تعذّر: '+bad.join('، '):''}`)}
 function vAutoFit(quiet){const L=VMED().filter(m=>m.on&&m.w&&m.h);const A=ACH();if(!L.length){if(!quiet)toast('أضف صوراً أو فيديوهات أولاً');return}
  const por=L.filter(m=>m.h>m.w*1.1).length,lan=L.filter(m=>m.w>m.h*1.1).length,sq=L.length-por-lan;const ar=por>=lan&&por>=sq?'9:16':lan>=sq?'16:9':'1:1';
@@ -3192,7 +3248,8 @@ function vMediaCard(){const L=VMED(),v=VS();const man=v.autofit===false;
  <small class="muted">أي صيغة يقرؤها جهازك (JPG، PNG، HEIC، WebP، GIF، MP4، MOV…). تظهر في الفيديو بعد عرض محاور السجل، ومقاطع الفيديو تُعرض متحركة بدون صوتها لتبقى الموسيقى.</small>
  <div class="row" style="gap:6px;margin:8px 0;align-items:center"><span style="font-size:13.5px">ضبط الإعدادات:</span><button class="btn sm ${!man?'pri':''}" data-x="vfitmode" data-v="auto">⚙️ تلقائي</button><button class="btn sm ${man?'pri':''}" data-x="vfitmode" data-v="manual">✋ يدوي</button>${L.length?'<button class="btn sm" data-x="vautofit">مواءمة الآن</button>':''}</div>
  <small class="muted">${man?'يدوي: اضبط لكل ملف المدة وطريقة العرض والتعليق، والشكل والجودة من «الشكل والجودة».':'تلقائي: يختار البرنامج شكل الفيديو (عمودي/أفقي/مربع) حسب أغلب ملفاتك، والجودة حسب دقتها، وملء الشاشة، ومدة كل مقطع (الصور 4 ث، الفيديو حتى 15 ث).'}</small>
- ${L.length?`<div class="list" style="margin-top:8px">${L.map((m,i)=>`<div class="item" style="flex-wrap:wrap;gap:6px;align-items:center"><input type="checkbox" data-vmon="${m.id}" ${m.on?'checked':''} title="تضمين"><span style="font-size:20px">${m.kind==='vid'?'🎞️':'🖼️'}</span><span class="t" style="flex:1 1 150px"><input class="btn sm" data-vmf="${m.id}" data-f="cap" value="${esc(vCap(m))}" placeholder="تعليق اختياري يظهر أسفل الشريحة" style="width:100%"><small class="muted">${esc(m.name)}${m.w?` · ${m.w}×${m.h}`:''}${m.vd?` · ${m.vd} ث`:''}</small></span>
+ ${cldCard()}
+ ${L.length?`<div class="list" style="margin-top:8px">${L.map((m,i)=>`<div class="item" style="flex-wrap:wrap;gap:6px;align-items:center"><input type="checkbox" data-vmon="${m.id}" ${m.on?'checked':''} title="تضمين"><span style="font-size:20px">${m.kind==='vid'?'🎞️':'🖼️'}</span><span class="t" style="flex:1 1 150px"><input class="btn sm" data-vmf="${m.id}" data-f="cap" value="${esc(vCap(m))}" placeholder="تعليق اختياري يظهر أسفل الشريحة" style="width:100%"><small class="muted">${m.cloud?(vmVisible(m)?'☁️ ':'🔒 غير ظاهر (افصل/اربط '+CLN[m.cloud.p]+') · '):'📱 '}${esc(m.name)}${m.w?` · ${m.w}×${m.h}`:''}${m.vd?` · ${m.vd} ث`:''}</small></span>
   ${man?`<label style="font-size:12px">المدة<input class="btn sm" data-vmf="${m.id}" data-f="d" value="${m.d}" inputmode="decimal" style="width:52px"></label><select class="btn sm" data-vmf="${m.id}" data-f="fit"><option value="cover" ${m.fit==='cover'?'selected':''}>ملء</option><option value="contain" ${m.fit==='contain'?'selected':''}>احتواء</option></select>`:`<small class="muted">${m.d} ث · ${m.fit==='cover'?'ملء':'احتواء'}</small>`}
   <button class="btn sm" data-x="vmdel" data-k="${m.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`:''}</div>`}
 function vMediaDraw(R,x,s,lt){const{W,H,th}=R,u=Math.min(W,H)/100;const m=s.m;let im=VIDS.get(m.id);const isV=m.kind==='vid'&&im;
@@ -3415,7 +3472,7 @@ function vAch(){
 }
 function achAfter(){
  const f=$('#vfmt');if(f){const m=pickMime('mp4'),w=pickMime('webm');f.textContent=`يدعم هذا المتصفح: ${[m&&'MP4',w&&'WebM'].filter(Boolean).join(' و')||'لا تسجيل فيديو (يمكن تصدير الصور وPDF)'}. يستغرق التصدير مدة الفيديو نفسها.`}
- VP.off=0;vBuild().then(()=>{vCanvasSize();vDraw(0)});
+ VP.off=0;vBuild().then(()=>{vCanvasSize();vDraw(0)});cldAfter();
 }
 function socForm(src,id){
  const A=ACH(),s=id?A.social.find(x=>x.id===id):null,r=s||{src,date:todayS()};FA={keep:[...(r.att||[])],add:[],drop:[]};
@@ -3477,7 +3534,11 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-x]');if(!b)return;const a=b.dataset.x,k=b.dataset.k;
  if(a==='vfitmode'){ACH().vs.autofit=b.dataset.v==='auto';if(b.dataset.v==='auto')vAutoFit(true);save();render();return}
  if(a==='vautofit'){vAutoFit();return}
- if(a==='vmdel'){const m=VMED().find(z=>z.id===k);if(m)ask('حذف «'+m.name+'» من الفيديو؟',()=>{ACH().media=VMED().filter(z=>z.id!==k);idb.del('att:'+k).catch(()=>{});VIDS.delete(k);save();render()});return}
+ if(a==='cldprov'){CLDs({prov:b.dataset.v});render();return}
+ if(a==='cldcon'){cldConnect(b.dataset.v);return}
+ if(a==='cldoff'){cldDisconnect();return}
+ if(a==='cldsync'){cldSyncAll();return}
+ if(a==='vmdel'){const m=VMED().find(z=>z.id===k);if(m)ask('حذف «'+m.name+'» من الفيديو'+(m.cloud&&vmVisible(m)?' ومن '+CLN[m.cloud.p]:'')+'؟',()=>{if(m.cloud&&vmVisible(m))cldDel(m.cloud.p,m.cloud.id);ACH().media=VMED().filter(z=>z.id!==k);idb.del('att:'+k).catch(()=>{});VIDS.delete(k);save();render()});return}
  if(a==='tpdf'){const i=+b.dataset.i,x=st.teachers[i];if(x)doPdf(printHead('ملف المعلم/ة: '+x.name)+tProfPrint(i)+printSig(),('ملف '+x.name).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.pdf')}
  else if(a==='vanpdf')doPdf(printHead('تحليل الزيارات الإشرافية'+(VAF.t?': '+VAF.t:''))+vanBody(true)+printSig(),'تحليل الزيارات الإشرافية.pdf');
  else if(a==='vanai')vanAIgo(b);
@@ -3621,8 +3682,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-17';
+const APP_VER='2026.12.22-18';
 const CHANGES=[
+ ['2026.12.22-18','وسائط النشاط في السحابة',['ربط صور وفيديوهات نشاط المادة بـ Google Drive أو OneDrive (مجلد خاص بها فقط)','لا تدخل هذه الوسائط في النسخة الاحتياطية، وتبقى ظاهرة في الفيديو ما دام الحساب مرتبطاً','رفع الملفات الموجودة على الجهاز إلى السحابة بضغطة، والحذف من الفيديو يحذفها من السحابة أيضاً']],
  ['2026.12.22-17','مشغّل الفيديو',['لا يظهر اسم ملف الصورة أو الفيديو داخل الفيديو؛ يظهر التعليق فقط إن كتبته','زر تكبير الفيديو لكامل الشاشة وتصغيره','زر تنزيل الفيديو بجانب التشغيل']],
  ['2026.12.22-16','فيديو الإبداع والتميّز',['يبدأ الفيديو بعرض محاور السجل كلها (شريحة شاملة ثم شريحة لكل محور بأقسامه وأعداده، ومعها أعمال المجالات)','إضافة صور وفيديوهات نشاط المادة بأي صيغة يقرؤها الجهاز، وتُعرض المقاطع متحركة داخل الفيديو','مواءمة إعدادات الفيديو تلقائياً (الشكل والجودة والعرض ومدد المقاطع) أو يدوياً لكل ملف']],
  ['2026.12.22-15','الاجتماعات: تم التنفيذ للكل',['تحديد الكل أو اجتماعات محددة ثم «تم التنفيذ» لحالة تنفيذ التوصيات دفعة واحدة، مع إمكانية الإلغاء']],
@@ -6032,7 +6094,7 @@ function resClick(a,b){
   const o=$('#resAiOut');if(o)o.innerHTML='<p class="muted">جارٍ التحليل…</p>';
   SAMPLE.text(`أنت خبير تقويم تربوي في سلطنة عُمان. اكتب تحليلاً تربوياً عميقاً بالعربية (12–18 سطراً) لنتائج ${st.meta.subject||'المادة'}: قراءة المؤشرات، تفسير التحسن أو التراجع بين العامين مع الإشارة إلى الدلالة الإحصائية المذكورة، جوانب القوة، أولويات التحسين، وتوصيات عملية للمعلم الأول. استخدم الأرقام التالية فقط ولا تختلق أرقاماً أو أسباباً مؤكدة؛ اذكر الأسباب كفرضيات تحتاج تحققاً.\nالعام الحالي ${cy}: ${JSON.stringify({طلبة:C.N,متوسط:C.avg&&+C.avg.toFixed(1),نجاح:C.pass&&+C.pass.toFixed(1),أب:C.q&&+C.q.toFixed(1),هـ:C.f&&+C.f.toFixed(1)})}\n${P?`العام السابق ${py}: ${JSON.stringify({طلبة:P.N,متوسط:P.avg&&+P.avg.toFixed(1),نجاح:P.pass&&+P.pass.toFixed(1),أب:P.q&&+P.q.toFixed(1),هـ:P.f&&+P.f.toFixed(1)})}\nالمقارنة: ${JSON.stringify(D)}`:''}`).then(t=>{const o=$('#resAiOut');if(o)o.innerHTML=`<div style="white-space:pre-wrap;line-height:1.9;font-size:14px;border-top:1px solid var(--line,#ddd);margin-top:8px;padding-top:8px">${esc(t)}</div>`}).catch(e=>{toast(aiErrMsg(e));const o=$('#resAiOut');if(o)o.innerHTML=''})}
  else return false;return true}
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='vmfile'&&t.files.length){const f=[...t.files];t.value='';vMediaAdd(f);return}if(t.dataset&&t.dataset.vmon){const m=VMED().find(z=>z.id===t.dataset.vmon);if(m){m.on=t.checked;save();vRe(true)}return}if(t.dataset&&t.dataset.vmf){const m=VMED().find(z=>z.id===t.dataset.vmf);if(m){const f=t.dataset.f;m[f]=f==='d'?Math.max(1.5,Math.min(60,+AR(t.value)||4)):t.value;save();vRe(true)}return}if(t.dataset&&t.dataset.msel!=null){const i=+t.dataset.msel;t.checked?MSEL.add(i):MSEL.delete(i);render();return}if(t.hasAttribute&&t.hasAttribute('data-mall')){(st.meetings||[]).forEach((m,i)=>t.checked?MSEL.add(i):MSEL.delete(i));render();return}if(t.dataset&&t.dataset.resf){RESF[t.dataset.resf]=t.value;if(t.dataset.resf==='cur')RESF.prev=resPrevOf(t.value);if(t.dataset.resf==='prev'&&RESF.cur<=t.value)RESF.cur=(parseInt(t.value,10)+1)+'/'+(parseInt(t.value,10)+2);render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cld){CLDs({[t.dataset.cld]:t.value.trim(),gf:t.dataset.cld==='gid'?'':CLD().gf});return}if(t.id==='vmfile'&&t.files.length){const f=[...t.files];t.value='';vMediaAdd(f);return}if(t.dataset&&t.dataset.vmon){const m=VMED().find(z=>z.id===t.dataset.vmon);if(m){m.on=t.checked;save();vRe(true)}return}if(t.dataset&&t.dataset.vmf){const m=VMED().find(z=>z.id===t.dataset.vmf);if(m){const f=t.dataset.f;m[f]=f==='d'?Math.max(1.5,Math.min(60,+AR(t.value)||4)):t.value;save();vRe(true)}return}if(t.dataset&&t.dataset.msel!=null){const i=+t.dataset.msel;t.checked?MSEL.add(i):MSEL.delete(i);render();return}if(t.hasAttribute&&t.hasAttribute('data-mall')){(st.meetings||[]).forEach((m,i)=>t.checked?MSEL.add(i):MSEL.delete(i));render();return}if(t.dataset&&t.dataset.resf){RESF[t.dataset.resf]=t.value;if(t.dataset.resf==='cur')RESF.prev=resPrevOf(t.value);if(t.dataset.resf==='prev'&&RESF.cur<=t.value)RESF.cur=(parseInt(t.value,10)+1)+'/'+(parseInt(t.value,10)+2);render()}});
 
 /* ================= منصة نور: إحصاءات استخدام المنصة لكل حصة (table_export) ================= */
 const NUSE=[['prep','التحاضير',/تحاضير|تحضير/],['tests','الاختبارات',/اختبار/],['etask','المهام الإلكترونية',/مهام/],['lect','محاضرات الفيديو',/محاضر/],['att','المرفقات',/مرفق/],['lvid','مكتبة الفيديو',/مكتبة\s*ال?فيديو/],['ldoc','مكتبة الوثائق',/وثائق/],['lles','مكتبة الدروس',/مكتبة\s*ال?دروس/],['lfl','مكتبة الفلاشات',/فلاش/],['laud','مكتبة الصوتيات',/صوت/],['lprg','مكتبة البرامج',/برامج/],['limg','مكتبة الصور',/صور/],['lpre','مكتبة العروض',/عروض/],['lweb','مكتبة المواقع',/مواقع/],['rasd','عدد مرات الرصد',/رصد/],['vcls','عدد الفصول الافتراضية',/فصول/]];
