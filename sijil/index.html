@@ -448,7 +448,8 @@ body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 @media(min-width:900px){.vgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.vprev{position:sticky;top:70px;align-self:start}}
 .vprev{padding:12px}.vstage{display:flex;justify-content:center;background:#000;border-radius:12px;overflow:hidden}
 .vstage canvas{display:block;max-width:100%}
-.vctl{display:flex;align-items:center;gap:10px;margin-top:10px}.vctl input{flex:1}
+.vctl{display:flex;align-items:center;gap:10px;margin-top:10px}.vctl input{flex:1}.vctl .vib{min-width:40px;padding:6px 8px}
+.vprev.vfull{position:fixed!important;inset:0;z-index:9999;margin:0;border-radius:0;background:#000;display:flex;flex-direction:column;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}.vprev.vfull .vstage{border-radius:0;flex:1;align-items:center}.vprev.vfull .vctl small{color:#ddd}body.vfull-on{overflow:hidden}
 .vset details{border-bottom:1px solid var(--line)}.vset details:last-child{border:0}
 .vset summary{padding:14px 16px;font-weight:700;cursor:pointer}
 .vset details>*:not(summary){margin-inline:16px}.vset details>.fbar{margin:0;padding-top:0}
@@ -3135,7 +3136,7 @@ function vSlides(){
  S.push({key:'intro',type:'intro',d:4.5,lb:'الافتتاحية'});
  const AX=vAxes();if(AX.length){S.push({key:'axes',type:'axes',A:AX,d:Math.min(8,4+AX.length*.5),lb:'محاور السجل'});AX.forEach(a=>S.push({key:'ax:'+a.n,type:'axis',a,d:Math.min(7,3.5+a.S.length*.35),lb:'المحور '+(AR_ORD[a.n-1]||a.n)+': '+a.t}))}
  if(achStats().length)S.push({key:'stats',type:'stats',d:5.5,lb:'أرقام الإنجاز'});
- VMED().filter(m=>m.on).forEach(m=>S.push({key:'m:'+m.id,type:'media',m,d:Math.max(1.5,+m.d||4),lb:(m.kind==='vid'?'🎞️ ':'🖼️ ')+(m.cap||m.name)}));
+ VMED().filter(m=>m.on).forEach(m=>S.push({key:'m:'+m.id,type:'media',m,d:Math.max(1.5,+m.d||4),lb:(m.kind==='vid'?'🎞️ ':'🖼️ ')+(vCap(m)||m.name)}));
  items.forEach(it=>S.push({key:it.key,type:'item',it,d:4.5,lb:it.title}));
  A.extra.forEach(e=>S.push({key:'x:'+e.id,type:'item',it:{key:'x:'+e.id,src:'custom',kind:'',title:e.t||'',sub:e.s||'',date:e.date||'',att:e.img?[{id:e.img,type:'image/jpeg',name:'img'}]:[]},d:4.5,lb:e.t||'شريحة مخصصة',custom:e.id}));
  S.push({key:'values',type:'values',d:5,lb:'قيم التميّز'});
@@ -3166,6 +3167,7 @@ for(const s of TL.S){if(s.type==='media'){if(s.m.kind==='vid'){if(!VIDS.get(s.m.
 /* ===== فيديو التميّز: محاور السجل أولاً + صور/فيديوهات نشاط المادة + المواءمة ===== */
 const VMED=()=>{const A=ACH();A.media=Array.isArray(A.media)?A.media:[];return A.media};
 const VIDS=new Map();
+const vCap=m=>{const c=(m.cap||'').trim(),fn=(m.name||'').replace(/\.[^.]+$/,'');return!c||c===fn.replace(/[_-]+/g,' ')||c===fn?'':c};
 function vAxes(){let G=[];try{G=recGroups()}catch(e){G=[]}const cnt=s=>Array.isArray(st[s.id])?st[s.id].length:(s.form?1:0);
  const A=G.map((g,i)=>({n:i+1,t:g.t,S:g.S.map(s=>[s.t,cnt(s)]),tot:g.S.reduce((a,s)=>a+cnt(s),0)}));
  const W=(DOMS||[]).map(d=>[d.t,(st.works||[]).filter(w=>(TPL.find(t=>t.id===w.tpl)||{}).d===d.id).length]).filter(x=>x[1]);
@@ -3176,7 +3178,7 @@ function vMediaLoad(m){return new Promise(async ok=>{const r=await blobOf(m.id);
 async function vMediaAdd(files){const L=VMED();let ok=0,bad=[];toast('جارٍ إضافة الملفات…');
  for(const f of[...files]){const kind=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|avi|mkv|3gp|mpe?g|wmv)$/i.test(f.name)?'vid':/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif|bmp|tiff?|avif)$/i.test(f.name)?'img':'';if(!kind){bad.push(f.name);continue}
   const id='vm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{await idb.set('att:'+id,{name:f.name,type:f.type||'',blob:f})}catch(e){bad.push(f.name);continue}
-  const m={id,name:f.name,type:f.type||'',kind,cap:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),d:kind==='vid'?0:4,fit:'cover',on:true};const el=await vMediaLoad(m);
+  const m={id,name:f.name,type:f.type||'',kind,cap:'',d:kind==='vid'?0:4,fit:'cover',on:true};const el=await vMediaLoad(m);
   if(!el){bad.push(f.name+' (صيغة لا يقرؤها هذا المتصفح)');idb.del('att:'+id).catch(()=>{});continue}
   m.w=el.naturalWidth||el.videoWidth||0;m.h=el.naturalHeight||el.videoHeight||0;if(kind==='vid'){m.vd=isFinite(el.duration)?+el.duration.toFixed(1):8;m.d=Math.min(15,Math.max(3,m.vd))}L.push(m);ok++}
  save();if(VS().autofit!==false&&ok)vAutoFit(true);render();toast(`✓ أُضيف ${ok} ملف${bad.length?' · تعذّر: '+bad.join('، '):''}`)}
@@ -3190,17 +3192,17 @@ function vMediaCard(){const L=VMED(),v=VS();const man=v.autofit===false;
  <small class="muted">أي صيغة يقرؤها جهازك (JPG، PNG، HEIC، WebP، GIF، MP4، MOV…). تظهر في الفيديو بعد عرض محاور السجل، ومقاطع الفيديو تُعرض متحركة بدون صوتها لتبقى الموسيقى.</small>
  <div class="row" style="gap:6px;margin:8px 0;align-items:center"><span style="font-size:13.5px">ضبط الإعدادات:</span><button class="btn sm ${!man?'pri':''}" data-x="vfitmode" data-v="auto">⚙️ تلقائي</button><button class="btn sm ${man?'pri':''}" data-x="vfitmode" data-v="manual">✋ يدوي</button>${L.length?'<button class="btn sm" data-x="vautofit">مواءمة الآن</button>':''}</div>
  <small class="muted">${man?'يدوي: اضبط لكل ملف المدة وطريقة العرض والتعليق، والشكل والجودة من «الشكل والجودة».':'تلقائي: يختار البرنامج شكل الفيديو (عمودي/أفقي/مربع) حسب أغلب ملفاتك، والجودة حسب دقتها، وملء الشاشة، ومدة كل مقطع (الصور 4 ث، الفيديو حتى 15 ث).'}</small>
- ${L.length?`<div class="list" style="margin-top:8px">${L.map((m,i)=>`<div class="item" style="flex-wrap:wrap;gap:6px;align-items:center"><input type="checkbox" data-vmon="${m.id}" ${m.on?'checked':''} title="تضمين"><span style="font-size:20px">${m.kind==='vid'?'🎞️':'🖼️'}</span><span class="t" style="flex:1 1 150px"><input class="btn sm" data-vmf="${m.id}" data-f="cap" value="${esc(m.cap||'')}" placeholder="تعليق الشريحة" style="width:100%"><small class="muted">${esc(m.name)}${m.w?` · ${m.w}×${m.h}`:''}${m.vd?` · ${m.vd} ث`:''}</small></span>
+ ${L.length?`<div class="list" style="margin-top:8px">${L.map((m,i)=>`<div class="item" style="flex-wrap:wrap;gap:6px;align-items:center"><input type="checkbox" data-vmon="${m.id}" ${m.on?'checked':''} title="تضمين"><span style="font-size:20px">${m.kind==='vid'?'🎞️':'🖼️'}</span><span class="t" style="flex:1 1 150px"><input class="btn sm" data-vmf="${m.id}" data-f="cap" value="${esc(vCap(m))}" placeholder="تعليق اختياري يظهر أسفل الشريحة" style="width:100%"><small class="muted">${esc(m.name)}${m.w?` · ${m.w}×${m.h}`:''}${m.vd?` · ${m.vd} ث`:''}</small></span>
   ${man?`<label style="font-size:12px">المدة<input class="btn sm" data-vmf="${m.id}" data-f="d" value="${m.d}" inputmode="decimal" style="width:52px"></label><select class="btn sm" data-vmf="${m.id}" data-f="fit"><option value="cover" ${m.fit==='cover'?'selected':''}>ملء</option><option value="contain" ${m.fit==='contain'?'selected':''}>احتواء</option></select>`:`<small class="muted">${m.d} ث · ${m.fit==='cover'?'ملء':'احتواء'}</small>`}
   <button class="btn sm" data-x="vmdel" data-k="${m.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`:''}</div>`}
 function vMediaDraw(R,x,s,lt){const{W,H,th}=R,u=Math.min(W,H)/100;const m=s.m;let im=VIDS.get(m.id);const isV=m.kind==='vid'&&im;
  if(isV){const ve=im;if(R.live||VP.playing){if(ve.paused||ve._slide!==s.st){ve._slide=s.st;try{ve.currentTime=Math.min(lt,(ve.duration||99)-.05)}catch(e){}ve.play().catch(()=>{})}}else if(Math.abs((ve.currentTime||0)-lt)>.3){try{ve.currentTime=Math.min(Math.max(0,lt),(ve.duration||99)-.05)}catch(e){}}if(ve.readyState<2)im=s.im}else im=s.im;
- if(!im){tx(R,x,m.cap||'نشاط',W/2,H/2,u*5,{sh:1});return}
+ if(!im){tx(R,x,vCap(m)||'نشاط',W/2,H/2,u*5,{sh:1});return}
  const e=eo((lt+.45)/.8);x.save();x.globalAlpha*=e;
  if(m.fit==='contain'){x.save();x.filter='blur(18px) brightness(.55)';try{cover(x,im,-u*4,-u*4,W+u*8,H+u*8,1.1,0,0)}catch(e){}x.restore();const iw=im.naturalWidth||im.videoWidth||im.width,ih=im.naturalHeight||im.videoHeight||im.height;const k=Math.min(W*.94/iw,H*.8/ih);const dw=iw*k,dh=ih*k;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=u*4;x.drawImage(im,(W-dw)/2,(H-dh)/2-u*3,dw,dh);x.shadowBlur=0}
  else{const kb=hasFx('kb')&&!isV?1.04+.1*(lt/s.d):1;cover(x,im,0,0,W,H,kb,isV?0:Math.sin(lt*.3)*.5,0)}
  const gg=x.createLinearGradient(0,H*.6,0,H);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=gg;x.fillRect(0,H*.6,W,H*.4);x.restore();
- const lab='نشاط '+(st.meta.subject||'المادة');x.font=`700 ${Math.round(u*2.8*R.fs)}px ${R.ff}`;const tw=x.measureText(lab).width+u*5;const e2=eo((lt-.3+.45)/.8);x.save();x.globalAlpha*=e2;rr(x,W/2-tw/2,H*.8-u*6,tw,u*5,u*2.5);x.fillStyle=th[3];x.fill();tx(R,x,lab,W/2,H*.8-u*3.5,u*2.8,{c:th[1]});if(m.cap)tx(R,x,m.cap,W/2,H*.87,u*4.2,{mw:W*.86,ln:2,sh:1,c:'#fff'});x.restore()}
+ const lab='نشاط '+(st.meta.subject||'المادة');x.font=`700 ${Math.round(u*2.8*R.fs)}px ${R.ff}`;const tw=x.measureText(lab).width+u*5;const e2=eo((lt-.3+.45)/.8);x.save();x.globalAlpha*=e2;rr(x,W/2-tw/2,H*.8-u*6,tw,u*5,u*2.5);x.fillStyle=th[3];x.fill();tx(R,x,lab,W/2,H*.8-u*3.5,u*2.8,{c:th[1]});const capT=vCap(m);if(capT)tx(R,x,capT,W/2,H*.87,u*4.2,{mw:W*.86,ln:2,sh:1,c:'#fff'});x.restore()}
 function vAxesDraw(R,x,s,lt){const{W,H,th}=R,u=Math.min(W,H)/100,wide=W>H*1.1;const E=(d)=>eo((lt-d+.45)/.8);
  const fade=(d,f)=>{const e=E(d);x.save();x.globalAlpha*=e;x.translate(0,(1-e)*u*5);f();x.restore()};
  if(s.type==='axes'){const A=s.A;fade(0,()=>tx(R,x,s.t||'محاور سجل المعلم الأول',W/2,H*(wide?.13:.12),u*6.4,{c:th[3],sh:1}));
@@ -3325,7 +3327,13 @@ async function vBuild(){const id=Symbol();vBusy=id;const R=await vPrepare();if(v
 async function vAud(){if(VA&&VA._for===VR)return VA;const b=await vAudio(VR);b._for=VR;VA=b;return b}
 function vDraw(t){const c=$('#vcan');if(!c||!VR)return;const k=c.width/VR.W;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const dt=!VP.playing&&t<.6?Math.min(2.6,VR.total/2):t;vFrame(VR,x,Math.max(0,Math.min(VR.total-.01,dt)));const sk=$('#vseek');if(sk)sk.value=String(Math.round(t/VR.total*1000));const tl=$('#vtime');if(tl)tl.textContent=fmtT(t)+' / '+fmtT(VR.total)}
 const fmtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function vCanvasSize(){const c=$('#vcan');if(!c||!VR)return;const box=c.parentElement.getBoundingClientRect();const maxH=Math.min(innerHeight*.62,640),maxW=Math.max(200,box.width);let w=maxW,h=w*VR.H/VR.W;if(h>maxH){h=maxH;w=h*VR.W/VR.H}const dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}
+function vCanvasSize(){const c=$('#vcan');if(!c||!VR)return;const box=c.parentElement.getBoundingClientRect(),full=!!document.querySelector('.vprev.vfull');const maxH=full?innerHeight-90:Math.min(innerHeight*.62,640),maxW=full?innerWidth-16:Math.max(200,box.width);let w=maxW,h=w*VR.H/VR.W;if(h>maxH){h=maxH;w=h*VR.W/VR.H}const dpr=Math.min(2,devicePixelRatio||1);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}
+function vFullToggle(on){const p=document.querySelector('.vprev');if(!p)return;on=on==null?!p.classList.contains('vfull'):on;p.classList.toggle('vfull',on);document.body.classList.toggle('vfull-on',on);const b=$('#vfullb');if(b){b.textContent=on?'🗗':'⛶';b.title=on?'تصغير':'تكبير كامل الشاشة';b.setAttribute('aria-label',b.title)}
+ try{if(on&&p.requestFullscreen&&!document.fullscreenElement)p.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(()=>{vCanvasSize();vDraw(VP.playing&&VP.ac?VP.ac.currentTime-VP.t0:VP.off)},60)}
+document.addEventListener('fullscreenchange',()=>{const p=document.querySelector('.vprev.vfull');if(p&&!document.fullscreenElement)vFullToggle(false)});
+addEventListener('resize',()=>{if(document.querySelector('.vprev.vfull')){vCanvasSize();vDraw(VP.off)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.vprev.vfull'))vFullToggle(false)});
 function vidStop(){VIDS.forEach(v=>{try{v.pause()}catch(e){}});if(VP.src){try{VP.src.stop()}catch(e){}VP.src=null}VP.playing=false;cancelAnimationFrame(VP.raf);const b=$('#vplay');if(b)b.textContent='▶ تشغيل'}
 async function vPlay(){
  if(VP.playing){VP.off=VP.ac.currentTime-VP.t0;vidStop();return}
@@ -3392,7 +3400,7 @@ function vAch(){
  ${F.length?`<div class="card">${F.map(o=>`<div class="item achi" style="align-items:flex-start"><span class="srcb" style="background:${SRCS[o.src][1]}">${esc(SRCS[o.src][0])}</span><span class="t"><b>${esc(o.title)}</b><small>${esc([o.kind!==SRCS[o.src][0]?o.kind:'',o.date].filter(Boolean).join(' · '))}${(o.att||[]).length?` · ${o.att.length} ملف`:''}</small>${o.sub?`<small class="clamp">${esc(o.sub)}</small>`:''}<span class="row" style="gap:6px;margin-top:6px">${o.url?`<a class="btn sm" href="${esc(safeLink(o.url))}" target="_blank" rel="noopener">فتح المنشور</a>`:''}${o.href?`<a class="btn sm" href="${o.href}">في السجل</a>`:''}${o.sid?`<button class="btn sm" data-x="socedit" data-k="${esc(o.sid)}">تعديل</button><button class="btn sm" data-x="socdel" data-k="${esc(o.sid)}">حذف</button>`:''}</span></span><label class="vin"><input type="checkbox" data-ain="${esc(o.key)}" ${o.on?'checked':''}>في الفيديو</label></div>`).join('')}</div>`:`<div class="card empty">${achF?'لا يوجد في هذا المصدر بعد.':'لا منجزات بعد. وثّق إنجازاً في السجل أو أضف منشوراً.'}</div>`}
  ${vMediaCard()}
  <div class="sec-h" id="vstudio"><div><h2>🎬 فيديو الإبداع والتميّز</h2><small class="muted" id="vinfo"></small></div></div>
- <div class="vgrid"><div class="card vprev"><div class="vstage"><canvas id="vcan" width="360" height="640" aria-label="معاينة الفيديو"></canvas></div><div class="vctl"><button class="btn pri sm" id="vplay" data-x="vplay">▶ تشغيل</button><input type="range" id="vseek" min="0" max="1000" value="0" aria-label="موضع التشغيل"><small id="vtime" class="muted" dir="ltr">0:00</small></div></div>
+ <div class="vgrid"><div class="card vprev"><div class="vstage"><canvas id="vcan" width="360" height="640" aria-label="معاينة الفيديو"></canvas></div><div class="vctl"><button class="btn pri sm" id="vplay" data-x="vplay">▶ تشغيل</button><input type="range" id="vseek" min="0" max="1000" value="0" aria-label="موضع التشغيل"><small id="vtime" class="muted" dir="ltr">0:00</small><button class="btn sm vib" data-x="vfull" id="vfullb" title="تكبير/تصغير" aria-label="تكبير كامل الشاشة">⛶</button><button class="btn sm vib" data-x="vexp" title="تنزيل الفيديو" aria-label="تنزيل الفيديو">⬇️</button></div></div>
  <div class="card vset">
  <details open><summary>الشكل والجودة</summary><div class="fbar"><label>الشكل${sel('ar',ARS)}</label><label>الجودة${sel('q',{720:'HD 720p',1080:'Full HD 1080p'})}</label><label>عرض الصور${sel('layout',{card:'بطاقة بإطار',full:'ملء الشاشة'})}</label><label>الصيغة${sel('fmt',{mp4:'MP4',webm:'WebM'})}</label></div></details>
  <details open><summary>المدة والانتقالات</summary><div class="fbar"><label>المدة الكلية <output id="vdo">${+v.dur?v.dur+' ث':'تلقائية'}</output><input type="range" data-vs="dur" min="0" max="180" step="5" value="${+v.dur||0}"></label><label>الانتقال${sel('tr',TRS)}</label></div><small class="muted">0 = تلقائية حسب عدد الشرائح. ويمكن ضبط مدة كل شريحة من «تعديل».</small></details>
@@ -3491,7 +3499,8 @@ document.addEventListener('click',async e=>{
  else if(a==='vxadd'){const A=ACH();const id='c'+Date.now().toString(36);A.extra.push({id,t:'شريحة جديدة',s:'',date:''});save();vRe(true);setTimeout(()=>vEditSlide('x:'+id),250)}
  else if(a==='vxdel')ask('حذف هذه الشريحة؟',()=>{const A=ACH(),i=A.extra.findIndex(z=>z.id===k);if(i>-1){if(A.extra[i].img)idb.del('att:'+A.extra[i].img).catch(()=>{});A.extra.splice(i,1)}delete A.sl['x:'+k];save();vRe(true)});
  else if(a==='vreset'){const A=ACH();delete A.vs.order;save();vRe(true)}
- else if(a==='vexp')vExport();
+ else if(a==='vexp'){vFullToggle(false);vExport()}
+ else if(a==='vfull')vFullToggle();
  else if(a==='vout')vOut(b.dataset.v);
  else if(a==='vrec')vMicRec(b);
  else if(a==='vaudel'||a==='vvodel'){const A=ACH(),key=a==='vaudel'?'au':'vo';if(A.vs[key])idb.del('att:'+A.vs[key].id).catch(()=>{});delete A.vs[key];if(key==='au'&&A.vs.music==='file')A.vs.music='inspire';save();render()}
@@ -3612,8 +3621,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-16';
+const APP_VER='2026.12.22-17';
 const CHANGES=[
+ ['2026.12.22-17','مشغّل الفيديو',['لا يظهر اسم ملف الصورة أو الفيديو داخل الفيديو؛ يظهر التعليق فقط إن كتبته','زر تكبير الفيديو لكامل الشاشة وتصغيره','زر تنزيل الفيديو بجانب التشغيل']],
  ['2026.12.22-16','فيديو الإبداع والتميّز',['يبدأ الفيديو بعرض محاور السجل كلها (شريحة شاملة ثم شريحة لكل محور بأقسامه وأعداده، ومعها أعمال المجالات)','إضافة صور وفيديوهات نشاط المادة بأي صيغة يقرؤها الجهاز، وتُعرض المقاطع متحركة داخل الفيديو','مواءمة إعدادات الفيديو تلقائياً (الشكل والجودة والعرض ومدد المقاطع) أو يدوياً لكل ملف']],
  ['2026.12.22-15','الاجتماعات: تم التنفيذ للكل',['تحديد الكل أو اجتماعات محددة ثم «تم التنفيذ» لحالة تنفيذ التوصيات دفعة واحدة، مع إمكانية الإلغاء']],
  ['2026.12.22-14','السجل الكامل شامل',['السجل الكامل يضم كل الأقسام (ومنها المخفية ذات البيانات) وكل المحاور وأعمال كل المجالات','ملاحق: التعاميم الداخلية، خطة أدوات التقويم، المناوبة، منصة نور وتحليل الإنجاز، التحليل الإحصائي، تحليل النتائج، الخطة الأسبوعية، ومحاضر الاجتماعات بالنموذج الجديد','معرض الصور والشواهد من مرفقات السجل مضمّناً في العرض وPDF وHTML']],
