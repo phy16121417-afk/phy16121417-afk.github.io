@@ -3445,6 +3445,7 @@ const crSame=(a,b)=>{const x=NORM(a||''),y=NORM(b||'');if(x===y)return true;cons
 const crAllT=()=>{const S=new Set((st.teachers||[]).map(t=>t.name).filter(Boolean));CRT().subjs.forEach(s=>s.tch.forEach(t=>S.add(t)));return[...S]};
 function crSeed(){const C=CRT();let ch=false;if(!C.def){CRDEF.forEach(n=>{if(!C.subjs.some(s=>crSame(s.name,n))){C.subjs.push({id:crId('cs'),name:n,tch:[]});ch=true}});C.def=1;ch=true}
  crSubjSrc().forEach(n=>{if(!C.subjs.some(s=>crSame(s.name,n))){C.subjs.push({id:crId('cs'),name:n,tch:[]});ch=true}});
+ for(let i=0;i<C.subjs.length;i++)for(let j=C.subjs.length-1;j>i;j--){const A=C.subjs[i],B=C.subjs[j];if(!crSame(A.name,B.name))continue;const w=x=>C.recs.filter(r=>r.sid===x.id).length*100+x.tch.length*10+(CRDEF.includes(x.name)?1:0);const[K,D]=w(A)>=w(B)?[A,B]:[B,A];D.tch.forEach(t=>{if(!K.tch.some(y=>sameP(y,t)))K.tch.push(t)});C.recs.forEach(r=>{if(r.sid===D.id)r.sid=K.id});C.portal.forEach(p=>{if(p.sid===D.id)p.sid=K.id});if(CROPEN===D.id)CROPEN=K.id;C.subjs[i]=K;C.subjs.splice(j,1);ch=true}
  const ord=n=>{const i=CRDEF.findIndex(d=>crSame(d,n));return i<0?9:i};C.subjs.sort((a,b)=>ord(a.name)-ord(b.name));if(ch)save();return C}
 function crSubForm(id){const C=CRT(),s=id?crSubj(id):null,T=crAllT();const sel=s?s.tch:[];
  open(`<div class="h"><h3>${s?'معلمو مادة '+esc(s.name):'إضافة مادة'}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><form class="form" id="crSubF" data-k="${id||''}">
@@ -4118,8 +4119,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.23-5';
+const APP_VER='2026.12.23-6';
 const CHANGES=[
+ ['2026.12.23-6','السجل المصاحب',['دمج ملف «العلوم والبيئة» المكرر في ملف واحد تلقائياً دون فقد المعلمين أو السجلات المرفوعة']],
  ['2026.12.23-5','السجل المصاحب: المواد والمعلمون',['ملفات جاهزة لمواد: الفيزياء، الأحياء، الكيمياء، العلوم والبيئة','إضافة مادة جديدة مع اختيار معلميها في خطوة واحدة','اختيار المعلمين لكل ملف من قائمة بخانات تحديد (مع تحديد الكل) أو إضافتهم بالاسم']],
  ['2026.12.23-4','مؤشر تنفيذ الدروس العملية',['قراءة «بطاقة احتساب قياس مؤشر إعداد وتنفيذ الدروس العملية» مباشرة وحساب نتيجة كل صف ومادة والمؤشر العام دون الاعتماد على الذكاء الاصطناعي','تبويب «مؤشر التنفيذ» بالجدول والرسوم حسب المادة والصف وأولويات المتابعة','إعادة تنسيق التقرير الختامي: ترقيم تلقائي للأقسام، وإخفاء الأقسام الفارغة، وبطاقات مؤشرات ورسوم وجداول واضحة']],
  ['2026.12.23-3','التقرير الختامي للمختبرات',['تبويب «التقرير الختامي» في إدارة مختبرات العلوم: تقرير نهاية الشهر أو نهاية الفصل','إرفاق تقارير الفترة (البوابة أو فني المختبر) وقراءتها بالذكاء الاصطناعي مع بيانات السجل','إصدار تقرير ختامي فيه الملخص والمؤشرات والرسوم وأداء المعلمين ونقاط القوة والتحديات والتوصيات وخطة الإجراءات، مع الطباعة وPDF والتعديل']],
