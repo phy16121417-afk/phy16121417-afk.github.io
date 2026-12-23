@@ -276,6 +276,8 @@ legend{font-size:14px;color:var(--mut);padding:0 6px}
 .pub input{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
 </style>
 <style>
+.secbar{position:fixed;inset-inline:0;bottom:0;z-index:12;background:light-dark(#f3f7f8,#0f1d22);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));font-size:12px;line-height:1.6;color:var(--mut);cursor:pointer;text-align:start}.secbar b{color:var(--ink,inherit)}.secbar .s1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.secbar .s2{display:none;margin-top:4px}.secbar.op .s1{white-space:normal}.secbar.op .s2{display:block}body.sec-on main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body.sec-on #toast{bottom:calc(60px + env(safe-area-inset-bottom))}body.sec-on .ib{bottom:calc(52px + env(safe-area-inset-bottom))}@media print{.secbar{display:none!important}}
+.secg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.secg>div{border:1px solid var(--line);border-radius:12px;padding:10px}.secg small{display:block;color:var(--mut);font-size:12px}.secg b{font-size:14.5px}
 .ib{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:12px;max-width:560px;margin-inline:auto;background:light-dark(#fff,#13303a);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:14px 14px 14px 10px;box-shadow:0 10px 34px #0b2a3340;transform:translateY(calc(100% + 40px));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .ib.on{transform:none}
 .ib[hidden]{display:none}
@@ -291,7 +293,7 @@ legend{font-size:14px;color:var(--mut);padding:0 6px}
 body.ib-on #toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 @media(max-width:380px){.ib{gap:10px}.ib img{width:52px;height:52px}.ib .t b{font-size:16px}.ib .go{min-width:80px}}
 </style>
-<div class="ib" id="ib" hidden role="dialog" aria-label="تثبيت التطبيق"><img src="icons/icon-192.png" alt=""><div class="t"><b>سجل المعلم الأول</b><span>ثبّت التطبيق على هاتفك وافتحه بضغطة</span></div><button class="go" data-act="install"><b>تثبيت</b><small>Install</small></button><button class="cl" data-act="instx" aria-label="إغلاق">×</button></div>
+<div class="secbar" id="secbar" hidden role="note" data-act="secbar"></div><div class="ib" id="ib" hidden role="dialog" aria-label="تثبيت التطبيق"><img src="icons/icon-192.png" alt=""><div class="t"><b>سجل المعلم الأول</b><span>ثبّت التطبيق على هاتفك وافتحه بضغطة</span></div><button class="go" data-act="install"><b>تثبيت</b><small>Install</small></button><button class="cl" data-act="instx" aria-label="إغلاق">×</button></div>
 <style>
 .drop.over{border-color:var(--acc);background:var(--soft);color:var(--ink)}
 .vdrop{margin:0 0 12px!important;display:grid!important;gap:4px;padding:18px!important}
@@ -587,7 +589,7 @@ let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]
 let pend=new Set((LS.get('sjl-pend')||'').split(',').filter(Boolean));
 function persistLocal(){const raw=JSON.stringify(st);LS.set(KEY,raw);LS.set('sjl-pend',[...pend].join(','));if(STORE==='idb')idb.set('record',raw).catch(()=>{})}
 function save(){
- demo=false;try{autoTeachers()}catch(e){}const now=Date.now();
+ try{secBar()}catch(e){}demo=false;try{autoTeachers()}catch(e){}const now=Date.now();
  SKEYS().forEach(k=>{const j=JSON.stringify(st[k]);if(j!==snapK[k]){snapK[k]=j;st._u[k]=now;if(ref)pend.add(k)}});
  st._ts=now;persistLocal();
  clearTimeout(saveT);saveT=setTimeout(push,700);syncUI();
@@ -910,9 +912,19 @@ function vReport(){
  <div class="card">${AC().map(c=>{const ok=c[2]();return`<a class="check ${ok?'ok':''}" href="#s-${c[1]}"><span class="m">${ok?'✓':''}</span><span style="flex:1">${esc(c[0])}${c[3]?`<small class="muted" style="display:block;font-size:12.5px">${esc(c[3]())}</small>`:''}</span><small class="muted">${ok?'مكتمل':'أكمل ←'}</small></a>`}).join('')}</div>`;
 }
 
+function secCenter(){const A=AUD();let aiOn=false;try{aiOn=!!(JSON.parse(localStorage.getItem('sjl-ai')||'{}').key)}catch(e){}const cl=(()=>{try{return JSON.parse(localStorage.getItem('sjl-cloud')||'{}')}catch(e){return{}}})();
+ const tile=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;const tg=(k,l)=>`<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><span>${l}</span><input type="checkbox" data-sec="${k}" ${secOn(k)?'checked':''}></label>`;
+ return`<div class="sec-h"><h2>🛡️ مركز أمن المعلومات</h2></div><div class="card pad" style="margin-bottom:14px"><small class="muted">${esc(secSch())}${secLead()?' · المعلم الأول: '+esc(secLead()):''}</small>
+ <div class="card pad" style="margin-top:10px;box-shadow:none;border:1px solid var(--line)"><b>🏫 ملكية البيانات</b><p style="margin:6px 0 0;font-size:14px">جميع السجلات والملفات مصنفة للاستخدام المؤسسي الداخلي في ${esc(secSch())}، وتخضع لصلاحيات المدرسة${secLead()?'، ومسؤولها المعلم الأول '+esc(secLead()):''}.</p></div>
+ <div class="secg">${tile('مكان حفظ البيانات','على هذا الجهاز فقط')}${tile('النسخ الاحتياطية','تُنشأ يدوياً منك')}${tile('مفاتيح الذكاء الاصطناعي',aiOn?'محلية ولا تدخل النسخ':'غير مضافة')}${tile('حماية الجهاز','عبر رمز قفل جهازك')}${tile('التخزين السحابي للوسائط',cl.on?'مرتبط بـ '+(cl.prov==='gdrive'?'Google Drive':'OneDrive'):'غير مرتبط')}${tile('سجل الطباعة والتصدير',A.length+' عملية')}</div>
+ <b>⚙️ إعدادات الخصوصية</b>${tg('Bar','إظهار إشعار السرية أسفل الواجهة')}${tg('Wm','علامة مائية وتذييل السرية في المطبوعات وملفات PDF')}
+ <div class="card pad" style="margin-top:10px;box-shadow:none;border:1px solid var(--line)"><b>🔐 إشعار السرية المؤسسية</b><p style="margin:6px 0 0;font-size:14px">${esc(secText())}</p></div>
+ <details style="margin-top:10px"><summary><b>📋 سجل الطباعة والتصدير</b> <small class="muted">(آخر ${Math.min(A.length,30)} من ${A.length})</small></summary>${A.length?`<div class="scroll"><table class="grid" style="font-size:12.5px;margin-top:6px"><thead><tr><th>الوقت</th><th>العملية</th><th>الملف / المستند</th></tr></thead><tbody>${A.slice(0,30).map(x=>`<tr><td dir="ltr">${esc(x.at)}</td><td>${esc(x.k)}</td><td style="text-align:right">${esc(x.n)}</td></tr>`).join('')}</tbody></table></div><button class="btn sm" data-act="audclr" style="margin-top:6px">مسح السجل</button>`:'<p class="muted">لا توجد عمليات بعد.</p>'}</details>
+ <small class="muted" style="display:block;margin-top:8px">النصوص تتحدّث تلقائياً عند تغيير اسم المدرسة أو اسم المعلم الأول. السجل محفوظ على هذا الجهاز ولا يدخل النسخ الاحتياطية.</small></div>`}
 function vSettings(){
  const m=st.meta;const F=[['ministry','الوزارة'],['dir','المديرية / المحافظة (لرأس الاستمارة)'],['school','اسم المدرسة'],['field','المجال / القسم'],['subject','المادة'],['year','العام الدراسي'],['passMark','حد النجاح (٪)','number'],['maxMark','الدرجة العظمى عند الاستيراد','number']];
  const seg=(k,opts)=>`<div class="seg2" role="group">${opts.map(([v,l])=>`<button type="button" data-act="pf" data-k="${k}" data-v="${v}" class="${PF[k]===v?'on':''}" aria-pressed="${PF[k]===v}">${l}</button>`).join('')}</div>`;
+ const secC=secCenter();
  const appear=`<div class="sec-h"><h2>المظهر</h2><button class="btn sm" data-act="pfreset">الافتراضي</button></div>
  <div class="card setg">
  <div><b>قوالب جاهزة</b><div class="pgrid">${PRESETS.map(([n,mo,co,sk,fo],k)=>{const t=THEMES[co]||THEMES.def,lux=sk==='luxe',dk=mo==='dark',hb=lux?'#0e1830':sk==='minimal'?'#fff':sk==='creative'?`linear-gradient(120deg,${t[2]},${t[1]},${t[3]})`:t[2],bg=sk==='glass'?`linear-gradient(160deg,${t[2]},${t[1]})`:dk?'#0b1a20':'#eef3f5',cd=dk?'#16303a':'#fff',ac=lux?'#d4af37':t[3];const on=PF.skin===sk&&PF.color===co&&PF.mode===mo;return`<button type="button" class="pcard ${on?'on':''}" data-act="preset" data-k="${k}"><span class="pv" style="background:${bg}"><i style="background:${hb};${sk==='minimal'?'border-bottom:1px solid #ddd':''}"></i><span><em style="background:${cd};border-radius:${sk==='formal'?2:8}px;${sk==='creative'?`border-top:3px solid ${ac}`:''}"></em><em style="background:${sk==='vivid'?'#fde68a':cd};border-radius:${sk==='formal'?2:8}px"></em></span><u style="background:${ac}"></u></span><b>${esc(n)}</b></button>`}).join('')}</div></div>
@@ -949,7 +961,7 @@ function vSettings(){
  <div><label class="ck"><input type="checkbox" data-meta="printWorks" ${m.printWorks!==false?'checked':''}> تضمين «أعمال المعلم الأول حسب المجالات» في السجل المطبوع وPDF</label></div>
  <p class="muted" style="margin:0;font-size:13px">المساعد الذكي وقراءة المرفقات بالذكاء الاصطناعي يعملان داخل Claude تلقائياً، وفي التطبيق المثبّت بعد إضافة مفتاح Gemini أو Claude من «الإعدادات ← الذكاء الاصطناعي وقراءة الملفات».</p>
  </div>`;
- return appear+updBox()+aiBox()+recset+plat+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
+ return appear+updBox()+aiBox()+recset+plat+secC+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
  <form class="card form" id="metaForm">${F.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(m[k])}"></label>`).join('')}</form>
  ${vInstallSec()}<div class="sec-h"><h2>إدارة البيانات</h2></div>
  <div class="card" style="padding:16px;display:grid;gap:14px">
@@ -1180,6 +1192,7 @@ function vDoc(){
 }
 const fname=ext=>(TITLE().replace(/[^\p{L}\p{N} ._-]/gu,'').trim()+(st.meta.year?' '+st.meta.year.replace(/[^\d-]/g,'-'):''))+'.'+ext;
 async function dl(name,data){
+ audit('تصدير',name);
  const d=DL||await cap('downloads');
  if(!d){
   const mime={mp4:'video/mp4',webm:'video/webm',png:'image/png',zip:'application/zip',csv:'text/csv',pdf:'application/pdf',html:'text/html',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',json:'application/json'}[name.split('.').pop()]||'application/octet-stream';
@@ -1196,7 +1209,7 @@ async function doPdf(body,name){
  toast('جارٍ إنشاء ملف PDF…');
  try{
   if(!window.html2pdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
-  const el=document.createElement('article');el.className='paper';el.dir='rtl';const land=st.meta.pOrient==='landscape';el.style.cssText=`width:${land?1080:760}px;box-shadow:none;border-radius:0;--ps:${+st.meta.pSize||11}px`;el.innerHTML=typeof body==='string'?body:docBody();try{await fillImgs(el)}catch(e){}
+  const el=document.createElement('article');el.className='paper';el.dir='rtl';const land=st.meta.pOrient==='landscape';el.style.cssText=`width:${land?1080:760}px;box-shadow:none;border-radius:0;--ps:${+st.meta.pSize||11}px`;el.innerHTML=typeof body==='string'?body:docBody();try{await fillImgs(el)}catch(e){}if(secOn('Wm')){el.style.position='relative';el.style.left='-99999px';document.body.appendChild(el);const h=el.scrollHeight;el.remove();el.style.left='';const wm=document.createElement('div');wm.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';for(let y=420;y<h;y+=1000){const sp=document.createElement('span');sp.textContent=secWmText();sp.style.cssText=`position:absolute;top:${y}px;left:50%;transform:translateX(-50%) rotate(-30deg);font-size:44px;font-weight:700;color:rgba(14,110,120,.08);white-space:nowrap`;wm.appendChild(sp)}el.appendChild(wm)}
   const blob=await html2pdf().set({margin:[8,8,10,8],image:{type:'jpeg',quality:.95},html2canvas:{scale:2,letterRendering:false},jsPDF:{unit:'mm',format:'a4',orientation:land?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','h3']}}).from(el).outputPdf('blob');
   await dl(name||fname('pdf'),blob);
  }catch(e){toast('تعذّر إنشاء ملف PDF هنا؛ فُتحت نافذة الطباعة لحفظه PDF');printMain(await fillImgsHTML(typeof body==='string'?body:docBody()),st.meta.pOrient==='landscape')}
@@ -2127,7 +2140,15 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);toast('ت�
 /* ----- PDF for a domain / template ----- */
 function tplPrint(t){const L=worksOf(t.id);if(!L.length)return'';return`<h4>${esc(t.t)}</h4>`+tbl([...wcols(t),['__f','المرفقات والروابط']],[...L].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(w=>({...w,__f:[(w.att||[]).map(a=>a.name).join('، '),safeLink(w.link)].filter(Boolean).join(' · ')})))}
 function printHead(title){const m=st.meta;const logo=/^data:image\/(png|jpeg|webp);base64,/.test(m.logo||'')?`<img src="${m.logo}" alt="">`:'';return`<div class="hd lg">${logo}<span>سلطنة عُمان · ${esc(m.ministry)}${m.school?' · '+esc(m.school):''}${m.field?' · '+esc(m.field):''}${m.year?' · العام الدراسي '+esc(m.year):''}</span></div><h1>${esc(title)}</h1>`}
-const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
+const secSch=()=>(st.meta.school||'').trim()||'المدرسة',secLead=()=>(st.lead.name||'').trim();
+const secOn=k=>(st.meta['sec'+k]||'on')!=='off';
+const secText=()=>`جميع البيانات والسجلات والمستندات في هذا النظام مخصصة للاستخدام الرسمي في ${secSch()}${secLead()?`، تحت مسؤولية المعلم الأول ${secLead()}`:''}، ويُحظر نسخها أو مشاركتها أو الإفصاح عنها خارج نطاق الصلاحيات المعتمدة. تُحفظ البيانات على هذا الجهاز، وتُوثَّق عمليات الطباعة والتصدير في سجل محلي.`;
+function secBar(){const b=document.getElementById('secbar');if(!b)return;const on=secOn('Bar');b.hidden=!on;document.body.classList.toggle('sec-on',on);if(!on)return;b.innerHTML=`<span class="s1">🔒 <b>بيانات مؤسسية محمية</b> · ${esc(secSch())}${secLead()?' · المعلم الأول: '+esc(secLead()):''}</span><span class="s2">${esc(secText())}</span>`}
+const AUD=()=>{try{return JSON.parse(localStorage.getItem('sjl-audit')||'[]')}catch(e){return[]}};
+function audit(kind,name){try{const L=AUD();L.unshift({at:new Date().toISOString().slice(0,16).replace('T',' '),k:kind,n:String(name||'').slice(0,90)});localStorage.setItem('sjl-audit',JSON.stringify(L.slice(0,300)))}catch(e){}}
+const secWmText=()=>'للاستخدام الرسمي · '+secSch();
+const secFoot=()=>secOn('Wm')?`<p style="margin-top:10px;font-size:10.5px;color:#667;border-top:1px solid #ccd;padding-top:4px">🔒 وثيقة للاستخدام الرسمي في ${esc(secSch())}${secLead()?' · المعلم الأول: '+esc(secLead()):''} · يُحظر تداولها خارج نطاق الصلاحيات المعتمدة.</p>`:'';
+const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`+secFoot();
 function worksPrintAll(){let h='';DOMS.forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 function worksPrint(){let h='';DOMV().forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 
@@ -3599,7 +3620,7 @@ function crClick(a,b){const k=b.dataset.k,C=CRT();const R=()=>C.recs.find(r=>r.i
  else if(a==='credrop'){const P=CRIMP.parts[CRIMP.i];close();if(!P.att.dup)idb.del('att:'+P.att.id).catch(()=>{});CRIMP.i++;setTimeout(crRev,150)}
  else if(a==='crrevskip'){const P=CRIMP.parts[CRIMP.i];close();CRIMP.i++;setTimeout(crRev,150)}
  else return false;return true}
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.crup&&t.files.length){const f=[...t.files];t.value='';crUpload(t.dataset.crup,t.dataset.t,f)}else if(t.dataset.crpor&&t.files.length){const f=[...t.files];t.value='';crPortal(t.dataset.crpor,f)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.sec){st.meta['sec'+t.dataset.sec]=t.checked?'on':'off';save();render();return}if(t.dataset.crup&&t.files.length){const f=[...t.files];t.value='';crUpload(t.dataset.crup,t.dataset.t,f)}else if(t.dataset.crpor&&t.files.length){const f=[...t.files];t.value='';crPortal(t.dataset.crpor,f)}});
 
 /* ===== حفظ وسائط نشاط المادة في Google Drive أو OneDrive ===== */
 const CLD=()=>{try{return JSON.parse(LS.get('sjl-cloud')||'{}')}catch(e){return{}}};
@@ -4119,8 +4140,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.23-6';
+const APP_VER='2026.12.23-7';
 const CHANGES=[
+ ['2026.12.23-7','الخصوصية وأمن المعلومات',['إشعار «بيانات مؤسسية محمية» ثابت أسفل الواجهة يحمل اسم المدرسة والمعلم الأول ويتحدّث تلقائياً عند تغييرهما','مركز أمن المعلومات في الإعدادات: ملكية البيانات، وحالة الحماية الفعلية، وإعدادات الخصوصية، وإشعار السرية','علامة مائية وتذييل سرية في المطبوعات وملفات PDF (قابلة للإيقاف)','سجل محلي لعمليات الطباعة والتصدير']],
  ['2026.12.23-6','السجل المصاحب',['دمج ملف «العلوم والبيئة» المكرر في ملف واحد تلقائياً دون فقد المعلمين أو السجلات المرفوعة']],
  ['2026.12.23-5','السجل المصاحب: المواد والمعلمون',['ملفات جاهزة لمواد: الفيزياء، الأحياء، الكيمياء، العلوم والبيئة','إضافة مادة جديدة مع اختيار معلميها في خطوة واحدة','اختيار المعلمين لكل ملف من قائمة بخانات تحديد (مع تحديد الكل) أو إضافتهم بالاسم']],
  ['2026.12.23-4','مؤشر تنفيذ الدروس العملية',['قراءة «بطاقة احتساب قياس مؤشر إعداد وتنفيذ الدروس العملية» مباشرة وحساب نتيجة كل صف ومادة والمؤشر العام دون الاعتماد على الذكاء الاصطناعي','تبويب «مؤشر التنفيذ» بالجدول والرسوم حسب المادة والصف وأولويات المتابعة','إعادة تنسيق التقرير الختامي: ترقيم تلقائي للأقسام، وإخفاء الأقسام الفارغة، وبطاقات مؤشرات ورسوم وجداول واضحة']],
@@ -5508,7 +5530,7 @@ const genBtns=id=>ADMT[id]&&!ADMT[id].sec?`<button class="btn pri" data-act="adm
 /* ---------- الطباعة وحفظ PDF الموثوق (من نافذة التطبيق نفسها؛ يعمل على iPhone والتطبيق المثبّت) ---------- */
 function printMain(body,land){
  let r=$('#printRoot');if(r)r.remove();r=document.createElement('div');r.id='printRoot';
- r.innerHTML=`<style>@page{size:A4 ${land?'landscape':'portrait'};margin:10mm}</style><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px;box-shadow:none;max-width:none;margin:0;padding:0">${body}</article>`;
+ r.innerHTML=`<style>@page{size:A4 ${land?'landscape':'portrait'};margin:10mm}</style><article class="paper" dir="rtl" style="--ps:${+st.meta.pSize||11}px;box-shadow:none;max-width:none;margin:0;padding:0">${body}</article>${secOn('Wm')?`<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9"><span style="transform:rotate(-30deg);font-size:46px;font-weight:700;color:rgba(14,110,120,.08);white-space:nowrap">${esc(secWmText())}</span></div>`:''}`;audit('طباعة',(body.match(/<h[12][^>]*>([^<]{3,80})/)||[])[1]||'مستند');
  document.body.appendChild(r);document.documentElement.classList.add('printing');
  const done=()=>{document.documentElement.classList.remove('printing');const x=$('#printRoot');if(x)x.remove();window.removeEventListener('afterprint',done)};
  window.addEventListener('afterprint',done);
@@ -7373,7 +7395,7 @@ function ask(msg,fn){
 
 /* ---------- router & events ---------- */
 function render(){
- const v=(location.hash||'#home').slice(1);
+ const v=(location.hash||'#home').slice(1);try{secBar()}catch(e){}
  const m=st.meta;$('#schoolLine').textContent=[m.school,m.year&&('العام الدراسي '+m.year)].filter(Boolean).join(' · ')||'جاهزية الزيارة الإشرافية';$('header.top h1').textContent=TITLE();
  navSync(v);
  const app=$('#app');
@@ -7411,6 +7433,8 @@ document.addEventListener('click',e=>{
  else if(a.startsWith('du')&&duClick(a,b)){}
  else if(a.startsWith('cr')&&crClick(a,b)){}
  else if(a.startsWith('lb')&&lbClick(a,b)){}
+ else if(a==='secbar'){b.classList.toggle('op')}
+ else if(a==='audclr')ask('مسح سجل الطباعة والتصدير؟',()=>{localStorage.removeItem('sjl-audit');render()});
  else if(/^m(gen|print|wa|done)/.test(a)&&mClick(a,b)){}
  else if(a.startsWith('res')&&resClick(a,b)){}
  else if(a.startsWith('qr')&&qrClick(a,b)){}
