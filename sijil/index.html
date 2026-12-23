@@ -543,7 +543,7 @@ function migVisit(v){
  }
  return v;
 }
-function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.circs=Array.isArray(o.circs)?o.circs:[];b.aplan=o.aplan&&typeof o.aplan==='object'?o.aplan:{plans:[]};b.duty=o.duty&&typeof o.duty==='object'?o.duty:{};b.circCfg=o.circCfg&&typeof o.circCfg==='object'?o.circCfg:{};b.stat=o.stat&&typeof o.stat==='object'?o.stat:{sheets:[],cfg:{},f:{}};b.wk=o.wk&&typeof o.wk==='object'?o.wk:{weeks:{}};b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{},use:Array.isArray(o.nr.use)?o.nr.use:[],files:Array.isArray(o.nr.files)?o.nr.files:[]}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);if(Array.isArray(b.plan))b.plan=b.plan.map(migPlan);return b}
+function fix(o){const b=blank();o=o&&typeof o==='object'?o:{};b.meta={...b.meta,...(o.meta||{})};b.lead={...(o.lead||{})};b._u={...(o._u||{})};b._ts=+o._ts||0;b.works=Array.isArray(o.works)?o.works:[];b.library=Array.isArray(o.library)?o.library:[];b.fxtpl=Array.isArray(o.fxtpl)?o.fxtpl:[];b.comm=o.comm&&typeof o.comm==='object'?{items:Array.isArray(o.comm.items)?o.comm.items:[],cfg:o.comm.cfg&&typeof o.comm.cfg==='object'?o.comm.cfg:{},ctpl:Array.isArray(o.comm.ctpl)?o.comm.ctpl:[],audit:Array.isArray(o.comm.audit)?o.comm.audit:[],seq:o.comm.seq&&typeof o.comm.seq==='object'?o.comm.seq:{}}:b.comm;b.arch=Array.isArray(o.arch)?o.arch:[];b.circs=Array.isArray(o.circs)?o.circs:[];b.aplan=o.aplan&&typeof o.aplan==='object'?o.aplan:{plans:[]};b.duty=o.duty&&typeof o.duty==='object'?o.duty:{};b.crec=o.crec&&typeof o.crec==='object'?o.crec:{};b.circCfg=o.circCfg&&typeof o.circCfg==='object'?o.circCfg:{};b.stat=o.stat&&typeof o.stat==='object'?o.stat:{sheets:[],cfg:{},f:{}};b.wk=o.wk&&typeof o.wk==='object'?o.wk:{weeks:{}};b.archLog=Array.isArray(o.archLog)?o.archLog:[];b.nr=o.nr&&typeof o.nr==='object'?{preps:Array.isArray(o.nr.preps)?o.nr.preps:[],fb:Array.isArray(o.nr.fb)?o.nr.fb:[],tasks:Array.isArray(o.nr.tasks)?o.nr.tasks:[],cfg:o.nr.cfg&&typeof o.nr.cfg==='object'?o.nr.cfg:{},tpl:o.nr.tpl&&typeof o.nr.tpl==='object'?o.nr.tpl:{},use:Array.isArray(o.nr.use)?o.nr.use:[],files:Array.isArray(o.nr.files)?o.nr.files:[]}:b.nr;b.ach=o.ach&&typeof o.ach==='object'?{social:Array.isArray(o.ach.social)?o.ach.social:[],vs:o.ach.vs&&typeof o.ach.vs==='object'?o.ach.vs:{},sl:o.ach.sl&&typeof o.ach.sl==='object'?o.ach.sl:{},extra:Array.isArray(o.ach.extra)?o.ach.extra:[]}:b.ach;SEC.forEach(s=>{if(s.cols&&Array.isArray(o[s.id]))b[s.id]=o[s.id]});if(Array.isArray(b.visits))b.visits=b.visits.map(migVisit);if(Array.isArray(b.plan))b.plan=b.plan.map(migPlan);return b}
 
 function demoData(){
  const o=blank();
@@ -581,7 +581,7 @@ let st,demo=false,ref=null,dbReady=false,saveT=null,syncState='local',pushing=fa
 try{const raw=LS.get(KEY);if(raw)st=fix(JSON.parse(raw))}catch(e){}
 if(!st&&window.__SEED){try{st=fix(window.__SEED);LS.set(KEY,JSON.stringify(st))}catch(e){}}
 if(!st){st=blank()}
-const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach','nr','comm','arch','archLog','wk','stat','circs','aplan','duty','circCfg'];
+const SKEYS=()=>['meta','lead',...SEC.filter(s=>s.cols).map(s=>s.id),'works','library','fxtpl','ach','nr','comm','arch','archLog','wk','stat','circs','aplan','duty','circCfg','crec'];
 const SNAME=k=>k==='meta'?'بيانات المدرسة':(SM[k]?SM[k].t:k);
 let snapK={};const snapAll=()=>{SKEYS().forEach(k=>snapK[k]=JSON.stringify(st[k]))};snapAll();
 let pend=new Set((LS.get('sjl-pend')||'').split(',').filter(Boolean));
@@ -3164,6 +3164,152 @@ for(const s of TL.S){if(s.type==='media'){if(s.m.kind==='vid'){if(!VIDS.get(s.m.
  return{...TL,W,H,v,th,photo,logo,ff,P,stats:achStats(),fs:(+v.fs||100)/100};
 }
 
+/* ===================== السجل المصاحب (سجل التقويم المستمر) ===================== */
+const CRT=()=>{const c=st.crec=st.crec&&typeof st.crec==='object'?st.crec:{};c.subjs=Array.isArray(c.subjs)?c.subjs:[];c.recs=Array.isArray(c.recs)?c.recs:[];c.portal=Array.isArray(c.portal)?c.portal:[];return c};
+const crId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let CROPEN='',CRTAB='',CRIMP=null;
+function crSubjSrc(){const S=new Set();const add=x=>{x=stSubjC(String(x||'').trim())||String(x||'').trim();if(x&&x!=='المادة')S.add(x)};add(st.meta.subject);(st.classes||[]).forEach(r=>add(r.subject));(st.results||[]).forEach(r=>add(r.subject));try{STT().sheets.forEach(s=>add(s.subj))}catch(e){}return[...S]}
+function crSeed(){const C=CRT();let ch=false;crSubjSrc().forEach(n=>{if(!C.subjs.some(s=>NORM(s.name)===NORM(n))){const main=NORM(n)===NORM(stSubjC(st.meta.subject||'')||st.meta.subject||'');C.subjs.push({id:crId('cs'),name:n,tch:main?(st.teachers||[]).map(t=>t.name).filter(Boolean):[]});ch=true}});if(ch)save();return C}
+const crSubj=id=>CRT().subjs.find(s=>s.id===id);
+const crRecs=(sid,t)=>CRT().recs.filter(r=>r.sid===sid&&(t==null||sameP(r.t,t)));
+const crTot=(r,x)=>{if(r.totK&&SX.num(x.v[r.totK]))return x.v[r.totK];const on=r.cols.filter(c=>c.on!==false&&!c.tot);const v=on.map(c=>x.v[c.k]);if(!on.length||v.every(z=>!SX.num(z)))return null;return Math.round(v.reduce((a,z)=>a+(SX.num(z)?z:0),0)*100)/100};
+const crMax=r=>r.cols.filter(c=>c.on!==false&&!c.tot).reduce((a,c)=>a+(+c.max||0),0);
+const crMiss=(r,x)=>r.cols.filter(c=>c.on!==false&&!c.tot).some(c=>x.v[c.k]==null||x.v[c.k]==='');
+const crCls=r=>[r.grade,r.sec].filter(Boolean).join(' · ')||'بدون صف';
+function crStats(sid){const R=crRecs(sid),S=crSubj(sid)||{tch:[]};const up=S.tch.filter(t=>crRecs(sid,t).length).length;let n=0,miss=0,mm=0;R.forEach(r=>r.rows.forEach(x=>{n++;if(crMiss(r,x)||crTot(r,x)==null)miss++;if(r.totK&&SX.num(x.v[r.totK])){const s=r.cols.filter(c=>c.on!==false&&!c.tot).reduce((a,c)=>a+(SX.num(x.v[c.k])?x.v[c.k]:0),0);if(Math.abs(s-x.v[r.totK])>.01)mm++}}));return{up,tn:S.tch.length,n,miss,mm,files:R.length}}
+
+function vCrec(){
+ const C=crSeed(),per=curPer();
+ const card=s=>{const S=crStats(s.id),op=CROPEN===s.id;const pct=S.tn?Math.round(S.up/S.tn*100):0;
+  return`<section class="card" style="margin-bottom:12px"><div class="item" style="cursor:pointer;align-items:center" data-act="cropen" data-k="${s.id}"><span style="font-size:24px">📒</span><span class="t"><b>${esc(s.name)}</b><small>${S.tn} معلم · مرفوع ${S.up} من ${S.tn}${S.n?` · ${S.n} طالب`:''}${S.miss?` · <span style="color:var(--bad)">⚠️ ${S.miss} بلا درجة</span>`:''}</small><div class="bar" style="margin-top:6px;height:6px"><i style="width:${pct}%"></i></div></span><span class="muted">${op?'▲':'▼'}</span></div>
+  ${op?crBody(s,S):''}</section>`};
+ return`<div class="sec-h"><div><h2>📒 السجل المصاحب</h2><small class="muted">سجلات التقويم المستمر لكل مادة ومعلم · ${esc(per.y||'')} · الفصل ${esc(per.t||'')}</small></div><div class="row"><button class="btn sm pri" data-act="craddsub">+ مادة أخرى</button></div></div>
+ <div class="card pad" style="margin-bottom:12px"><small class="muted">المواد مأخوذة من بيانات المعلم الأول والتشكيلات الصفية وتحليل النتائج والتحليل الإحصائي. معلمو مادتك تُضاف أسماؤهم من «بيانات المعلمين»، ولمادة أخرى أضف معلميها بالاسم. ارفع سجل كل معلم بأي صيغة (Excel أو PDF أو Word أو صورة)، فيُحفظ الملف الأصلي، وتُستخرج الدرجات لتراجعها قبل الحفظ.</small></div>
+ ${C.subjs.length?C.subjs.map(card).join(''):'<div class="card pad muted">لا توجد مواد بعد. اضغط «+ مادة أخرى».</div>'}`;
+}
+function crBody(s,S){
+ const tab=CRTAB||'t';const tb=(k,l)=>`<button data-act="crtab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`;
+ return`<div style="padding:0 12px 12px"><div class="seg2" style="margin:6px 0 10px">${tb('t','المعلمون والسجلات')}${tb('u','كشف تفريغ الدرجات')}${tb('m','كشف المطابقة')}</div>
+ ${tab==='t'?crTeachers(s):tab==='u'?crUnload(s):crMatch(s)}
+ <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="crzip" data-k="${s.id}">⬇️ كل سجلات المادة (ZIP)</button><button class="btn sm" data-act="crstat" data-k="${s.id}">📈 إرسال إلى التحليل الإحصائي</button><button class="btn sm" data-act="crrensub" data-k="${s.id}">✎ اسم المادة</button><button class="btn sm" data-act="crdelsub" data-k="${s.id}" style="color:var(--bad)">حذف المادة</button></div></div>`}
+function crTeachers(s){
+ const T=s.tch;const opts=(st.teachers||[]).map(t=>t.name).filter(n=>n&&!T.some(x=>sameP(x,n)));
+ return`${T.length?T.map(t=>{const R=crRecs(s.id,t);const up=R.length>0;return`<div class="card" style="margin:0 0 8px;padding:10px;box-shadow:none;border:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">${esc(t)}</b><span class="chip" style="background:${up?'#e3f6ea':'#fdecec'};color:${up?'#1a7f4b':'#b3261e'};padding:2px 10px;border-radius:99px;font-size:12.5px">${up?'مرفوع ✓':'لم يُرفع'}</span><label class="btn sm pri">⬆️ رفع السجل<input type="file" hidden multiple data-crup="${s.id}" data-t="${esc(t)}" accept=".xlsx,.xls,.xlsm,.ods,.csv,.pdf,.docx,image/*,.heic"></label><button class="btn sm" data-act="crdelt" data-k="${s.id}" data-t="${esc(t)}" aria-label="إزالة المعلم">✕</button></div>
+  ${R.map(r=>{const mi=r.rows.filter(x=>crMiss(r,x)||crTot(r,x)==null).length;return`<div class="item" style="padding:8px 0;flex-wrap:wrap;gap:6px"><span class="t" style="flex:1 1 160px"><b>${esc(crCls(r))}</b><small>${r.rows.length} طالب · ${r.cols.filter(c=>c.on!==false&&!c.tot).length} عمود · العظمى ${crMax(r)||'—'}${r.att?' · '+esc(r.att.name):''}${r.src==='ai'?' · قراءة بالذكاء الاصطناعي':''}${mi?` · <span style="color:var(--bad)">⚠️ ${mi} بلا درجة</span>`:''}${!r.rows.length?' · <span style="color:var(--bad)">لم تُستخرج درجات</span>':''}</small></span>
+   <button class="btn sm" data-act="crview" data-k="${r.id}" title="عرض">👁</button><button class="btn sm" data-act="crprint" data-k="${r.id}" title="طباعة / PDF">🖨️</button><button class="btn sm" data-act="crxls" data-k="${r.id}" title="Excel">📊</button>${r.att?`<button class="btn sm" data-act="crorig" data-k="${r.id}" title="الملف الأصلي">⬇️</button>`:''}<button class="btn sm" data-act="crdelr" data-k="${r.id}" title="حذف">✕</button></div>`}).join('')}</div>`}).join(''):'<p class="muted">لا يوجد معلمون لهذه المادة بعد.</p>'}
+ <div class="row" style="gap:6px;margin-top:6px"><input list="crTl" id="crTn" placeholder="اسم معلم آخر" style="flex:1;min-width:150px"><datalist id="crTl">${opts.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn sm" data-act="craddt" data-k="${s.id}">+ إضافة معلم</button>${opts.length?`<button class="btn sm" data-act="craddall" data-k="${s.id}">+ كل المعلمين (${opts.length})</button>`:''}</div>`}
+
+/* ---------- القراءة والمراجعة ---------- */
+async function crUpload(sid,t,files){
+ const parts=[];for(const f of files){const id=crId('cr');try{await idb.set('att:'+id,{name:f.name,type:f.type||'',blob:f})}catch(e){toast('تعذّر حفظ الملف على الجهاز');continue}
+  const att={id,name:f.name,type:f.type||'',size:f.size};toast('جارٍ قراءة '+f.name+'…');let r={};try{r=await readAny(f)}catch(e){}
+  const names=((r.text||'').match(/^# .+$/gm)||[]).map(x=>x.slice(2));let got=[];
+  (r.tables||[]).forEach((tb,i)=>{const P=stParse(tb,'');if(P&&P.rows.length&&P.cols.length)got.push({...P,sheet:names[i]||''})});
+  if(!got.length&&r.text&&!r.images){for(const tb of textTables(r.text)){const P=stParse(tb,r.text);if(P&&P.rows.length&&P.cols.length)got.push(P)}}
+  if(!got.length&&(r.images&&r.images.length||r.text)){const P=await crAI(r,f.name);if(P)got.push(...P)}
+  const fn=f.name.replace(/\.[^.]+$/,'');
+  if(!got.length)parts.push({att,empty:true,err:r.err||''});
+  got.forEach((P,k)=>{const T=AR((P.sheet||'')+' '+fn);const sm=T.match(/\b(\d{1,2})\s*[\/\-]\s*(\d{1,2})\b/);let grade=stGradeC(P.grade)||'';let sec=P.sec||'';if(sm&&!sec)sec=sm[1]+'/'+sm[2];if(!grade&&sec){const g=+sec.split('/')[0];if(g>=1&&g<=12)grade=GRADES[g-1]||''}if(sec&&!sec.includes('/')&&grade){const gi=GRADES.indexOf(grade);if(gi>-1)sec=(gi+1)+'/'+sec}
+   const tc=P.cols.find(c=>c.tot);parts.push({att:k?{...att,dup:1}:att,grade,sec,cols:P.cols.map(c=>({...c})),rows:P.rows,totK:tc?tc.k:'',dups:P.dups||[],src:P.ai?'ai':'file'})})}
+ if(!parts.length)return;CRIMP={sid,t,parts,i:0};crRev()}
+async function crAI(r,name){if(!SAMPLE){toast('لقراءة الصور وملفات PDF الممسوحة أضف مفتاح الذكاء الاصطناعي من الإعدادات؛ حُفظ الملف الأصلي');return null}
+ try{toast('جارٍ قراءة '+name+' بالذكاء الاصطناعي…');let lim=null;try{lim=await SAMPLE.limits()}catch(e){}const im=r.images&&lim&&lim.images?r.images.slice(0,lim.images.maxCount||4):(r.images||[]).slice(0,4);
+  const o=await SAMPLE.json('هذا «سجل مصاحب» (سجل درجات التقويم المستمر) لمعلم في مدرسة عُمانية. انسخ ما فيه حرفياً دون تخمين ولا حساب. أعد JSON فقط بهذا الشكل: {"sheets":[{"grade":"الصف كما هو مكتوب","sec":"الشعبة مثل 11/2","subject":"المادة","header":["م","اسم الطالب","عنوان كل عمود تقويم كما هو","المجموع إن وُجد"],"max":["","","الدرجة العظمى لكل عمود إن كانت مكتوبة وإلا فارغ"],"rows":[["1","اسم الطالب كاملاً","الدرجة","..."]]}]}. اترك الخلية غير المقروءة أو الفارغة فارغة، واكتب «غ» للغائب كما في الملف. صفحة لكل شعبة إن تعددت.'+(r.text?'\n\nنص الملف:\n'+r.text.slice(0,14000):''),{images:im});
+  const L=(o&&o.sheets)||[];const out=[];L.forEach(s=>{if(!s.header||!s.rows)return;const mx=Array.isArray(s.max)&&s.max.some(x=>String(x).trim())?[s.max.map((x,i)=>i===0?'الدرجة العظمى':x)]:[];const P=stParse([s.header,...mx,...s.rows],'');if(P&&P.rows.length){P.grade=P.grade||s.grade||'';P.sec=P.sec||s.sec||'';P.ai=1;out.push(P)}});return out.length?out:null}catch(e){toast(aiErrMsg(e));return null}}
+function crRev(){
+ const I=CRIMP,P=I.parts[I.i];if(!P){CRIMP=null;render();return}
+ if(P.empty){open(`<div class="h"><h3>لم تُستخرج درجات</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><p style="padding:0 16px">لم أتمكن من استخراج درجات من «${esc(P.att.name)}»${P.err?' ('+esc(P.err)+')':''}. يمكنك حفظ الملف الأصلي للمعلم ليظهر «مرفوع»، وتنزيله وطباعته لاحقاً.</p><div class="f"><button class="btn pri" data-act="crekeep">حفظ الملف الأصلي</button><button class="btn" data-act="credrop">تجاهل الملف</button></div>`);return}
+ const miss=P.rows.filter(x=>P.cols.some(c=>c.on&&!c.tot&&x.v[c.k]==null)).length;
+ open(`<div class="h"><h3>مراجعة السجل ${I.parts.length>1?`(${I.i+1} من ${I.parts.length})`:''}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div>
+ <form class="form" id="crRevF"><small class="muted full">${esc(I.t)} · ${esc((crSubj(I.sid)||{}).name||'')} · ${esc(P.att.name)}${P.sheet?' · ورقة '+esc(P.sheet):''}${P.src==='ai'?' · <b>قُرئ بالذكاء الاصطناعي: راجع الأسماء والدرجات</b>':''}</small>
+ <label>الصف<select name="grade"><option value="">—</option>${GRADES.map(g=>`<option ${g===P.grade?'selected':''}>${g}</option>`).join('')}</select></label><label>الشعبة<input name="sec" value="${esc(P.sec)}" placeholder="مثل 11/2"></label>
+ <div class="full"><b style="font-size:14px">الأعمدة</b><div class="scroll"><table class="grid" style="font-size:13px"><thead><tr><th>تضمين</th><th>العمود</th><th>الدرجة العظمى</th></tr></thead><tbody>${P.cols.map((c,i)=>`<tr><td><input type="checkbox" name="on${i}" ${c.on||c.tot?'checked':''}></td><td><input name="l${i}" value="${esc(c.l)}" style="min-width:110px">${c.tot?' <small class="muted">(المجموع)</small>':''}</td><td><input name="m${i}" value="${c.max||''}" inputmode="decimal" style="width:70px;${c.guess&&!c.tot?'background:#fff3e0':''}"></td></tr>`).join('')}</tbody></table></div>
+ <small class="muted">الخانات البرتقالية درجتها العظمى تقديرية: صحّحها. عمود «المجموع» يُستخدم كما هو في الملف، وإن لم يوجد يُحسب من الأعمدة.</small></div>
+ <div class="full"><b style="font-size:14px">${P.rows.length} طالب</b>${miss?` · <span style="color:var(--bad)">⚠️ ${miss} طالب بلا درجة في عمود أو أكثر</span>`:''}${P.dups.length?` · مكرر حُذف: ${P.dups.length}`:''}
+ <details><summary class="muted" style="font-size:13px">عرض أول 10 طلاب</summary><div class="scroll"><table class="grid" style="font-size:12.5px"><thead><tr><th>الاسم</th>${P.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${P.rows.slice(0,10).map(x=>`<tr><td>${esc(x.n)}</td>${P.cols.map(c=>`<td>${x.v[c.k]??'<span style="color:var(--bad)">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></div>
+ <small class="muted full">لا تُضاف أي درجة غير موجودة في الملف.</small></form>
+ <div class="f"><button class="btn pri" data-act="crrevok">حفظ</button>${I.parts.length>1?'<button class="btn" data-act="crrevskip">تخطٍّ</button>':''}<button class="btn" data-act="close">إلغاء</button></div>`)}
+function crRevOk(){const I=CRIMP,P=I.parts[I.i],f=$('#crRevF');if(!f)return;
+ const cols=P.cols.map((c,i)=>({k:c.k,l:f.elements['l'+i].value.trim()||c.l,max:+AR(f.elements['m'+i].value)||0,on:f.elements['on'+i].checked,tot:!!c.tot})).filter(c=>c.on);
+ if(cols.filter(c=>!c.tot).some(c=>!c.max)){toast('أدخل الدرجة العظمى لكل عمود مُضمَّن');return}
+ const tc=cols.find(c=>c.tot);crSaveRec({grade:f.elements.grade.value,sec:AR(f.elements.sec.value.trim()),cols,rows:P.rows.map(x=>({n:x.n,sid:x.sid,v:Object.fromEntries(cols.map(c=>[c.k,x.v[c.k]??null]))})),totK:tc?tc.k:'',att:P.att.dup?{...P.att,dup:undefined}:P.att,src:P.src});close();I.i++;setTimeout(crRev,150)}
+function crSaveRec(o){const C=CRT(),I=CRIMP,per=curPer();const ex=o.grade||o.sec?C.recs.find(r=>r.sid===I.sid&&sameP(r.t,I.t)&&r.grade===o.grade&&r.sec===o.sec&&r.term===per.t&&r.year===per.y):null;
+ const rec={id:ex?ex.id:crId('rc'),sid:I.sid,t:I.t,...o,term:per.t,year:per.y,at:todayS()};if(ex){if(ex.att&&o.att&&ex.att.id!==o.att.id&&!C.recs.some(r=>r!==ex&&r.att&&r.att.id===ex.att.id))idb.del('att:'+ex.att.id).catch(()=>{});C.recs[C.recs.indexOf(ex)]=rec}else C.recs.push(rec);save();toast(ex?'✓ حُدّث سجل '+crCls(rec)+' (دون تكرار)':'✓ حُفظ السجل')}
+
+/* ---------- العرض والطباعة والتصدير ---------- */
+function crTable(r,print){const on=r.cols.filter(c=>!c.tot);const tot=crMax(r);
+ return`<table class="grid"${print?'':' style="font-size:12.5px"'}><thead><tr><th>م</th><th>اسم الطالب</th>${on.map(c=>`<th>${esc(c.l)}<br><small>(${c.max||'—'})</small></th>`).join('')}<th>المجموع<br><small>(${tot||'—'})</small></th></tr></thead><tbody>${r.rows.map((x,i)=>{const t=crTot(r,x),m=crMiss(r,x)||t==null;return`<tr${m?' style="background:#fdecec"':''}><td>${i+1}</td><td style="text-align:right">${esc(x.n)}</td>${on.map(c=>`<td>${x.v[c.k]??''}</td>`).join('')}<td><b>${t??''}</b></td></tr>`}).join('')}</tbody></table>`}
+const crTitle=r=>'السجل المصاحب: '+((crSubj(r.sid)||{}).name||'')+' · '+crCls(r)+' · '+r.t;
+const crFile=(r,ext)=>('السجل المصاحب '+((crSubj(r.sid)||{}).name||'')+' '+(r.sec||r.grade||'')+' '+r.t).replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.'+ext;
+function crView(r){open(`<div class="h"><h3>${esc(crCls(r))} · ${esc(r.t)}</h3><button class="x" data-act="close" aria-label="إغلاق">×</button></div><div style="padding:0 14px 10px"><small class="muted">${esc((crSubj(r.sid)||{}).name||'')} · ${esc(r.year||'')} · الفصل ${esc(r.term||'')}${r.att?' · '+esc(r.att.name):''}</small><div class="scroll" style="margin-top:8px">${r.rows.length?crTable(r):'<p class="muted">لا توجد درجات مستخرجة؛ الملف الأصلي محفوظ.</p>'}</div></div><div class="f"><button class="btn pri" data-act="crprint" data-k="${r.id}">🖨️ طباعة / PDF</button><button class="btn" data-act="crxls" data-k="${r.id}">📊 Excel</button>${r.att?`<button class="btn" data-act="crorig" data-k="${r.id}">⬇️ الأصلي</button>`:''}</div>`)}
+function crPrintHTML(r){return printHead(crTitle(r))+`<p style="margin:4px 0 8px">${esc([r.year&&'العام الدراسي '+r.year,r.term&&'الفصل '+r.term,'المعلم/ة: '+r.t].filter(Boolean).join(' · '))}</p>`+crTable(r,true)+printSig()}
+function crXlsRows(r){const C=(v,s)=>({v:v??'',s});const on=r.cols.filter(c=>!c.tot);const n=on.length+3;const rows=[[C(crTitle(r),3)],[C([r.year,r.term&&'الفصل '+r.term].filter(Boolean).join(' · '),4)],[C('م',2),C('اسم الطالب',2),...on.map(c=>C(c.l+' ('+(c.max||'')+')',2)),C('المجموع ('+(crMax(r)||'')+')',2)]];
+ r.rows.forEach((x,i)=>rows.push([C(i+1,5),C(x.n,1),...on.map(c=>C(SX.num(x.v[c.k])?x.v[c.k]:(x.v[c.k]??''),5)),C(crTot(r,x)??'',5)]));return{name:(r.sec||r.grade||'السجل').slice(0,28),rows,merges:[[0,0,0,n-1],[1,0,1,n-1]],widths:[5,30,...on.map(()=>11),11]}}
+async function crOrig(r){const o=await blobOf(r.att.id);if(!o){toast('الملف الأصلي غير موجود على هذا الجهاز');return}await dl(r.att.name,o.blob)}
+async function crZip(s){const R=crRecs(s.id);if(!R.length){toast('لا توجد سجلات مرفوعة لهذه المادة');return}toast('جارٍ تجهيز الملف…');await needZip();const z=new JSZip();const seen=new Set();
+ for(const r of R){const dir=r.t.replace(/[\\/:*?"<>|]/g,' ').trim()||'معلم';if(r.att&&!seen.has(r.att.id)){seen.add(r.att.id);const o=await blobOf(r.att.id);if(o)z.file(dir+'/'+r.att.name,o.blob)}if(r.rows.length)z.file(dir+'/'+crFile(r,'csv'),'\ufeff'+[['م','اسم الطالب',...r.cols.filter(c=>!c.tot).map(c=>c.l),'المجموع'],...r.rows.map((x,i)=>[i+1,x.n,...r.cols.filter(c=>!c.tot).map(c=>x.v[c.k]??''),crTot(r,x)??''])].map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'))}
+ await dl(('السجل المصاحب - '+s.name).replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()+'.zip',await z.generateAsync({type:'blob'}))}
+
+/* ---------- كشف التفريغ ---------- */
+function crUnloadData(s){const R=crRecs(s.id).filter(r=>r.rows.length);const G={};R.forEach(r=>{const k=crCls(r);(G[k]=G[k]||{k,grade:r.grade,sec:r.sec,R:[]}).R.push(r)});return Object.values(G).sort((a,b)=>(GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade))||String(a.sec).localeCompare(String(b.sec),'ar',{numeric:true}))}
+function crUnload(s,print){const G=crUnloadData(s);if(!G.length)return'<p class="muted">ارفع سجلات المعلمين أولاً لتظهر هنا درجات كل شعبة.</p>';
+ const body=G.map(g=>{const labs=[];g.R.forEach(r=>r.cols.filter(c=>!c.tot).forEach(c=>{if(!labs.some(l=>NORM(l.l)===NORM(c.l)))labs.push({l:c.l,max:c.max})}));let i=0;const miss=[];
+  const rows=g.R.flatMap(r=>r.rows.map(x=>{const t=crTot(r,x),m=crMiss(r,x)||t==null;if(m)miss.push(x.n);i++;return`<tr${m?' style="background:#fdecec"':''}><td>${i}</td><td style="text-align:right">${esc(x.n)}</td><td>${esc(r.t)}</td>${labs.map(l=>{const c=r.cols.find(c=>!c.tot&&NORM(c.l)===NORM(l.l));return`<td>${c?(x.v[c.k]??''):''}</td>`}).join('')}<td><b>${t??''}</b></td><td>${m?'<span style="color:#b3261e">لا توجد درجة</span>':''}</td></tr>`}));
+  return`<h4 style="margin:12px 0 6px">${esc(g.k)} <small class="muted">(${i} طالب${miss.length?` · ⚠️ ${miss.length} بلا درجة`:''})</small></h4><div class="scroll"><table class="grid"${print?'':' style="font-size:12.5px"'}><thead><tr><th>م</th><th>اسم الطالب</th><th>المعلم</th>${labs.map(l=>`<th>${esc(l.l)}<br><small>(${l.max||'—'})</small></th>`).join('')}<th>المجموع</th><th>ملاحظات</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`}).join('');
+ if(print)return body;return`<div class="row" style="gap:6px;margin-bottom:6px"><button class="btn sm pri" data-act="cruprint" data-k="${s.id}">🖨️ طباعة / PDF</button><button class="btn sm" data-act="cruxls" data-k="${s.id}">📊 Excel</button></div>`+body}
+async function crUnloadXls(s){const G=crUnloadData(s);if(!G.length){toast('لا توجد درجات');return}const C=(v,st_)=>({v:v??'',s:st_});
+ const sheets=G.map(g=>{const labs=[];g.R.forEach(r=>r.cols.filter(c=>!c.tot).forEach(c=>{if(!labs.some(l=>NORM(l.l)===NORM(c.l)))labs.push({l:c.l,max:c.max})}));const n=labs.length+5;const rows=[[C('كشف تفريغ درجات التقويم المستمر: '+s.name+' · '+g.k,3)],[C('م',2),C('اسم الطالب',2),C('المعلم',2),...labs.map(l=>C(l.l+' ('+(l.max||'')+')',2)),C('المجموع',2),C('ملاحظات',2)]];let i=0;
+  g.R.forEach(r=>r.rows.forEach(x=>{const t=crTot(r,x),m=crMiss(r,x)||t==null;rows.push([C(++i,5),C(x.n,1),C(r.t,1),...labs.map(l=>{const c=r.cols.find(c=>!c.tot&&NORM(c.l)===NORM(l.l));const v=c?x.v[c.k]:'';return C(SX.num(v)?v:(v??''),5)}),C(t??'',5),C(m?'لا توجد درجة':'',1)])}));return{name:(g.sec||g.grade||'شعبة').slice(0,28),rows,merges:[[0,0,0,n-1]],widths:[5,30,20,...labs.map(()=>11),10,16]}});
+ await xlsxStyled(sheets,('كشف تفريغ التقويم المستمر - '+s.name).replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()+'.xlsx')}
+
+/* ---------- كشف المطابقة ---------- */
+function crMatchData(s){const P=CRT().portal.filter(p=>p.sid===s.id);const out=[];
+ crRecs(s.id).filter(r=>r.rows.length).forEach(r=>r.rows.forEach(x=>{const t=crTot(r,x);const pp=P.filter(p=>!p.sec||!r.sec||p.sec===r.sec);let pv=null,found=false;for(const p of pp){const y=p.rows.find(y=>(x.sid&&y.sid&&String(y.sid)===String(x.sid))||NORM(y.n)===NORM(x.n));if(y){pv=y.tot;found=true;break}}
+  const st_=t==null?'لا توجد درجة في السجل':!P.length?'':!found?'غير موجود في البوابة':pv==null?'لا توجد درجة في البوابة':Math.abs(t-pv)<.01?'مطابق':'غير مطابق';out.push({cls:crCls(r),t:r.t,n:x.n,rec:t,por:pv,diff:t!=null&&pv!=null?Math.round((t-pv)*100)/100:null,st:st_})}));return{rows:out,P}}
+function crMatch(s,print){const{rows,P}=crMatchData(s);if(!rows.length)return'<p class="muted">ارفع سجلات المعلمين أولاً.</p>';
+ const ok=rows.filter(r=>r.st==='مطابق').length,bad=rows.filter(r=>r.st&&r.st!=='مطابق').length;const col=x=>x==='مطابق'?'#1a7f4b':x?'#b3261e':'inherit';
+ const tbl=`<div class="scroll"><table class="grid"${print?'':' style="font-size:12.5px"'}><thead><tr><th>م</th><th>الصف / الشعبة</th><th>اسم الطالب</th><th>المعلم</th><th>سجل الرصد</th><th>البوابة التعليمية</th><th>الفرق</th><th>الحالة</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.st&&r.st!=='مطابق'?' style="background:#fdecec"':''}><td>${i+1}</td><td>${esc(r.cls)}</td><td style="text-align:right">${esc(r.n)}</td><td>${esc(r.t)}</td><td><b>${r.rec??''}</b></td><td>${r.por??''}</td><td>${r.diff??''}</td><td style="color:${col(r.st)}">${esc(r.st)}</td></tr>`).join('')}</tbody></table></div>`;
+ if(print)return`<p>${P.length?`مطابق: ${ok} · يحتاج مراجعة: ${bad}`:'عمود البوابة فارغ: لم يُستورد ملف البوابة بعد.'}</p>`+tbl;
+ return`<div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap"><label class="btn sm pri">⬆️ استيراد درجات البوابة<input type="file" hidden multiple data-crpor="${s.id}" accept=".xlsx,.xls,.csv,.pdf,image/*"></label><button class="btn sm" data-act="crmprint" data-k="${s.id}">🖨️ طباعة / PDF</button><button class="btn sm" data-act="crmxls" data-k="${s.id}">📊 Excel</button>${P.length?`<button class="btn sm" data-act="crpordel" data-k="${s.id}">حذف ملفات البوابة (${P.length})</button>`:''}</div>
+ <small class="muted">${P.length?`مطابق: <b style="color:#1a7f4b">${ok}</b> · يحتاج مراجعة: <b style="color:#b3261e">${bad}</b>`:'عمود «سجل الرصد» مأخوذ من السجل المصاحب. لمقارنته بالبوابة التعليمية استورد كشف الدرجات المصدَّر منها.'}</small>`+tbl}
+async function crPortal(sid,files){const C=CRT();let n=0;for(const f of files){let r={};try{r=await readAny(f)}catch(e){}let got=[];(r.tables||[]).forEach(tb=>{const P=stParse(tb,'');if(P&&P.rows.length)got.push(P)});if(!got.length&&(r.images||r.text)){const P=await crAI(r,f.name);if(P)got=P}
+  got.forEach(P=>{const tc=P.cols.find(c=>c.tot)||P.cols[P.cols.length-1];if(!tc)return;const sm=AR(f.name).match(/(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);C.portal.push({id:crId('cp'),sid,sec:P.sec||(sm?sm[1]+'/'+sm[2]:''),file:f.name,at:todayS(),rows:P.rows.map(x=>({n:x.n,sid:x.sid,tot:SX.num(x.v[tc.k])?x.v[tc.k]:null}))});n+=P.rows.length})}
+ save();toast(n?`✓ استُوردت ${n} درجة من البوابة`:'لم أجد درجات في الملف');render()}
+async function crMatchXls(s){const{rows}=crMatchData(s);const C=(v,s_)=>({v:v??'',s:s_});const R=[[C('كشف المطابقة: '+s.name,3)],['م','الصف / الشعبة','اسم الطالب','المعلم','سجل الرصد','البوابة التعليمية','الفرق','الحالة'].map(h=>C(h,2)),...rows.map((r,i)=>[C(i+1,5),C(r.cls,5),C(r.n,1),C(r.t,1),C(r.rec??'',5),C(r.por??'',5),C(r.diff??'',5),C(r.st,1)])];
+ await xlsxStyled([{name:'المطابقة',rows:R,merges:[[0,0,0,7]],widths:[5,14,30,20,11,13,8,22]}],('كشف المطابقة - '+s.name).replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()+'.xlsx')}
+function crToStat(s){const R=crRecs(s.id).filter(r=>r.rows.length&&r.grade);if(!R.length){toast('لا توجد سجلات محددة الصف');return}const S=STT(),per=curPer();let n=0;
+ R.forEach(r=>{const cols=r.cols.filter(c=>!c.tot).map(c=>({k:c.k,l:c.l,max:+c.max||0,skill:'',lvl:''}));if(!cols.length)return;const m={kind:'cont',grade:r.grade,sec:r.sec,subj:stSubjC(s.name)||s.name,year:stYearC(per.y)||per.y,term:per.t};const ex=S.sheets.find(z=>z.kind===m.kind&&z.grade===m.grade&&z.sec===m.sec&&z.subj===m.subj&&z.year===m.year&&z.term===m.term);
+  const sh={id:ex?ex.id:'sh'+Date.now().toString(36)+n,...m,cols,rows:r.rows.map(x=>({n:x.n,sid:x.sid,v:Object.fromEntries(cols.map(c=>[c.k,x.v[c.k]??null]))})),file:(r.att&&r.att.name)||'السجل المصاحب',at:todayS(),cfg:stCfg()};if(ex)S.sheets[S.sheets.indexOf(ex)]=sh;else S.sheets.push(sh);n++});
+ save();toast(`✓ أُرسل ${n} كشف تقويم مستمر إلى التحليل الإحصائي (دون تكرار)`)}
+
+function crClick(a,b){const k=b.dataset.k,C=CRT();const R=()=>C.recs.find(r=>r.id===k);
+ if(a==='cropen'){CROPEN=CROPEN===k?'':k;CRTAB='t';render()}
+ else if(a==='crtab'){CRTAB=b.dataset.v;render()}
+ else if(a==='craddsub'){const n=prompt('اسم المادة');if(n&&n.trim()){if(C.subjs.some(s=>NORM(s.name)===NORM(n))){toast('المادة موجودة');return true}const s={id:crId('cs'),name:n.trim(),tch:[]};C.subjs.push(s);CROPEN=s.id;save();render()}}
+ else if(a==='crrensub'){const s=crSubj(k);const n=s&&prompt('اسم المادة',s.name);if(n&&n.trim()){s.name=n.trim();save();render()}}
+ else if(a==='crdelsub'){const s=crSubj(k);if(s)ask(`حذف مادة «${s.name}» وكل سجلاتها المرفوعة؟`,()=>{C.recs.filter(r=>r.sid===k).forEach(r=>r.att&&idb.del('att:'+r.att.id).catch(()=>{}));C.recs=C.recs.filter(r=>r.sid!==k);C.portal=C.portal.filter(p=>p.sid!==k);C.subjs=C.subjs.filter(x=>x.id!==k);save();render()})}
+ else if(a==='craddt'){const s=crSubj(k),n=($('#crTn')||{}).value;if(!s||!n||!n.trim()){toast('اكتب اسم المعلم');return true}if(s.tch.some(t=>sameP(t,n))){toast('المعلم موجود');return true}s.tch.push(n.trim());save();render()}
+ else if(a==='craddall'){const s=crSubj(k);(st.teachers||[]).forEach(t=>{if(t.name&&!s.tch.some(x=>sameP(x,t.name)))s.tch.push(t.name)});save();render()}
+ else if(a==='crdelt'){const s=crSubj(k),t=b.dataset.t;const n=crRecs(k,t).length;ask(`إزالة «${t}» من هذه المادة${n?` مع ${n} سجل مرفوع`:''}؟`,()=>{crRecs(k,t).forEach(r=>r.att&&idb.del('att:'+r.att.id).catch(()=>{}));C.recs=C.recs.filter(r=>!(r.sid===k&&sameP(r.t,t)));s.tch=s.tch.filter(x=>!sameP(x,t));save();render()})}
+ else if(a==='crdelr'){const r=R();if(r)ask(`حذف سجل ${crCls(r)} للمعلم ${r.t}؟`,()=>{if(r.att&&!C.recs.some(z=>z!==r&&z.att&&z.att.id===r.att.id))idb.del('att:'+r.att.id).catch(()=>{});C.recs=C.recs.filter(z=>z!==r);save();render()})}
+ else if(a==='crview'){const r=R();if(r)crView(r)}
+ else if(a==='crprint'){const r=R();if(r)pdfSheet(crPrintHTML(r),crFile(r,'pdf'),r.cols.length>9)}
+ else if(a==='crxls'){const r=R();if(r)xlsxStyled([crXlsRows(r)],crFile(r,'xlsx'))}
+ else if(a==='crorig'){const r=R();if(r&&r.att)crOrig(r)}
+ else if(a==='crzip'){const s=crSubj(k);if(s)crZip(s)}
+ else if(a==='crstat'){const s=crSubj(k);if(s)crToStat(s)}
+ else if(a==='cruprint'){const s=crSubj(k);if(s)pdfSheet(printHead('كشف تفريغ درجات التقويم المستمر: '+s.name)+crUnload(s,true)+printSig(),('كشف تفريغ التقويم المستمر - '+s.name).replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.pdf',true)}
+ else if(a==='cruxls'){const s=crSubj(k);if(s)crUnloadXls(s)}
+ else if(a==='crmprint'){const s=crSubj(k);if(s)pdfSheet(printHead('كشف المطابقة: '+s.name)+crMatch(s,true)+printSig(),('كشف المطابقة - '+s.name).replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.pdf',true)}
+ else if(a==='crmxls'){const s=crSubj(k);if(s)crMatchXls(s)}
+ else if(a==='crpordel'){ask('حذف ملفات البوابة المستوردة لهذه المادة؟',()=>{C.portal=C.portal.filter(p=>p.sid!==k);save();render()})}
+ else if(a==='crrevok')crRevOk();
+ else if(a==='crekeep'){const P=CRIMP.parts[CRIMP.i];close();crSaveRec({grade:'',sec:'',cols:[],rows:[],att:P.att,src:'file'});CRIMP.i++;setTimeout(crRev,150)}
+ else if(a==='credrop'){const P=CRIMP.parts[CRIMP.i];close();if(!P.att.dup)idb.del('att:'+P.att.id).catch(()=>{});CRIMP.i++;setTimeout(crRev,150)}
+ else if(a==='crrevskip'){const P=CRIMP.parts[CRIMP.i];close();CRIMP.i++;setTimeout(crRev,150)}
+ else return false;return true}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.crup&&t.files.length){const f=[...t.files];t.value='';crUpload(t.dataset.crup,t.dataset.t,f)}else if(t.dataset.crpor&&t.files.length){const f=[...t.files];t.value='';crPortal(t.dataset.crpor,f)}});
+
 /* ===== حفظ وسائط نشاط المادة في Google Drive أو OneDrive ===== */
 const CLD=()=>{try{return JSON.parse(LS.get('sjl-cloud')||'{}')}catch(e){return{}}};
 const CLDs=o=>LS.set('sjl-cloud',JSON.stringify({...CLD(),...o}));
@@ -3682,8 +3828,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.22-18';
+const APP_VER='2026.12.23-1';
 const CHANGES=[
+ ['2026.12.23-1','السجل المصاحب',['قسم جديد في الإشراف: بطاقة لكل مادة ومعلميها، ورفع سجل كل معلم بأي صيغة مع حفظ الملف الأصلي وحالته','قراءة الصف والشعبة والأسماء والدرجات (Excel مباشرة، والصور وPDF الممسوح بالذكاء الاصطناعي) مع نافذة مراجعة قبل الحفظ','كشف تفريغ درجات التقويم المستمر وكشف المطابقة مع البوابة (عمود سجل الرصد) وتنبيه الطالب بلا درجة','طباعة وPDF وExcel لكل سجل، وتنزيل الأصلي، وكل سجلات المادة في ZIP، وإرسالها إلى التحليل الإحصائي']],
  ['2026.12.22-18','وسائط النشاط في السحابة',['ربط صور وفيديوهات نشاط المادة بـ Google Drive أو OneDrive (مجلد خاص بها فقط)','لا تدخل هذه الوسائط في النسخة الاحتياطية، وتبقى ظاهرة في الفيديو ما دام الحساب مرتبطاً','رفع الملفات الموجودة على الجهاز إلى السحابة بضغطة، والحذف من الفيديو يحذفها من السحابة أيضاً']],
  ['2026.12.22-17','مشغّل الفيديو',['لا يظهر اسم ملف الصورة أو الفيديو داخل الفيديو؛ يظهر التعليق فقط إن كتبته','زر تكبير الفيديو لكامل الشاشة وتصغيره','زر تنزيل الفيديو بجانب التشغيل']],
  ['2026.12.22-16','فيديو الإبداع والتميّز',['يبدأ الفيديو بعرض محاور السجل كلها (شريحة شاملة ثم شريحة لكل محور بأقسامه وأعداده، ومعها أعمال المجالات)','إضافة صور وفيديوهات نشاط المادة بأي صيغة يقرؤها الجهاز، وتُعرض المقاطع متحركة داخل الفيديو','مواءمة إعدادات الفيديو تلقائياً (الشكل والجودة والعرض ومدد المقاطع) أو يدوياً لكل ملف']],
@@ -4796,7 +4943,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='arIn'||
 
 
 /* ===== تنظيم التبويبات: مجموعات رئيسية وتبويبات فرعية دون تكرار ===== */
-const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['week','الخطة الأسبوعية'],['aplan','خطة أدوات التقويم'],['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['circs','التعاميم'],['duty','مناوبة العلوم'],['comm','التواصل المهني']]],['g-stat',[['stat','التحليل الإحصائي للتحصيل']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
+const NAVG=[['g-home',[['home','الرئيسية']]],['g-rec',[['record','أقسام السجل'],['doc','الطباعة / PDF'],['arch','الأرشيف الأكاديمي']]],['g-works',[['week','الخطة الأسبوعية'],['aplan','خطة أدوات التقويم'],['works','المجالات والأعمال'],['tlist','المعلمون'],['library','المكتبة']]],['g-sup',[['noor','منصة نور'],['van','تحليل الزيارات'],['circs','التعاميم'],['duty','مناوبة العلوم'],['crec','السجل المصاحب'],['comm','التواصل المهني']]],['g-stat',[['stat','التحليل الإحصائي للتحصيل']]],['g-rep',[['reports','التقارير'],['ach','منجزات المعلم الأول']]],['g-tools',[['ai','المساعد الذكي'],['import','الاستيراد من البوابة'],['convert','تحويل إلى تطبيق']]],['g-set',[['settings','الإعدادات']]]];
 const pageOf=v=>v.startsWith('s-')||v==='report'?'record':v.startsWith('arch-v-')?'arch':v.startsWith('van-')?'van':v.startsWith('tp-')?'tlist':/^(d-|t-)/.test(v)?'works':v==='new'?'home':v;
 function navSync(v){const p=pageOf(v),g=NAVG.find(x=>x[1].some(y=>y[0]===p))||NAVG[0];document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===g[0]));const ta=document.querySelector('#tabs a.on');if(ta&&ta.scrollIntoView)try{ta.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
  const sb=$('#subtabs'),w=$('#subw');if(!sb)return;if(g[1].length<2){sb.hidden=true;return}sb.hidden=false;w.innerHTML=g[1].map(([k,l])=>`<a href="#${k}" class="${k===p?'on':''}">${l}</a>`).join('');const on=w.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
@@ -6934,7 +7081,7 @@ function render(){
  const m=st.meta;$('#schoolLine').textContent=[m.school,m.year&&('العام الدراسي '+m.year)].filter(Boolean).join(' · ')||'جاهزية الزيارة الإشرافية';$('header.top h1').textContent=TITLE();
  navSync(v);
  const app=$('#app');
- app.innerHTML=v==='duty'?vDuty():v==='aplan'?vAplan():v==='circs'?vCircs():v==='stat'?vStat():v==='week'?vWeek():v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='comm'?vComm():v==='arch'?vArch():v.startsWith('arch-v-')?vArchView(...decodeURIComponent(v.slice(7)).split('|')):v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
+ app.innerHTML=v==='crec'?vCrec():v==='duty'?vDuty():v==='aplan'?vAplan():v==='circs'?vCircs():v==='stat'?vStat():v==='week'?vWeek():v==='record'?vRecord():v.startsWith('s-')?vSection(v.slice(2)):v==='new'?vNew():v==='report'?vReport():v==='import'?vImport():v==='doc'?vDoc():v==='settings'?vSettings():v==='convert'?vConvert():v==='works'?vWorks():v.startsWith('d-')?vDomain(v.slice(2)):v.startsWith('t-')?vTpl(v.slice(2)):v==='tlist'?vTList():v.startsWith('tp-')?vTProf(+v.slice(3)):v==='reports'?vReports():v==='library'?vLibrary():v==='ai'?vAI():v==='noor'?vNoor():v==='comm'?vComm():v==='arch'?vArch():v.startsWith('arch-v-')?vArchView(...decodeURIComponent(v.slice(7)).split('|')):v==='ach'?vAch():v==='van'?vVAn(null):v.startsWith('van-')?vVAn(+v.slice(4)):vHome();
  if(v==='doc'){const pb=document.querySelector('#paperBox');if(pb)fillImgs(pb).catch(()=>{})}
  {const n=upcoming().length,bd=$('#bdg');if(bd){bd.textContent=n;bd.hidden=!n}}
  if(v==='s-docs')fillGallery();
@@ -6966,6 +7113,7 @@ document.addEventListener('click',e=>{
  else if(a.startsWith('ci')&&ciClick(a,b)){}
  else if(a.startsWith('ap')&&apClick(a,b)){}
  else if(a.startsWith('du')&&duClick(a,b)){}
+ else if(a.startsWith('cr')&&crClick(a,b)){}
  else if(/^m(gen|print|wa|done)/.test(a)&&mClick(a,b)){}
  else if(a.startsWith('res')&&resClick(a,b)){}
  else if(a.startsWith('qr')&&qrClick(a,b)){}
