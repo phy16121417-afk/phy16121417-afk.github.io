@@ -961,7 +961,7 @@ function vSettings(){
  <div><label class="ck"><input type="checkbox" data-meta="printWorks" ${m.printWorks!==false?'checked':''}> تضمين «أعمال المعلم الأول حسب المجالات» في السجل المطبوع وPDF</label></div>
  <p class="muted" style="margin:0;font-size:13px">المساعد الذكي وقراءة المرفقات بالذكاء الاصطناعي يعملان داخل Claude تلقائياً، وفي التطبيق المثبّت بعد إضافة مفتاح Gemini أو Claude من «الإعدادات ← الذكاء الاصطناعي وقراءة الملفات».</p>
  </div>`;
- return appear+updBox()+aiBox()+recset+plat+secC+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
+ return appear+updBox()+aiBox()+recset+plat+stampCard()+secC+`<div class="sec-h"><h2>بيانات المدرسة</h2></div>
  <form class="card form" id="metaForm">${F.map(([k,l,t])=>`<label>${esc(l)}<input name="${k}" type="${t||'text'}" value="${esc(m[k])}"></label>`).join('')}</form>
  ${vInstallSec()}<div class="sec-h"><h2>إدارة البيانات</h2></div>
  <div class="card" style="padding:16px;display:grid;gap:14px">
@@ -1181,7 +1181,7 @@ function docBody(){
  h+=worksPrintAll();
  try{h+=docAppendix()}catch(e){}
  try{h+=docGallery()}catch(e){}
- h+=`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
+ h+=`<div class="sig">${leadSig()}<span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`;
  return h;
 }
 function vDoc(){
@@ -2148,7 +2148,20 @@ const AUD=()=>{try{return JSON.parse(localStorage.getItem('sjl-audit')||'[]')}ca
 function audit(kind,name){try{const L=AUD();L.unshift({at:new Date().toISOString().slice(0,16).replace('T',' '),k:kind,n:String(name||'').slice(0,90)});localStorage.setItem('sjl-audit',JSON.stringify(L.slice(0,300)))}catch(e){}}
 const secWmText=()=>'للاستخدام الرسمي · '+secSch();
 const secFoot=()=>secOn('Wm')?`<p style="margin-top:10px;font-size:10.5px;color:#667;border-top:1px solid #ccd;padding-top:4px">🔒 وثيقة للاستخدام الرسمي في ${esc(secSch())}${secLead()?' · المعلم الأول: '+esc(secLead()):''} · يُحظر تداولها خارج نطاق الصلاحيات المعتمدة.</p>`:'';
-const printSig=()=>`<div class="sig"><span>المعلم/ة الأول/ى: ${esc(st.lead.name||'')}</span><span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`+secFoot();
+const stampOn=()=>!!st.meta.stamp&&(st.meta.stampOn||'on')!=='off';
+const stampImg=(extra)=>stampOn()?`<img src="${st.meta.stamp}" alt="ختم" style="display:block;height:${+st.meta.stampSize||90}px;width:auto;opacity:${+st.meta.stampOp||.9};transform:rotate(${+(st.meta.stampRot??-8)}deg);margin:${(st.meta.stampPos||'over')==='over'?'-10px':'6px'} auto 0;${extra||''}">`:'';
+const leadSig=()=>`<span style="display:inline-block;text-align:center;min-width:150px">المعلم/ة الأول/ى: ${esc(st.lead.name||'')}${stampImg()}</span>`;
+const stampBlock=()=>stampOn()?`<div style="display:flex;justify-content:flex-end;margin-top:14px"><div style="text-align:center;min-width:170px">المعلم/ة الأول/ى: ${esc(st.lead.name||'')}${stampImg()}</div></div>`:'';
+async function stampLoad(f,rmBg){const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});const k=Math.min(1,400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+ if(rmBg){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>225)p[i+3]=0;else if(m>190)p[i+3]=Math.round(p[i+3]*(225-m)/35)}x.putImageData(d,0,0)}return c.toDataURL('image/png')}finally{URL.revokeObjectURL(u)}}
+function stampCard(){const m=st.meta,on=stampOn();const rng=(k,l,mn,mx,stp,v)=>`<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="min-width:110px">${l}</span><input type="range" data-stamp="${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}" style="flex:1"><small class="muted" style="min-width:40px">${v}</small></label>`;
+ return`<div class="sec-h"><h2>🔏 ختم الاعتماد</h2></div><div class="card pad" style="margin-bottom:14px"><small class="muted">يظهر الختم في موضع اعتماد المعلم الأول في جميع التقارير والكشوف والمحاضر والخطابات المطبوعة وملفات PDF.</small>
+ <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px"><div style="width:150px;height:150px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#0000 0 25%,#8881 0 50%) 0 0/16px 16px">${m.stamp?`<img src="${m.stamp}" alt="الختم" style="max-width:140px;max-height:140px;opacity:${+m.stampOp||.9};transform:rotate(${+(m.stampRot??-8)}deg)">`:'<span class="muted" style="font-size:13px">لا يوجد ختم</span>'}</div>
+ <div style="display:grid;gap:6px"><label class="btn sm pri">📷 ${m.stamp?'تغيير صورة الختم':'اختيار صورة الختم'}<input type="file" hidden accept="image/*,.heic" data-stampf="1"></label><label style="font-size:13px;font-weight:400"><input type="checkbox" id="stampBg" ${m.stampBg!=='off'?'checked':''}> إزالة الخلفية البيضاء تلقائياً</label>${m.stamp?`<label style="font-size:13px;font-weight:400"><input type="checkbox" data-stampon ${on?'checked':''}> إظهار الختم في المطبوعات</label><button class="btn sm" data-act="stampdel" style="color:var(--bad)">حذف الختم</button>`:''}</div></div>
+ ${m.stamp?`<div style="margin-top:8px">${rng('stampSize','الحجم (بكسل)',50,160,5,+m.stampSize||90)}${rng('stampOp','الشفافية',.4,1,.05,+m.stampOp||.9)}${rng('stampRot','الميل (درجة)',-30,30,1,+(m.stampRot??-8))}<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="min-width:110px">الموضع</span><select data-stamp="stampPos"><option value="over" ${(m.stampPos||'over')==='over'?'selected':''}>متداخل مع الاسم</option><option value="below" ${m.stampPos==='below'?'selected':''}>أسفل الاسم</option></select></label></div>
+ <div class="card pad" style="margin-top:8px;box-shadow:none;border:1px solid var(--line)"><small class="muted">معاينة موضع الاعتماد:</small><div class="sig" style="margin-top:6px">${leadSig()}<span>مدير/ة المدرسة: ${esc(m.principal||'..................')}</span></div></div>`:''}
+ <small class="muted" style="display:block;margin-top:8px">يُفضّل صورة PNG بخلفية شفافة أو صورة واضحة للختم على ورق أبيض. يُحفظ الختم ضمن بيانات السجل.</small></div>`}
+const printSig=()=>`<div class="sig">${leadSig()}<span>مدير/ة المدرسة: ${st.meta.principal?esc(st.meta.principal):'..................'}</span>${st.meta.supervisor?`<span>المشرف/ة التربوي/ة: ${esc(st.meta.supervisor)}</span>`:''}</div>`+secFoot();
 function worksPrintAll(){let h='';DOMS.forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 function worksPrint(){let h='';DOMV().forEach(d=>{const b=TPL.filter(t=>t.d===d.id).map(tplPrint).join('');if(b)h+=`<h3>${esc(d.t)}</h3>${b}`});return h?`<h2 class="wt">أعمال المعلم الأول حسب المجالات</h2>${h}`:''}
 
@@ -3379,7 +3392,7 @@ async function lbAI(btn){const f=$('#lbMsgF');if(!f||!LMSG)return;if(!SAMPLE){to
  try{const o=await SAMPLE.text(`أنت معلم أول لمادة العلوم في مدرسة بسلطنة عُمان. اكتب «${LMK[k][1]}» بالعربية الفصحى بأسلوب تربوي ${k==='thanks'?'دافئ':'رسمي ومهذب وواضح'}، موجهة ${k==='letter'?'إلى مدير/ة المدرسة '+(st.meta.principal||'')+' بشأن المعلم/ة '+s.t:'إلى المعلم/ة '+s.t}، في مجال: ${f.elements.area.value}. استخدم هذه البيانات فقط دون اختلاق أرقام أو وقائع: نسبة تنفيذ الدروس العملية ${s.pct}% (${s.done} من ${s.due} مستحق)، المتأخر ${s.late}، التوثيق بالشواهد ${s.evp}%، الالتزام بالمواعيد ${s.onp}%، أنواع الدروس ${s.types.size}${s.str.length?'، نقاط القوة: '+s.str.join('، '):''}${s.areas.length?'، أولويات التطوير: '+s.areas.join('، '):''}${k==='warn'?'. اذكر أنه سبقه تنبيه، وحدّد مهلة أسبوع، واترك سطراً لاعتماد المدير':''}${k==='letter'?'. اذكر أنه سبقه تنبيه وإنذار، واطلب المتابعة واقترح خطة دعم':''}. اختم بتوقيع: ${st.lead.name||'المعلم الأول'}، المعلم الأول. 8–12 سطراً، بلا عناوين Markdown.`);if(o)f.elements.txt.value=String(o).replace(/\*\*/g,'').trim()}catch(e){toast(aiErrMsg(e))}btn.disabled=false;btn.textContent='✨ صياغة بالذكاء الاصطناعي'}
 function lbLog(stt){const f=$('#lbMsgF'),L=LBT(),{k,t}=LMSG;(L.esc[t]=L.esc[t]||[]).push({k,date:todayS(),area:f.elements.area.value,text:f.elements.txt.value,st:stt});save()}
 function lbWA(){const f=$('#lbMsgF');if(!f)return;if(LMSG.k==='warn'&&!f.elements.ok.checked){toast('الإنذار لا يُرسل قبل اعتماده من الجهة المخوّلة');return}const n=waNum(f.elements.to.value);const txt=f.elements.txt.value;winOpen(n?'https://wa.me/'+n+'?text='+encodeURIComponent(txt):'https://wa.me/?text='+encodeURIComponent(txt));lbLog('فُتح واتساب');close();toast('فُتح واتساب؛ اضغط إرسال هناك');render()}
-function lbMPrint(){const f=$('#lbMsgF');if(!f)return;const{k,t}=LMSG;const body=printHead(LMK[k][1])+`<div style="white-space:pre-wrap;font-size:15px;line-height:2;margin-top:14px">${esc(f.elements.txt.value)}</div>`;lbLog('طُبع');close();pdfSheet(body,(LMK[k][1]+' - '+t).replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.pdf',false)}
+function lbMPrint(){const f=$('#lbMsgF');if(!f)return;const{k,t}=LMSG;const body=printHead(LMK[k][1])+`<div style="white-space:pre-wrap;font-size:15px;line-height:2;margin-top:14px">${esc(f.elements.txt.value)}</div>`+stampBlock()+secFoot();lbLog('طُبع');close();pdfSheet(body,(LMK[k][1]+' - '+t).replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.pdf',false)}
 
 /* ---------- التقارير ---------- */
 const LREPS=[['plan','تقرير خطة تنفيذ الدروس العملية'],['log','تقرير سجل تحضير الدروس العملية'],['mats','تقرير كشف المواد والأدوات'],['status','تقرير الدروس العملية المنفذة وغير المنفذة'],['matsdone','تقرير المواد والأدوات بالدروس العملية المنفذة'],['sched','جدول تنفيذ الدروس العملية'],['anal','تقرير تحليل أداء المعلمين في المختبر']];
@@ -3401,7 +3414,7 @@ function lbRep(k){const t=(LREPS.find(x=>x[0]===k)||[k,LF[k]?LF[k].t:'تقرير
  pdfSheet(printHead(t)+lbHdr()+extra+(R.length?`<table class="grid"><thead><tr>${H.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr${/غير منفذ/.test(r.join(' '))?' style="background:#fdecec"':''}>${r.map((v,i)=>`<td${i&&String(v).length>18?' style="text-align:right"':''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p>لا توجد بيانات مطابقة للمحددات.</p>')+printSig(),t.replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.pdf',H.length>7)}
 function lbXls(k){const t=(LREPS.find(x=>x[0]===k)||[k,LF[k]?LF[k].t:'تقرير'])[1],{H,R}=lbRepData(k);const C=(v,s)=>({v:typeof v==='number'?v:String(v??''),s});
  xlsxStyled([{name:t.slice(0,30),rows:[[C(t,3)],[C((st.meta.school||'')+' · '+(curPer().y||''),4)],H.map(h=>C(h,2)),...R.map(r=>r.map((v,i)=>C(v,i===0?5:1)))],merges:[[0,0,0,H.length-1],[1,0,1,H.length-1]],widths:H.map((h,i)=>i?Math.max(10,Math.min(32,h.length+6)):5)}],t.replace(/[^\p{L}\p{N} ._-]/gu,' ')+'.xlsx')}
-function lbFbAll(){const S=lbTeacherStats(LBT().f.term).filter(s=>s.due||s.logs);if(!S.length){toast('لا بيانات');return}pdfSheet(S.map((s,i)=>`<div style="${i?'page-break-before:always;':''}">${printHead('تغذية راجعة: الدروس العملية في المختبر')}<div style="white-space:pre-wrap;line-height:2;font-size:14.5px;margin-top:10px">${esc(lbFb(s))}</div></div>`).join(''),'تغذية راجعة - المختبرات.pdf',false)}
+function lbFbAll(){const S=lbTeacherStats(LBT().f.term).filter(s=>s.due||s.logs);if(!S.length){toast('لا بيانات');return}pdfSheet(S.map((s,i)=>`<div style="${i?'page-break-before:always;':''}">${printHead('تغذية راجعة: الدروس العملية في المختبر')}<div style="white-space:pre-wrap;line-height:2;font-size:14.5px;margin-top:10px">${esc(lbFb(s))}</div>${stampBlock()}</div>`).join(''),'تغذية راجعة - المختبرات.pdf',false)}
 
 /* ---------- التوثيق والاستيراد ---------- */
 function lbDocs(){const D=LBT().docs;return`<div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>الملفات المستوردة والمرفقة (${D.length})</b><label class="btn sm pri">+ إرفاق ملف توثيق<input type="file" hidden multiple data-lbdoc="1"></label></div><small class="muted">كل ملف تستورده يُحفظ هنا تلقائياً توثيقاً، مع عدد السجلات المستخرجة منه.</small>
@@ -3712,7 +3725,7 @@ function crClick(a,b){const k=b.dataset.k,C=CRT();const R=()=>C.recs.find(r=>r.i
  else if(a==='credrop'){const P=CRIMP.parts[CRIMP.i];close();if(!P.att.dup)idb.del('att:'+P.att.id).catch(()=>{});CRIMP.i++;setTimeout(crRev,150)}
  else if(a==='crrevskip'){const P=CRIMP.parts[CRIMP.i];close();CRIMP.i++;setTimeout(crRev,150)}
  else return false;return true}
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.sec){st.meta['sec'+t.dataset.sec]=t.checked?'on':'off';save();render();return}if(t.dataset.crup&&t.files.length){const f=[...t.files];t.value='';crUpload(t.dataset.crup,t.dataset.t,f)}else if(t.dataset.crpor&&t.files.length){const f=[...t.files];t.value='';crPortal(t.dataset.crpor,f)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.stampf&&t.files.length){const f=t.files[0];t.value='';const bg=($('#stampBg')||{}).checked!==false;st.meta.stampBg=bg?'on':'off';stampLoad(f,bg).then(u=>{if(u.length>600000){toast('الصورة كبيرة؛ اختر صورة أصغر');return}st.meta.stamp=u;st.meta.stampOn='on';save();render();toast('✓ حُفظ الختم وسيظهر في المطبوعات')}).catch(()=>toast('تعذّر قراءة الصورة؛ جرّب PNG أو JPG'));return}if(t.dataset.stampon!=null){st.meta.stampOn=t.checked?'on':'off';save();render();return}if(t.dataset.stamp){st.meta[t.dataset.stamp]=t.dataset.stamp==='stampPos'?t.value:+t.value;save();render();return}if(t.id==='stampBg'){st.meta.stampBg=t.checked?'on':'off';save();return}if(t.dataset.sec){st.meta['sec'+t.dataset.sec]=t.checked?'on':'off';save();render();return}if(t.dataset.crup&&t.files.length){const f=[...t.files];t.value='';crUpload(t.dataset.crup,t.dataset.t,f)}else if(t.dataset.crpor&&t.files.length){const f=[...t.files];t.value='';crPortal(t.dataset.crpor,f)}});
 
 /* ===== حفظ وسائط نشاط المادة في Google Drive أو OneDrive ===== */
 const CLD=()=>{try{return JSON.parse(LS.get('sjl-cloud')||'{}')}catch(e){return{}}};
@@ -4232,8 +4245,9 @@ document.addEventListener('click',e=>{
 
 
 /* ===== تحديثات البرنامج ===== */
-const APP_VER='2026.12.24-1';
+const APP_VER='2026.12.26-1';
 const CHANGES=[
+ ['2026.12.26-1','ختم الاعتماد',['اختيار صورة ختم من الإعدادات مع إزالة الخلفية البيضاء تلقائياً','يظهر الختم في موضع اعتماد المعلم الأول في جميع التقارير والكشوف والمحاضر والخطابات وملفات PDF','التحكم في حجم الختم وشفافيته وميله وموضعه، مع معاينة وإمكانية الإخفاء أو الحذف']],
  ['2026.12.24-1','برامج التحصيل الدراسي',['قسم جديد ضمن التحليل الإحصائي: برامج علاجية وتقوية وإثرائية ومراجعة ومسابقات','ترشيح الطلبة تلقائياً من كشوف التحليل الإحصائي حسب نطاق النسب','توليد الحصص من أيام البرنامج وتاريخيه، وتسجيل الحضور، وخطة وموضوعات بالذكاء الاصطناعي','قياس الأثر بالاختبار القبلي والبعدي: متوسط التحسن واختبار t المزدوج وحجم الأثر، مع تقارير PDF وExcel وإرسال الجدول للمعلم بواتساب']],
  ['2026.12.23-7','الخصوصية وأمن المعلومات',['إشعار «بيانات مؤسسية محمية» ثابت أسفل الواجهة يحمل اسم المدرسة والمعلم الأول ويتحدّث تلقائياً عند تغييرهما','مركز أمن المعلومات في الإعدادات: ملكية البيانات، وحالة الحماية الفعلية، وإعدادات الخصوصية، وإشعار السرية','علامة مائية وتذييل سرية في المطبوعات وملفات PDF (قابلة للإيقاف)','سجل محلي لعمليات الطباعة والتصدير']],
  ['2026.12.23-6','السجل المصاحب',['دمج ملف «العلوم والبيئة» المكرر في ملف واحد تلقائياً دون فقد المعلمين أو السجلات المرفوعة']],
@@ -4960,7 +4974,7 @@ function cmDoc(it){
  if(it.type==='alert'||it.type==='letter')h+=`<table><tbody>${R('الموضوع',it.topic)}${R('الإجراء المطلوب',it.action)}${R('موعد المتابعة',it.followDate)}</tbody></table>`;
  if(it.type==='form')h+=`<table><tbody>${(t.fields||[]).map((f,i)=>`<tr><th style="width:30%">${esc(f)}</th><td style="white-space:pre-line;height:${it.fv&&it.fv[i]?'auto':'48px'}">${esc(it.fv&&it.fv[i]||'')}</td></tr>`).join('')}</tbody></table>${it.body?`<div class="cmletter">${cmFill(it.body,it,true)}</div>`:''}`;
  if(cmSens(it))h+=`<h3>إفادة المعلم/ة</h3><div class="vb" style="min-height:70px;white-space:pre-line">${esc(it.reply||'')}</div>${it.replyDate?`<p style="font-size:11px">تاريخ الإفادة: ${esc(it.replyDate)}</p>`:''}`;
- h+=`<p style="margin-top:14px">وتقبلوا وافر الاحترام والتقدير،،،</p><div class="sig"><span>${esc(it.stitle||c.title)}: ${esc(it.sender||c.sender)}${c.sig?`<br><img src="${c.sig}" alt="" style="max-height:48px">`:''}</span>${it.approvedBy?`<span>اعتمده: ${esc(it.approvedBy)}${it.approverTitle?' ('+esc(it.approverTitle)+')':''}<br>بتاريخ ${esc(it.approvedAt||'')}</span>`:`<span>مدير/ة المدرسة: ${esc(c.principal||'..................')}</span>`}${cmSens(it)?'<span>توقيع المعلم/ة بالاستلام: ..................<br>التاريخ: ..../..../........</span>':''}</div>`;
+ h+=`<p style="margin-top:14px">وتقبلوا وافر الاحترام والتقدير،،،</p><div class="sig"><span>${esc(it.stitle||c.title)}: ${esc(it.sender||c.sender)}${c.sig?`<br><img src="${c.sig}" alt="" style="max-height:48px">`:''}${sameP(it.sender||c.sender||'',st.lead.name||'~')?stampImg():''}</span>${it.approvedBy?`<span>اعتمده: ${esc(it.approvedBy)}${it.approverTitle?' ('+esc(it.approverTitle)+')':''}<br>بتاريخ ${esc(it.approvedAt||'')}</span>`:`<span>مدير/ة المدرسة: ${esc(c.principal||'..................')}</span>`}${cmSens(it)?'<span>توقيع المعلم/ة بالاستلام: ..................<br>التاريخ: ..../..../........</span>':''}</div>`;
  return h;
 }
 function cmCert(it,style){
@@ -7528,6 +7542,7 @@ document.addEventListener('click',e=>{
  else if(a.startsWith('lb')&&lbClick(a,b)){}
  else if(a.startsWith('pg')&&pgClick(a,b)){}
  else if(a==='secbar'){b.classList.toggle('op')}
+ else if(a==='stampdel')ask('حذف صورة الختم؟',()=>{delete st.meta.stamp;save();render()});
  else if(a==='audclr')ask('مسح سجل الطباعة والتصدير؟',()=>{localStorage.removeItem('sjl-audit');render()});
  else if(/^m(gen|print|wa|done)/.test(a)&&mClick(a,b)){}
  else if(a.startsWith('res')&&resClick(a,b)){}
